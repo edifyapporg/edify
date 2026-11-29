@@ -77,8 +77,22 @@ class Member < ApplicationRecord
     ::ActiveModel::Type::Date.new.cast(value)&.year
   end
 
+  # The "Last talk" sort on the members page: anyone paused right now goes last, and within each group those who have
+  # never spoken (nulls sort first) and then those who spoke longest ago come first.
+  LAST_TALK_SORTS = ["current_paused_until asc", "last_talk_date asc", "name asc"].freeze
+
+  # The column computed by .with_last_talk_date. It is not on the table, so Ransack can't sort by it without this.
+  ransacker :last_talk_date do
+    Arel.sql("members.last_talk_date")
+  end
+
+  # paused_until, but only while the pause is still running, as #paused? has it. A pause that has ended is nil.
+  ransacker :current_paused_until do
+    Arel.sql("CASE WHEN members.paused_until > #{connection.quote(Date.current)} THEN members.paused_until END")
+  end
+
   def self.ransackable_attributes(_auth_object = nil)
-    %w[baptized birth_year gender last_talk_date name synced_on]
+    %w[baptized birth_year current_paused_until gender last_talk_date name synced_on]
   end
 
   def self.ransackable_associations(_auth_object = nil)

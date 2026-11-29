@@ -175,7 +175,7 @@ module DropdownHelper
               "By name"
             when "birth_year"
               "By age"
-            when "paused_until"
+            when "current_paused_until"
               "By last talk"
             else
               "By custom sort"
@@ -189,8 +189,8 @@ module DropdownHelper
         link: request_params.deep_merge(q: { s: "birth_year desc" }),
         active: existing_sort_attribute == "birth_year" },
       { name: "Last talk",
-        link: request_params.deep_merge(q: { s: ["paused_until asc", "last_talk_date asc", "name asc"] }),
-        active: existing_sort_attribute == "paused_until" },
+        link: request_params.deep_merge(q: { s: Member::LAST_TALK_SORTS }),
+        active: existing_sort_attribute == "current_paused_until" },
     ]
 
     build_dropdown_menu(title, dropdown_items, options)
