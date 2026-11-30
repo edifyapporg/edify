@@ -6,4 +6,7 @@ then
   gem install foreman
 fi
 
+# Picks up JS package changes pulled since the last install. When yarn.lock hasn't changed, this is a quick no-op.
+yarn install || exit 1
+
 foreman start -f Procfile.dev "$@"
