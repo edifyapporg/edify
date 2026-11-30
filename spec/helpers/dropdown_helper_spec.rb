@@ -1,12 +1,40 @@
 require "rails_helper"
 
 RSpec.describe DropdownHelper, type: :helper do
+  # Ransack drops a sort or filter it can't apply without raising, so a broken option would just leave the list
+  # unsorted or unfiltered. ransack! raises on such a sort or condition instead, which lets these specs check every
+  # option a dropdown links to.
+  shared_examples "a dropdown whose options all apply" do |expected_option_count|
+    let(:query_params) do
+      Nokogiri::HTML.fragment(dropdown).css("a.dropdown-item").to_h do |link|
+        query = Rack::Utils.parse_nested_query(URI.parse(link["href"]).query)
+        [link.text, query.fetch("q")]
+      end
+    end
+
+    it "offers #{expected_option_count} options" do
+      expect(query_params.size).to eq(expected_option_count)
+    end
+
+    it "applies every sort and filter each option asks for" do
+      query_params.each do |option, query|
+        expect { base_relation.ransack!(query) }
+          .not_to raise_error, "the #{option} option links to a sort or filter Ransack drops"
+      end
+    end
+  end
+
+  let(:members_params) { ActionController::Parameters.new(controller: "members", action: "index").permit! }
+
   describe "#filter_members_age_dropdown" do
     subject(:dropdown) { helper.filter_members_age_dropdown(params) }
 
-    let(:params) { ActionController::Parameters.new(controller: "members", action: "index").permit! }
+    let(:params) { members_params }
+    let(:base_relation) { Member.all }
     let(:youth_threshold) { Member.earliest_child_birth_year.to_s }
     let(:adult_threshold) { Member.earliest_youth_birth_year.to_s }
+
+    it_behaves_like "a dropdown whose options all apply", 4
 
     it "offers each group a speaker can belong to" do
       expect(dropdown).to include("All", "Adults", "Youth", "Children")
@@ -30,25 +58,30 @@ RSpec.describe DropdownHelper, type: :helper do
     end
   end
 
-  # Ransack drops a sort it can't apply without raising, so a broken option would just fall back to the default order.
-  # ransack! raises on such a sort instead, which lets these specs check every option a dropdown links to.
-  shared_examples "a sort dropdown whose options all apply" do |expected_option_count|
-    let(:sort_params) do
-      Nokogiri::HTML.fragment(dropdown).css("a.dropdown-item").to_h do |link|
-        query = Rack::Utils.parse_nested_query(URI.parse(link["href"]).query)
-        [link.text, query.fetch("q").slice("s")]
-      end
-    end
+  describe "#filter_members_gender_dropdown" do
+    subject(:dropdown) { helper.filter_members_gender_dropdown(members_params) }
 
-    it "offers sort options" do
-      expect(sort_params.size).to eq(expected_option_count)
-    end
+    let(:base_relation) { Member.all }
 
-    it "applies every sort each option asks for" do
-      sort_params.each do |option, query|
-        expect { base_relation.ransack!(query) }.not_to raise_error, "the #{option} option links to a sort Ransack drops"
-      end
-    end
+    it_behaves_like "a dropdown whose options all apply", 3
+  end
+
+  describe "#filter_talks_matched_dropdown" do
+    subject(:dropdown) { helper.filter_talks_matched_dropdown(params) }
+
+    let(:params) { ActionController::Parameters.new(controller: "talks", action: "index").permit! }
+    let(:base_relation) { Talk.all }
+
+    it_behaves_like "a dropdown whose options all apply", 3
+  end
+
+  describe "#filter_meetings_type_dropdown" do
+    subject(:dropdown) { helper.filter_meetings_type_dropdown(params) }
+
+    let(:params) { ActionController::Parameters.new(controller: "meetings", action: "index").permit! }
+    let(:base_relation) { Meeting.all }
+
+    it_behaves_like "a dropdown whose options all apply", 1 + Meeting.meeting_types.size
   end
 
   # The title and the active option name the sort the list is actually in, skipping any sort Ransack drops.
@@ -63,13 +96,12 @@ RSpec.describe DropdownHelper, type: :helper do
   end
 
   describe "#sort_members_dropdown" do
-    subject(:dropdown) { helper.sort_members_dropdown(params, base_relation.ransack(s: sort)) }
+    subject(:dropdown) { helper.sort_members_dropdown(members_params, base_relation.ransack(s: sort)) }
 
-    let(:params) { ActionController::Parameters.new(controller: "members", action: "index").permit! }
     let(:base_relation) { Member.with_last_talk_date }
     let(:sort) { "name asc" }
 
-    it_behaves_like "a sort dropdown whose options all apply", 3
+    it_behaves_like "a dropdown whose options all apply", 3
 
     it_behaves_like "a sort dropdown titled by the applied sort", "birth_year desc", title: "By age", active: "Age"
     it_behaves_like "a sort dropdown titled by the applied sort", Member::LAST_TALK_SORTS,
@@ -87,7 +119,7 @@ RSpec.describe DropdownHelper, type: :helper do
 
     before { helper.request.path_parameters = { controller: "talks", action: "index" } }
 
-    it_behaves_like "a sort dropdown whose options all apply", 2
+    it_behaves_like "a dropdown whose options all apply", 2
 
     it_behaves_like "a sort dropdown titled by the applied sort", nil, title: "By date", active: "Date"
     it_behaves_like "a sort dropdown titled by the applied sort", "speaker_name asc", title: "By name", active: "Name"
