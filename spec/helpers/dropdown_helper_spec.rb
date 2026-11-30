@@ -51,22 +51,49 @@ RSpec.describe DropdownHelper, type: :helper do
     end
   end
 
+  # The title and the active option name the sort the list is actually in, skipping any sort Ransack drops.
+  shared_examples "a sort dropdown titled by the applied sort" do |requested_sort, title:, active:|
+    let(:sort) { requested_sort }
+    let(:html) { Nokogiri::HTML.fragment(dropdown) }
+
+    it "is titled #{title.inspect} when sorted by #{requested_sort.inspect}" do
+      expect(html.at_css("button.dropdown-toggle").text.squish).to eq(title)
+      expect(html.css("a.dropdown-item.active").map(&:text)).to eq(Array(active))
+    end
+  end
+
   describe "#sort_members_dropdown" do
-    subject(:dropdown) { helper.sort_members_dropdown(params, base_relation.ransack(s: "name asc")) }
+    subject(:dropdown) { helper.sort_members_dropdown(params, base_relation.ransack(s: sort)) }
 
     let(:params) { ActionController::Parameters.new(controller: "members", action: "index").permit! }
     let(:base_relation) { Member.with_last_talk_date }
+    let(:sort) { "name asc" }
 
     it_behaves_like "a sort dropdown whose options all apply", 3
+
+    it_behaves_like "a sort dropdown titled by the applied sort", "birth_year desc", title: "By age", active: "Age"
+    it_behaves_like "a sort dropdown titled by the applied sort", Member::LAST_TALK_SORTS,
+                    title: "By last talk", active: "Last talk"
+    it_behaves_like "a sort dropdown titled by the applied sort", "unknown asc", title: "By custom sort", active: nil
+    it_behaves_like "a sort dropdown titled by the applied sort", ["unknown asc", "birth_year desc"],
+                    title: "By age", active: "Age"
   end
 
   describe "#sort_talks_dropdown" do
-    subject(:dropdown) { helper.sort_talks_dropdown(base_relation.ransack) }
+    subject(:dropdown) { helper.sort_talks_dropdown(base_relation.ransack(s: sort)) }
 
     let(:base_relation) { Talk.all }
+    let(:sort) { nil }
 
     before { helper.request.path_parameters = { controller: "talks", action: "index" } }
 
     it_behaves_like "a sort dropdown whose options all apply", 2
+
+    it_behaves_like "a sort dropdown titled by the applied sort", nil, title: "By date", active: "Date"
+    it_behaves_like "a sort dropdown titled by the applied sort", "speaker_name asc", title: "By name", active: "Name"
+    # meeting_date is not a column; the sort_by_meeting_date_* scopes apply it.
+    it_behaves_like "a sort dropdown titled by the applied sort", "meeting_date asc", title: "By date", active: "Date"
+    # With every requested sort dropped, the talks are left in the controller's default order, newest meeting first.
+    it_behaves_like "a sort dropdown titled by the applied sort", "unknown asc", title: "By date", active: "Date"
   end
 end
