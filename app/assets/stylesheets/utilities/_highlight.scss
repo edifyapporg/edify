@@ -1,5 +1,7 @@
+@use "sass:color";
+
 .bg-highlight {
-  background: lighten($warning, 30%) !important;
+  background: color.adjust($warning, $lightness: 30%) !important;
 }
 
 .bg-highlight-faded {
