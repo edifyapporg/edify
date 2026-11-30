@@ -169,7 +169,7 @@ module DropdownHelper
   end
 
   def sort_members_dropdown(request_params, ransack_query, options = {})
-    existing_sort_attribute = ransack_query.sorts.first.name
+    existing_sort_attribute = applied_sort_name(ransack_query)
     title = case existing_sort_attribute
             when "name"
               "By name"
@@ -197,7 +197,7 @@ module DropdownHelper
   end
 
   def sort_talks_dropdown(ransack_query, options = {})
-    existing_sort_attribute = ransack_query.sorts.first&.name || "meeting_date"
+    existing_sort_attribute = applied_sort_name(ransack_query) || "meeting_date"
     title = case existing_sort_attribute
             when "speaker_name"
               "By name"
@@ -217,5 +217,18 @@ module DropdownHelper
     ]
 
     build_dropdown_menu(title, dropdown_items, options)
+  end
+
+  private
+
+  # The name of the first sort Ransack will apply. The search's sorts also hold any that Ransack drops when it builds
+  # the query, so the first one requested may not be the one the list is sorted by. A sort applies if it names a
+  # sortable attribute or a sort_by_<name>_<dir> scope, the same rule Ransack uses.
+  # @return [String, nil]
+  def applied_sort_name(ransack_query)
+    applied_sort = ransack_query.sorts.find do |sort|
+      sort.valid? || ransack_query.object.respond_to?(:"sort_by_#{sort.name}_#{sort.dir}")
+    end
+    applied_sort&.name
   end
 end
