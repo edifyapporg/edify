@@ -14,11 +14,11 @@
     "esbuild": "^0.28.2",
     "esbuild-rails": "^1.0.3",
     "local-time": "^2.1.0",
-    "sass": "1.77.6",
+    "sass": "^1.108.2",
     "sortablejs": "^1.15.0"
   },
   "scripts": {
     "build": "node esbuild.config.js",
-    "build:css": "sass ./app/assets/stylesheets/application.bootstrap.scss ./app/assets/builds/application.css --no-source-map --load-path=node_modules"
+    "build:css": "sass ./app/assets/stylesheets/application.bootstrap.scss ./app/assets/builds/application.css --no-source-map --load-path=node_modules --quiet-deps --silence-deprecation=import"
   }
 }
