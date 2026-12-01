@@ -99,7 +99,8 @@ describe "Buttons that change data", :js do
     before { login_as user, scope: :user }
 
     it "removes the avatar" do
-      user.avatar.attach(io: file_fixture("avatar.png").open, filename: "avatar.png", content_type: "image/png")
+      # An SVG can't be resized, so the page shows the Gravatar instead and the spec doesn't need libvips, which CI lacks.
+      user.avatar.attach(io: file_fixture("avatar.svg").open, filename: "avatar.svg", content_type: "image/svg+xml")
       visit settings_avatar_path
       click_on "Remove avatar"
 
