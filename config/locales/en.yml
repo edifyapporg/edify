@@ -1,4 +1,10 @@
 en:
+  activerecord:
+    errors:
+      models:
+        meeting:
+          restrict_dependent_destroy:
+            has_many: "This meeting has talks. Move or delete them before deleting the meeting."
   account_security_mailer:
     api_token_created:
       subject: "New API token on your Edify account"

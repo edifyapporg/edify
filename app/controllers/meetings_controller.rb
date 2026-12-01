@@ -63,11 +63,12 @@ class MeetingsController < ApplicationController
 
   # DELETE /meetings/1
   def destroy
-    @meeting.destroy
+    # A meeting with talks refuses to be destroyed; the talks would lose their date and ward.
+    return refuse_destroy unless @meeting.destroy
 
     respond_to do |format|
       format.html do
-        redirect_to member_url(@member)
+        redirect_to meetings_url, notice: t("controllers.meetings_controller.destroyed")
       end
 
       format.turbo_stream do
@@ -123,6 +124,21 @@ class MeetingsController < ApplicationController
   end
 
   private
+
+  def refuse_destroy
+    message = @meeting.errors.full_messages.to_sentence
+
+    respond_to do |format|
+      format.html { redirect_to meetings_url, alert: message }
+
+      # Shown just above the meeting's card, where the user clicked. Turbo replaces an earlier copy with the same id.
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.before(@meeting, partial: "meetings/destroy_refused",
+                                                           locals: { meeting: @meeting, message: message }),
+               status: :unprocessable_content
+      end
+    end
+  end
 
   def set_meetings_and_pagy
     @q = current_unit.meetings.ransack(params[:q])

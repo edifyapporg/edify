@@ -1,0 +1,8 @@
+<%# locals: (meeting:, message:) %>
+
+<div id="<%= dom_id(meeting, :destroy_refused) %>" class="d-flex justify-content-center">
+  <div class="alert alert-warning alert-dismissible fade show m-1 w-100 w-max-700" role="alert">
+    <%= message %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
