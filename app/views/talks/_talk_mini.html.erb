@@ -28,7 +28,7 @@
     <% if current_user.unit_admin? %>
       <div class="col-12 col-md-2 text-md-end">
         <%= link_to_talk_edit(talk) %>
-        <%= link_to_talk_delete(talk) %>
+        <%= button_to_talk_delete(talk) %>
       </div>
     <% end %>
   </div>

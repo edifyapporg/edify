@@ -199,7 +199,7 @@ describe "Visit the members index" do
     current_members.each do |member|
       member_card = page.find("#member_#{member.id}")
       expect(member_card).to have_link(href: edit_member_path(member))
-      expect(member_card).to have_link(href: member_path(member))
+      expect(member_card).to have_css("form[action='#{member_path(member)}']")
     end
   end
 end

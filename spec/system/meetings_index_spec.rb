@@ -95,11 +95,11 @@ describe "Visit the meetings index" do
     unit.meetings.each do |meeting|
       meeting_card = page.find("#meeting_#{meeting.id}")
       expect(meeting_card).to have_link(href: new_meeting_talk_path(meeting))
-      expect(meeting_card).to have_link(href: meeting_path(meeting))
+      expect(meeting_card).to have_css("form[action='#{meeting_path(meeting)}']")
 
       meeting.talks.each do |talk|
         expect(meeting_card).to have_link(href: edit_meeting_talk_path(meeting, talk))
-        expect(meeting_card).to have_link(href: meeting_talk_path(meeting, talk))
+        expect(meeting_card).to have_css("form[action='#{meeting_talk_path(meeting, talk)}']")
       end
     end
   end
@@ -117,11 +117,11 @@ describe "Visit the meetings index" do
     unit.meetings.each do |meeting|
       meeting_card = page.find("#meeting_#{meeting.id}")
       expect(meeting_card).not_to have_link(href: new_meeting_talk_path(meeting))
-      expect(meeting_card).not_to have_link(href: meeting_path(meeting))
+      expect(meeting_card).not_to have_css("form[action='#{meeting_path(meeting)}']")
 
       meeting.talks.each do |talk|
         expect(meeting_card).not_to have_link(href: edit_meeting_talk_path(meeting, talk))
-        expect(meeting_card).not_to have_link(href: meeting_talk_path(meeting, talk))
+        expect(meeting_card).not_to have_css("form[action='#{meeting_talk_path(meeting, talk)}']")
       end
     end
   end

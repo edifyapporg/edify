@@ -7,7 +7,7 @@ RSpec.describe "Deleting a meeting", :js do
   end
 
   def delete_meeting(meeting)
-    accept_confirm("Delete this meeting?") { find("a.btn-outline-danger[href='#{meeting_path(meeting)}']").click }
+    accept_confirm("Delete this meeting?") { find("##{ActionView::RecordIdentifier.dom_id(meeting)} .card-header .btn-outline-danger").click }
   end
 
   context "when the meeting has no talks" do

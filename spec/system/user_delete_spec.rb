@@ -11,7 +11,7 @@ describe "Delete a user", :js do
     visit users_path
     music_user_element = page.find("#user_#{music_user.id}")
     expect(music_user_element).to have_text(music_user.name)
-    delete_button = music_user_element.find(:xpath, "//a[@href='/users/#{music_user.id}']")
+    delete_button = music_user_element.find(".btn-outline-danger")
 
     accept_alert do
       delete_button.click
