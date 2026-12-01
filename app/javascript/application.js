@@ -6,7 +6,7 @@
 import "@hotwired/turbo-rails"
 require("@rails/activestorage").start()
 require("local-time").start()
-require("@rails/ujs").start()
+import "./disable_submitter"
 
 import "./channels/**/*_channel.js"
 import "./controllers"
