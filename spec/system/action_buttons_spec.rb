@@ -10,12 +10,7 @@ describe "Buttons that change data", :js do
     accept_confirm(confirm) { find(scope).find(".btn-outline-danger").click }
   end
 
-  # Waits for a change the page doesn't show, such as a saved value.
-  def wait_until(&condition)
-    page.document.synchronize { condition.call || raise(Capybara::ExpectationNotMet, "still waiting") }
-  end
-
-  context "when deleting from a list" do
+  context "when deleting" do
     before { login_as bishopric_user, scope: :user }
 
     it "deletes a member after asking" do
@@ -34,6 +29,17 @@ describe "Buttons that change data", :js do
 
       expect(page).to have_css("#member_#{member.id}")
       expect(Member.exists?(member.id)).to be(true)
+    end
+
+    # On the member's own page the card sits in a Turbo frame, so the button submits as a frame request.
+    # The page wraps the card's own frame in a second frame with the same id, so look inside both.
+    it "deletes a member from the member's own page" do
+      member = members(:wilderman_kati)
+      visit member_path(member)
+      delete_within("#member_#{member.id} #member_#{member.id}", confirm: "Delete this member?")
+
+      expect(page).to have_no_css("#member_#{member.id}")
+      expect(Member.exists?(member.id)).to be(false)
     end
 
     it "deletes a note after asking" do
@@ -76,8 +82,9 @@ describe "Buttons that change data", :js do
       visit member_path(member)
       click_on "3 months"
 
-      wait_until { member.reload.paused_until.present? }
-      expect(member.paused_until).to eq(3.months.from_now.to_date)
+      paused_until = 3.months.from_now.to_date
+      expect(page).to have_css("#member_#{member.id}", text: "Invitations paused until #{paused_until.strftime('%d %b %Y')}")
+      expect(member.reload.paused_until).to eq(paused_until)
       expect(member.paused_on).to eq(Date.current)
       expect(member.paused_by).to eq(bishopric_user.id)
     end
@@ -85,9 +92,11 @@ describe "Buttons that change data", :js do
     it "clears the pause" do
       member.update!(paused_until: 1.month.from_now.to_date, paused_on: Date.current, paused_by: bishopric_user.id)
       visit member_path(member)
+      expect(page).to have_css("#member_#{member.id}", text: "Invitations paused until")
       click_on "Clear"
 
-      wait_until { member.reload.paused_until.nil? }
+      expect(page).to have_no_css("#member_#{member.id}", text: "Invitations paused until")
+      expect(member.reload.paused_until).to be_nil
       expect(member.paused_on).to be_nil
       expect(member.paused_by).to be_nil
     end

@@ -56,6 +56,14 @@ describe "Handle access request by a new user", :js do
     expect(access_request).to be_rejected
   end
 
+  scenario "Access request that was already rejected can't be rejected again" do
+    access_request.update!(rejected_at: Time.current, rejected_by: reviewing_user.id)
+    login_as reviewing_user, scope: :user
+    visit review_access_request_path(access_request)
+
+    expect(page).to have_button("Reject", disabled: true)
+  end
+
   def navigate_to_review_screen
     visit users_path
     expect(page).to have_text("Access Requests")
