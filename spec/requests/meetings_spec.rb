@@ -16,7 +16,7 @@ RSpec.describe "Meetings" do
       delete meeting_path(meetings(:meeting_2))
 
       expect(response).to redirect_to(meetings_url)
-      expect(flash[:alert]).to eq("This meeting has talks. Move or delete them before deleting the meeting.")
+      expect(flash[:alert]).to eq("This meeting has talks. Delete them before deleting the meeting.")
       expect(Meeting.exists?(meetings(:meeting_2).id)).to be(true)
     end
   end

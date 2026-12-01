@@ -89,7 +89,7 @@ describe ::Meeting do
 
       expect(meeting.destroy).to be(false)
       expect(meeting.errors.full_messages)
-        .to contain_exactly("This meeting has talks. Move or delete them before deleting the meeting.")
+        .to contain_exactly("This meeting has talks. Delete them before deleting the meeting.")
       expect(described_class.exists?(meeting.id)).to be(true)
     end
 

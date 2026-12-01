@@ -35,7 +35,7 @@ RSpec.describe "Deleting a meeting", :js do
       delete_meeting(meeting)
 
       expect(page).to have_css("#{alert} + #{card}")
-      expect(page).to have_css(alert, text: "This meeting has talks. Move or delete them before deleting the meeting.")
+      expect(page).to have_css(alert, text: "This meeting has talks. Delete them before deleting the meeting.")
       expect(meeting.talks.reload.ids).to match_array(talk_ids)
     end
 
