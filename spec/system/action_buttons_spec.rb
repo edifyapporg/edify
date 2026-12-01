@@ -99,8 +99,7 @@ describe "Buttons that change data", :js do
     before { login_as user, scope: :user }
 
     it "removes the avatar" do
-      png = Vips::Image.black(8, 8).write_to_buffer(".png")
-      user.avatar.attach(io: StringIO.new(png), filename: "avatar.png", content_type: "image/png")
+      user.avatar.attach(io: file_fixture("avatar.png").open, filename: "avatar.png", content_type: "image/png")
       visit settings_avatar_path
       click_on "Remove avatar"
 
