@@ -19,7 +19,7 @@ module Users
       else
         clean_up_passwords resource
         set_minimum_password_length
-        redirect_to settings_password_path, notice: resource.errors.full_messages.join("; ")
+        redirect_to settings_password_path, notice: resource.errors.full_messages.join("; "), status: :see_other
       end
     end
 

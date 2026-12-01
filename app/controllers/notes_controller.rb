@@ -65,7 +65,7 @@ class NotesController < ApplicationController
 
     respond_to do |format|
       format.html do
-        redirect_to member_url(@member)
+        redirect_to member_url(@member), status: :see_other
       end
 
       format.turbo_stream do

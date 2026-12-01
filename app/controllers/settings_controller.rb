@@ -22,11 +22,11 @@ class SettingsController < ApplicationController
     redirect_to request.referrer, notice: message, status: :see_other
   end
 
-  # DELETE /settings/remove_avatar
+  # PUT /settings/remove_avatar
   def remove_avatar
     current_user.avatar.purge if current_user.avatar.attached?
 
-    redirect_to settings_avatar_path
+    redirect_to settings_avatar_path, status: :see_other
   end
 
   private

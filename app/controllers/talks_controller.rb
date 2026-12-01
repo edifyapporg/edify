@@ -69,7 +69,7 @@ class TalksController < ApplicationController
 
     respond_to do |format|
       format.html do
-        redirect_to talks_url, notice: t("controllers.talks_controller.destroyed")
+        redirect_to talks_url, notice: t("controllers.talks_controller.destroyed"), status: :see_other
       end
 
       format.turbo_stream do

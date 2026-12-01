@@ -41,7 +41,7 @@ class AccessRequestsController < ApplicationController
   def approve
     if @access_request.update(approval_params)
       ::UnitAccessApprovalJob.perform_later(unit: @access_request.unit, user: @access_request.user)
-      redirect_to users_path, notice: t("controllers.access_request_controller.approve_success")
+      redirect_to users_path, notice: t("controllers.access_request_controller.approve_success"), status: :see_other
     else
       render :review, status: :unprocessable_content
     end
@@ -51,7 +51,7 @@ class AccessRequestsController < ApplicationController
   def reject
     if @access_request.update(rejection_params)
       ::UnitAccessRejectionJob.perform_later(unit: @access_request.unit, user: @access_request.user)
-      redirect_to users_path, notice: t("controllers.access_request_controller.reject_success")
+      redirect_to users_path, notice: t("controllers.access_request_controller.reject_success"), status: :see_other
     else
       render :review, status: :unprocessable_content
     end
@@ -60,7 +60,8 @@ class AccessRequestsController < ApplicationController
   # DELETE /access_requests/1
   def destroy
     @access_request.destroy
-    redirect_to access_requests_path, notice: t("controllers.access_request_controller.destroy_success")
+    redirect_to access_requests_path, notice: t("controllers.access_request_controller.destroy_success"),
+                                      status: :see_other
   end
 
   private

@@ -47,7 +47,7 @@ class MeetingsController < ApplicationController
     if @meeting.update(meeting_params)
       respond_to do |format|
         format.html do
-          redirect_to @meeting, notice: t("controllers.meetings_controller.updated")
+          redirect_to @meeting, notice: t("controllers.meetings_controller.updated"), status: :see_other
         end
 
         format.turbo_stream do

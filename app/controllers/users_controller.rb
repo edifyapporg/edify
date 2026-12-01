@@ -25,7 +25,7 @@ class UsersController < ApplicationController
     if @user.update(role: params.dig(:user, :role))
       respond_to do |format|
         format.html do
-          redirect_to users_path, notice: t("controllers.users_controller.updated")
+          redirect_to users_path, notice: t("controllers.users_controller.updated"), status: :see_other
         end
 
         format.turbo_stream do
@@ -43,7 +43,7 @@ class UsersController < ApplicationController
 
     respond_to do |format|
       format.html do
-        redirect_to users_url, notice: t("controllers.users_controller.destroyed")
+        redirect_to users_url, notice: t("controllers.users_controller.destroyed"), status: :see_other
       end
 
       format.turbo_stream do

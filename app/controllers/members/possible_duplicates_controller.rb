@@ -47,7 +47,7 @@ module Members
 
       respond_to do |format|
         format.turbo_stream { render turbo_stream: turbo_stream.remove(pair) }
-        format.html { redirect_to members_possible_duplicates_path, notice: notice }
+        format.html { redirect_to members_possible_duplicates_path, notice: notice, status: :see_other }
       end
     end
   end

@@ -55,7 +55,7 @@ class MembersController < ApplicationController
     if @member.update(member_params)
       respond_to do |format|
         format.html do
-          redirect_to @member, notice: t("controllers.members_controller.updated")
+          redirect_to @member, notice: t("controllers.members_controller.updated"), status: :see_other
         end
 
         format.turbo_stream do
@@ -73,7 +73,7 @@ class MembersController < ApplicationController
 
     respond_to do |format|
       format.html do
-        redirect_to members_url, notice: t("controllers.members_controller.destroyed")
+        redirect_to members_url, notice: t("controllers.members_controller.destroyed"), status: :see_other
       end
 
       format.turbo_stream do
