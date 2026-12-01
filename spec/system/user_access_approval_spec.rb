@@ -44,7 +44,7 @@ describe "Handle access request by a new user", :js do
     navigate_to_review_screen
 
     accept_alert do
-      click_link("Reject")
+      click_button("Reject")
     end
 
     expect(page).to have_current_path(users_path)

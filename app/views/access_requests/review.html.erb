@@ -95,7 +95,7 @@
         <h6><%= "I do not know #{@access_request.user_name}, or he or she has no need for access to Edify for the #{current_unit.name}." %></h6>
       </div>
       <div class="text-end">
-        <%= link_to_access_request_reject(@access_request) %>
+        <%= button_to_access_request_reject(@access_request) %>
       </div>
     </div>
   </div>

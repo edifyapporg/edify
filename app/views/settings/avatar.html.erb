@@ -14,7 +14,8 @@
         <%= image_tag avatar_path(current_user), class: "rounded border shadow-sm d-block mx-auto my-3" %>
 
         <div class="mt-4 text-center">
-          <p><%= link_to "Remove avatar", settings_remove_avatar_path, method: :put, class: "btn btn-outline-danger" %></p>
+          <%= button_to "Remove avatar", settings_remove_avatar_path, method: :put, class: "btn btn-outline-danger",
+                                                                           form: { class: "mb-3" } %>
         </div>
       <% else %>
         <%= form_with(model: current_user, url: settings_update_path, html: { method: :put, data: { controller: "form-apply" } }) do |f| %>

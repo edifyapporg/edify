@@ -12,7 +12,7 @@
           <% if current_user.unit_admin? && current_user != user %>
             <div class="col-12 col-md-3 text-md-end">
               <%= link_to_user_edit(user, class: "mb-1", title: "Change role") %>
-              <%= link_to_user_delete(user, class: "mb-1") %>
+              <%= button_to_user_delete(user, class: "mb-1") %>
             </div>
           <% end %>
         </div>
