@@ -31,15 +31,29 @@ describe "Buttons that change data", :js do
       expect(Member.exists?(member.id)).to be(true)
     end
 
-    # On the member's own page the card sits in a Turbo frame, so the button submits as a frame request.
-    # The page wraps the card's own frame in a second frame with the same id, so look inside both.
-    it "deletes a member from the member's own page" do
+    # The rest of the member's page is about the deleted member too, so it goes back to the members list.
+    it "deletes a member from the member's own page and goes back to the members list" do
       member = members(:wilderman_kati)
       visit member_path(member)
-      delete_within("#member_#{member.id} #member_#{member.id}", confirm: "Delete this member?")
+      delete_within("#member_#{member.id}", confirm: "Delete this member?")
 
-      expect(page).to have_no_css("#member_#{member.id}")
+      expect(page).to have_text("Member was successfully destroyed.")
+      expect(page).to have_current_path(members_path)
       expect(Member.exists?(member.id)).to be(false)
+    end
+
+    it "edits a member in place on the member's own page" do
+      member = members(:wilderman_kati)
+      visit member_path(member)
+      expect(page).to have_css("#member_#{member.id}", count: 1)
+
+      within("#member_#{member.id}") { find(".btn-outline-primary").click }
+      fill_in "member_name", with: "Wilderman, Katherine"
+      within("#member_#{member.id}") { find("button[type=submit]").click }
+
+      expect(page).to have_css("#member_#{member.id}", text: "Katherine", count: 1)
+      expect(page).to have_current_path(member_path(member))
+      expect(member.reload.name).to eq("Wilderman, Katherine")
     end
 
     it "deletes a note after asking" do

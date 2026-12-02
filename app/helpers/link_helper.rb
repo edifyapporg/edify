@@ -20,12 +20,13 @@ module LinkHelper
                end
 
     resource_name = resource.class.name.underscore.humanize(capitalize: false)
+    form_data = { turbo_confirm: "Delete this #{resource_name}?", turbo_frame: options[:turbo_frame] }.compact
     button_to url,
               method: :delete,
               class: ["btn btn-outline-danger btn-sm", options[:class]].compact.join(" "),
               title: "Delete #{resource_name}",
               data: { "bs-toggle" => "tooltip" },
-              form: { class: "d-inline", data: { turbo_confirm: "Delete this #{resource_name}?" } } do
+              form: { class: "d-inline", data: form_data } do
       fa_icon("trash")
     end
   end
@@ -58,8 +59,10 @@ module LinkHelper
     link_to_edit(meeting, options)
   end
 
+  # The member card sits in a Turbo frame. Deleting from the member's own page redirects to the members list, which has
+  # to replace the whole page rather than the frame.
   def button_to_member_delete(member, options = {})
-    button_to_delete(member, options)
+    button_to_delete(member, options.merge(turbo_frame: "_top"))
   end
 
   def link_to_member_edit(member, options = {})

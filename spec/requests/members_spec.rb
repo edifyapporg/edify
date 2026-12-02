@@ -61,4 +61,43 @@ RSpec.describe "Members" do
       expect(member.reload.birth_year).to eq(1997)
     end
   end
+
+  describe "GET /members asking for a turbo stream" do
+    let(:turbo_stream) { { "Accept" => "#{Mime[:turbo_stream]}, text/html" } }
+
+    it "sends the next page as a stream for the pager" do
+      get members_path(page: 2), headers: turbo_stream
+
+      expect(response.media_type).to eq(Mime[:turbo_stream].to_s)
+      expect(response.body).to include('<turbo-stream action="append" target="members">')
+    end
+
+    # The browser follows a redirect from a Turbo form submission with the form's Accept header.
+    it "sends the page itself without a page number" do
+      get members_path, headers: turbo_stream
+
+      expect(response.media_type).to eq("text/html")
+      expect(response.body).to include('id="members"')
+    end
+  end
+
+  describe "DELETE /members/:id from Turbo" do
+    let(:turbo_stream) { { "Accept" => "#{Mime[:turbo_stream]}, text/html" } }
+
+    it "removes the card on the members list" do
+      delete member_path(member), headers: turbo_stream.merge("Referer" => members_url)
+
+      expect(response.media_type).to eq(Mime[:turbo_stream].to_s)
+      expect(response.body).to include(%(<turbo-stream action="remove" target="member_#{member.id}">))
+      expect(Member.exists?(member.id)).to be(false)
+    end
+
+    it "goes back to the members list from the member's own page" do
+      delete member_path(member), headers: turbo_stream.merge("Referer" => member_url(member))
+
+      expect(response).to redirect_to(members_url)
+      expect(response).to have_http_status(:see_other)
+      expect(Member.exists?(member.id)).to be(false)
+    end
+  end
 end
