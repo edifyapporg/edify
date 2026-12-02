@@ -9,6 +9,9 @@ Capybara.register_driver :chrome_headless do |app|
   options.add_argument("--window-size=1536,1152")
   options.add_argument("--disable-dev-shm-usage")
   options.add_preference(:download, directory_upgrade: true, prompt_for_download: false, default_directory: download_path)
+  # Chrome offers to save a password after a sign-up or sign-in, and that prompt can swallow the next test's click.
+  options.add_preference(:credentials_enable_service, false)
+  options.add_preference(:profile, password_manager_enabled: false, password_manager_leak_detection: false)
 
   Capybara::Selenium::Driver.new app,
                                  browser: :chrome,
@@ -29,6 +32,8 @@ Capybara.register_driver :chrome_visible do |app|
   options.add_argument("--window-size=1536,1152")
   options.add_argument("--disable-dev-shm-usage")
   options.add_preference(:download, directory_upgrade: true, prompt_for_download: false, default_directory: download_path)
+  options.add_preference(:credentials_enable_service, false)
+  options.add_preference(:profile, password_manager_enabled: false, password_manager_leak_detection: false)
 
   Capybara::Selenium::Driver.new app,
                                  browser: :chrome,
