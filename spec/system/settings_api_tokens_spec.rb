@@ -1,7 +1,7 @@
 require "rails_helper"
 
 describe "Manage personal API tokens" do
-  context "when the user is assigned to a unit" do
+  context "when the user is assigned to a unit", :js do
     let(:user) { users(:sunny_bishopric) }
 
     before { login_as user, scope: :user }
@@ -30,7 +30,7 @@ describe "Manage personal API tokens" do
       expect(page).to have_no_css("#created_api_token")
       expect(page).to have_no_text(plaintext)
 
-      click_button "Revoke"
+      accept_confirm { click_button "Revoke" }
       expect(page).to have_text("Revoked \"Claude Code\".")
       within("#api_tokens") { expect(page).to have_text("Revoked").and have_no_button("Revoke") }
       expect(::ApiToken.authenticate(plaintext)).to be_nil

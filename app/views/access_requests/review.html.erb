@@ -14,7 +14,7 @@
       <h4><%= "#{@access_request.user_name}: Accept" %></h4>
     </div>
     <div class="card-body">
-      <%= form_with(url: approve_access_request_path(@access_request), method: :put, data: { turbo: false }) do |form| %>
+      <%= form_with(url: approve_access_request_path(@access_request), method: :put) do |form| %>
         <% if @access_request.errors.any? %>
           <div id="error_explanation" class="alert alert-danger">
             <ul>
