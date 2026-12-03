@@ -9,9 +9,7 @@
 
 <hr/>
 
-<%= turbo_frame_tag dom_id(@member) do %>
-  <%= render "member", member: @member %>
-<% end %>
+<%= render "member", member: @member %>
 
 <div class="d-flex justify-content-center">
   <div class="card bg-light mt-2 w-100" style="max-width: 700px;">

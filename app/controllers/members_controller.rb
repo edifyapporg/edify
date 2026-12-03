@@ -6,7 +6,10 @@ class MembersController < ApplicationController
 
   # GET /members
   def index
+    # Only the pager's Show More link asks for the next page as a turbo stream. The browser follows a redirect from a
+    # Turbo form submission with the same Accept header, and that request should get the page.
     load_members
+    render formats: :html if request.format.turbo_stream? && params[:page].blank?
   end
 
   # PATCH /members/moved_filter
@@ -77,7 +80,11 @@ class MembersController < ApplicationController
       end
 
       format.turbo_stream do
-        render turbo_stream: turbo_stream.remove(@member)
+        if deleted_from_member_page?
+          redirect_to members_url, notice: t("controllers.members_controller.destroyed"), status: :see_other
+        else
+          render turbo_stream: turbo_stream.remove(@member)
+        end
       end
     end
   end
@@ -113,6 +120,14 @@ class MembersController < ApplicationController
   end
 
   private
+
+  # Removing the card is enough on the members list, but the member's own page is all about the deleted member. Turbo
+  # asks for a turbo stream either way, so the page the request came from tells them apart.
+  def deleted_from_member_page?
+    request.referrer.present? && URI(request.referrer).path == member_path(@member)
+  rescue URI::InvalidURIError
+    false
+  end
 
   def set_member
     @member = current_unit.members.find(params.expect(:id))
