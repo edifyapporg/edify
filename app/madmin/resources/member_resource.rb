@@ -2,17 +2,17 @@ class MemberResource < Madmin::Resource
   # Attributes
   attribute :id, form: false
   attribute :name
-  attribute :gender
-  attribute :birth_year
+  attribute :gender, index: true
+  attribute :birth_year, index: true
   attribute :phone_number
   attribute :email
   attribute :created_at, form: false
   attribute :updated_at, form: false
-  attribute :synced_on
+  attribute :synced_on, index: true
 
   # Associations
   attribute :talks
-  attribute :unit
+  attribute :unit, index: true
 
   # Uncomment this to customize the display name of records in the admin area.
   def self.display_name(record)

@@ -7,7 +7,7 @@ module ActiveStorage
     attribute :image, index: false
 
     # Associations
-    attribute :blob
+    attribute :blob, index: true
 
     # Uncomment this to customize the display name of records in the admin area.
     # def self.display_name(record)
