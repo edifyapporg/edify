@@ -3,6 +3,8 @@ module EdifyMcp
   # authorized with the same Pundit policies as the API, and is logged with its arguments. Tools that change anything
   # also need the token's write scope (see docs/api.md).
   class Tool < ::MCP::Tool
+    ISO_DATE_PATTERN = /\A\d{4}-\d{2}-\d{2}\z/
+
     class << self
       private
 
@@ -30,6 +32,14 @@ module EdifyMcp
       # Answers with the data both as text, for clients that read only text, and as structured content.
       def respond_with(data)
         ::MCP::Tool::Response.new([{ type: "text", text: data.to_json }], structured_content: data)
+      end
+
+      # The schema already checks the shape; this catches dates such as 2026-02-30.
+      # @return [Date, nil]
+      def parse_date(value)
+        ::Date.iso8601(value) if value.match?(ISO_DATE_PATTERN)
+      rescue ::Date::Error
+        nil
       end
 
       def respond_with_error(message)

@@ -1,6 +1,8 @@
 module Api
   module V1
     class MeetingsController < BaseController
+      before_action :require_write_scope!, only: :create
+
       # GET /api/v1/meetings?from=2026-11-01&to=2027-01-31
       # The unit's meetings in the range, earliest first, with their speakers. `from` defaults to today and `to` to
       # Meeting::DEFAULT_LISTING_DAYS after `from`; the range may span at most Meeting::MAX_LISTING_DAYS.
@@ -24,15 +26,33 @@ module Api
       end
 
       # GET /api/v1/meetings/2026-11-08
-      # One meeting of the unit, with the people taking part, its talks and its songs.
+      # One meeting of the unit, with its scheduler, the people taking part, its talks and its songs.
       def show
         authorize ::Meeting, :show?
 
         date = parse_date(params[:date])
         return invalid_request(date_message(:date)) unless date
 
-        meeting = current_unit.meetings.includes(:talks, :songs).find_by!(date: date)
+        meeting = current_unit.meetings.includes(:talks, :songs, :scheduler).find_by!(date: date)
         render json: ::MeetingSerializer.call(meeting)
+      end
+
+      # POST /api/v1/meetings with date, meeting_type, and optionally scheduler and dry_run
+      # Previews, or with dry_run false creates, one meeting. See Meetings::Create and docs/api.md, "Writes".
+      def create
+        authorize ::Meeting, :create?
+        dry_run = dry_run?
+
+        date = parse_date(params[:date])
+        return invalid_request(date_message(:date)) unless date
+
+        result = ::Meetings::Create.call(
+          user: current_user, date: date, meeting_type: params[:meeting_type], scheduler: params[:scheduler],
+          dry_run: dry_run, via: "api", client: "api_token:#{current_api_token.id}"
+        )
+        return invalid_request(result.error) if result.refused?
+
+        render json: result.body, status: dry_run ? :ok : :created
       end
 
       private
