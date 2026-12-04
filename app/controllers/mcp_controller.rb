@@ -22,7 +22,10 @@ class McpController < ActionController::API
 
   private
 
+  # Retry-After is the whole window, the longest a client could have to wait, since the limit doesn't say when the
+  # current minute ends.
   def rate_limited
+    response.set_header("Retry-After", 1.minute.to_i.to_s)
     render status: :too_many_requests, json: {
       jsonrpc: "2.0", id: nil,
       error: { code: -32_000, message: "Too many requests. Wait a minute and try again." },

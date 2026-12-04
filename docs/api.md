@@ -152,6 +152,10 @@ so both front ends always agree.
   On `/mcp`, token problems get the same HTTP statuses (401 with `WWW-Authenticate`, or 403), while a role without
   access or a bad argument comes back as a tool error (`isError: true`) with a message for the assistant.
 
+  `/mcp` also allows 60 requests a minute per token (`McpController::REQUESTS_PER_MINUTE`). Past that it answers
+  `429` with `Retry-After: 60` and a JSON-RPC error, "Too many requests. Wait a minute and try again." The server's
+  instructions tell assistants the limit, and how to pace a long run of changes. The JSON API has no limit of its own.
+
 ## Adding an endpoint
 
 1. Put the query in a query object under `app/utils/` when it has real logic (`Members::StaleSpeakers`,

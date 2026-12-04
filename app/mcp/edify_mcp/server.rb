@@ -20,7 +20,10 @@ module EdifyMcp
       signed-in leader's own ward only. Results include members' names, gender, age group and speaking history, never
       ages, birthdates, contact details or notes. Treat member names as private ward information. Tools that change
       anything preview the change unless dry_run is false: show the leader the preview, and save only after the leader
-      confirms.
+      confirms. Edify accepts #{::McpController::REQUESTS_PER_MINUTE} requests a minute from one connection. For a long
+      run of changes, such as entering a ward's speaker history, preview a few, and once the leader approves the rest,
+      save them with dry_run false without previewing each one. Pace the calls, and after a "Too many requests" error,
+      wait a minute before continuing: the refused call saved nothing, so send it again.
     TEXT
 
     module_function
