@@ -7,10 +7,7 @@ RSpec.describe Api::V1::BaseController, type: :controller do
 
     def create
       skip_authorization
-      dry_run = dry_run_param
-      return invalid_request("dry_run must be true or false.") if dry_run.nil?
-
-      render json: { dry_run: dry_run }
+      render json: { dry_run: dry_run? }
     end
   end
 
@@ -39,7 +36,7 @@ RSpec.describe Api::V1::BaseController, type: :controller do
     end
   end
 
-  describe "#dry_run_param" do
+  describe "#dry_run?" do
     it "defaults to true, so a write only previews unless told otherwise" do
       post :create
       expect(response.parsed_body).to eq("dry_run" => true)
@@ -62,6 +59,9 @@ RSpec.describe Api::V1::BaseController, type: :controller do
       %w[0 1 no yes False].each do |value|
         post :create, params: { dry_run: value }
         expect(response).to have_http_status(:unprocessable_content), "expected #{value.inspect} to be refused"
+        expect(response.parsed_body).to eq(
+          "error" => { "code" => "invalid_request", "message" => "dry_run must be true or false." }
+        )
       end
     end
   end

@@ -90,8 +90,8 @@ Write endpoints and MCP write tools (#324) all work the same way:
   check `write_access?` and otherwise answer with `read_only`, a tool error telling the assistant how the leader can
   allow changes; `/mcp` itself still requires only `read`, so read-only connections keep working.
 - **They preview by default.** Every write takes `dry_run`, which defaults to `true`; nothing is saved unless the
-  request sends `false` (`dry_run_param` accepts a JSON boolean or `"true"`/`"false"`, and anything else is an
-  `invalid_request`). MCP write tools take a boolean `dry_run` with the same default, and their descriptions tell the
+  request sends `false` (`dry_run?` accepts a JSON boolean or `"true"`/`"false"`, and raises `InvalidRequest`, a
+  422 `invalid_request`, for anything else, so a bad value is never read as `false`). MCP write tools take a boolean `dry_run` with the same default, and their descriptions tell the
   assistant to show the leader the preview and commit only after the leader confirms.
 - **A preview and a commit answer the same shape:**
 
