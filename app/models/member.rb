@@ -21,7 +21,7 @@ class Member < ApplicationRecord
 
   enum :gender, { male: 0, female: 1 }
 
-  # A full birthdate, accepted from the importer and the JSON upsert but never stored. Assigning one sets
+  # A full birthdate, accepted from the importer but never stored. Assigning one sets
   # `birth_year` and lets #under_age? check the exact date. Blank leaves `birth_year` as it was.
   attribute :birthdate, :date
 
