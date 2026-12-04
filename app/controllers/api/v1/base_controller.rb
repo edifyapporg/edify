@@ -91,6 +91,12 @@ module Api
         render_error(:unprocessable_content, "invalid_request", message)
       end
 
+      # @param result [ApiWrite::Result] a refused write
+      def render_refusal(result)
+        render json: { error: { code: result.code, message: result.error, **result.details } },
+               status: ::ApiWrite::REFUSAL_STATUSES.fetch(result.code)
+      end
+
       # Accepts plain digits only. Kernel#Integer would also read "010" as octal 8, "0x10" as 16 and "1_2" as 12.
       # @return [Integer, nil] the default when absent, nil unless the value is plain digits
       def integer_param(name, default)

@@ -50,7 +50,7 @@ module Api
           user: current_user, date: date, meeting_type: params[:meeting_type], scheduler: params[:scheduler],
           dry_run: dry_run, via: "api", client: "api_token:#{current_api_token.id}"
         )
-        return invalid_request(result.error) if result.refused?
+        return render_refusal(result) if result.refused?
 
         render json: result.body, status: dry_run ? :ok : :created
       end
