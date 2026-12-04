@@ -84,6 +84,7 @@ RSpec.describe "API v1 meetings" do
       expect(json).to eq(
         "date" => "2026-11-08",
         "meeting_type" => "sacrament_meeting",
+        "scheduler" => nil,
         "contributors" => {
           "presider" => "Bishop Young", "conductor" => "Brother Ruiz", "chorister" => "Sister Lee",
           "organist" => "Brother Park", "opening_prayer" => "Sister Hale", "closing_prayer" => "Brother Diaz"
@@ -99,9 +100,19 @@ RSpec.describe "API v1 meetings" do
       )
     end
 
-    it "never includes member ids, the scheduler, or a linked member's contact details" do
+    it "never includes member ids or a linked member's contact details" do
       make_request("2026-11-08")
-      expect(response.body).not_to include("member", "scheduler", "@", members(:bartell_randal).phone_number)
+      expect(response.body).not_to include("member", "@", members(:bartell_randal).phone_number)
+    end
+
+    it "names the scheduler, and gives nothing else about that leader" do
+      scheduler = users(:sunny_bishopric)
+      unit.meetings.find_by!(date: Date.new(2026, 11, 8)).update!(scheduler: scheduler)
+
+      make_request("2026-11-08")
+
+      expect(json["scheduler"]).to eq(scheduler.name)
+      expect(response.body).not_to include(scheduler.email, %("id"))
     end
 
     it "is not found for a date with no meeting" do

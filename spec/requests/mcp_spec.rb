@@ -37,12 +37,15 @@ RSpec.describe "MCP endpoint" do
       expect(json.dig("result", "instructions")).to include("own ward only", "never ages, birthdates, contact details")
     end
 
-    it "lists every tool as read-only, closed to unknown arguments" do
+    it "lists every tool, closed to unknown arguments, marking which only read" do
       rpc("tools/list")
 
       tools = json.dig("result", "tools")
-      expect(tools.pluck("name")).to eq(%w[list_stale_speakers list_recent_songs get_meeting search_members list_talks])
-      expect(tools.pluck("annotations")).to all(include("readOnlyHint" => true, "destructiveHint" => false))
+      expect(tools.pluck("name")).to eq(%w[list_stale_speakers list_recent_songs get_meeting search_members list_talks
+                                           create_meeting])
+      readers, writers = tools.partition { it["name"] != "create_meeting" }
+      expect(readers.pluck("annotations")).to all(include("readOnlyHint" => true, "destructiveHint" => false))
+      expect(writers.pluck("annotations")).to all(include("readOnlyHint" => false, "destructiveHint" => false))
       expect(tools.map { it.dig("inputSchema", "additionalProperties") }).to all(be(false))
     end
 

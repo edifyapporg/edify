@@ -91,8 +91,9 @@ Write endpoints and MCP write tools (#324) all work the same way:
   allow changes; `/mcp` itself still requires only `read`, so read-only connections keep working.
 - **They preview by default.** Every write takes `dry_run`, which defaults to `true`; nothing is saved unless the
   request sends `false` (`dry_run?` accepts a JSON boolean or `"true"`/`"false"`, and raises `InvalidRequest`, a
-  422 `invalid_request`, for anything else, so a bad value is never read as `false`). MCP write tools take a boolean `dry_run` with the same default, and their descriptions tell the
-  assistant to show the leader the preview and commit only after the leader confirms.
+  422 `invalid_request`, for anything else, so a bad value is never read as `false`). MCP write tools take a boolean
+  `dry_run` with the same default, and their descriptions tell the assistant to show the leader the preview and
+  commit only after the leader confirms.
 - **A preview and a commit answer the same shape:**
 
   ```json
@@ -103,12 +104,17 @@ Write endpoints and MCP write tools (#324) all work the same way:
   `changes` lists each record that would be (or was) created, updated or destroyed, with its serialized `before` and
   `after` (`null` for a record that doesn't exist on that side). `meeting` is the affected meeting as it would look
   afterwards, or now looks, from `MeetingSerializer`. Both go through serializers, so a write never returns more than
-  a read would.
+  a read would. A preview answers `200`; a commit answers `201` when it creates a record, otherwise `200`.
 - **A preview never saves.** It is computed from unsaved, validated records, not by saving inside a transaction and
   rolling back, so callbacks such as list positioning and notifications never run for it.
-- **Repeats are harmless.** A write that would change nothing succeeds with `changes: []`.
+- **Repeats are harmless.** A write that would change nothing succeeds with `changes: []`. Creating a meeting is the
+  exception: a date that already has one is refused, since a second request, perhaps with another type, is almost
+  certainly a mistake.
 - **Committed writes are logged** with the user, the token or OAuth client, the action and the records changed (by
   id), never member data beyond the names in the request.
+- **Shared pieces:** `ApiWrite::Result` carries a write's answer or refusal, `ApiWrite.change` builds each entry in
+  `changes`, and `ApiWrite.log` writes the log line. The write itself lives in one object under `app/utils/` (such as
+  `Meetings::Create`) that both the endpoint and the MCP tool call.
 
 ## Serializers: what clients may see
 
@@ -118,7 +124,8 @@ so both front ends always agree.
 
 - **Allowlist only.** Never `as_json`, `to_json` or `attributes` on a model: a new column would leak.
 - **Never** member notes, phone numbers, email addresses, ages, birthdates, member ids or user records (#315).
-  Names, gender, age group (`primary`, `youth`, `adult`) and speaking and music history are allowed.
+  Names, gender, age group (`primary`, `youth`, `adult`) and speaking and music history are allowed. The one user
+  field is a meeting's `scheduler`: the name of the leader responsible for finding its speakers, or `null`.
 - The specs in `spec/serializers/` pin each serializer's exact output. Adding a field means changing its
   spec too, deliberately.
 
@@ -138,7 +145,7 @@ so both front ends always agree.
   | 401 | `invalid_token` | No token, or an unknown, revoked or expired one (with `WWW-Authenticate: Bearer`) |
   | 403 | `insufficient_scope`, `no_unit`, `forbidden` | Token lacks the scope (`read`, or `write` for a write), user has no unit, or role lacks access |
   | 404 | `not_found` | No such record or endpoint |
-  | 422 | `invalid_request` | A parameter is malformed or out of range |
+  | 422 | `invalid_request` | A parameter is malformed or out of range, or a write is refused (such as a date that already has a meeting) |
 
   On `/mcp`, token problems get the same HTTP statuses (401 with `WWW-Authenticate`, or 403), while a role without
   access or a bad argument comes back as a tool error (`isError: true`) with a message for the assistant.
@@ -161,6 +168,7 @@ so both front ends always agree.
 | `GET /api/v1/songs/recent` | all unit roles | `weeks` (1-104, 12), `limit` (1-200, 50), `song_type` |
 | `GET /api/v1/meetings` | all unit roles | `from` (today), `to` (`from` + 84 days, span at most 366) |
 | `GET /api/v1/meetings/:date` | all unit roles | the meeting's date, `YYYY-MM-DD` |
+| `POST /api/v1/meetings` (write) | bishopric, music | `date` and `meeting_type` (required, no default), `scheduler` (see below), `dry_run` (`true`) |
 | `GET /api/v1/members` | bishopric, clerk | `q` (2-100 characters; every word must appear in the name), `limit` (1-100, 25) |
 | `GET /api/v1/talks` | bishopric, clerk | `speaker` (every word in the name), `purpose` (contains), `from`, `to`, `limit` (1-200, 50) |
 
@@ -173,3 +181,9 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `get_meeting` | `GET /api/v1/meetings/:date` | all unit roles |
 | `search_members` | `GET /api/v1/members` | bishopric, clerk |
 | `list_talks` | `GET /api/v1/talks` | bishopric, clerk |
+| `create_meeting` (write) | `POST /api/v1/meetings` | bishopric, music |
+
+**A meeting's scheduler** is the bishopric member who finds its speakers and is reminded when it is short of them.
+`scheduler` takes `"me"`, `"unassigned"`, or a bishopric member's name (exact, ignoring case); a name matching no one,
+or more than one, is refused with the names that would work. Left out, it is the caller when in the bishopric,
+otherwise unassigned, as in the web form. Only the bishopric can be named, since speaker reminders go only to them.
