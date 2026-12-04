@@ -4,7 +4,7 @@
 <div class="alert alert-success mb-5" role="alert" id="created_api_token" data-turbo-temporary>
   <h5 class="alert-heading">Created "<%= api_token.name %>"</h5>
   <p>Copy this token now. For your security, Edify stores only a fingerprint of it, so it cannot be shown again.</p>
-  <div class="d-flex align-items-center" data-controller="clipboard">
+  <div class="d-flex align-items-center mb-2" data-controller="clipboard">
     <code class="fs-5 text-break" data-clipboard-target="source"><%= api_token.plaintext_token %></code>
     <%= button_tag(fa_icon("clipboard"),
                    type: "button",
@@ -12,4 +12,5 @@
                    title: "Copy to clipboard",
                    data: { action: "clipboard#copy", clipboard_target: "button" }) %>
   </div>
+  <p class="mb-0">To use it with the command-line tool, run <code>edify login</code> and paste it. See Using a Token below.</p>
 </div>

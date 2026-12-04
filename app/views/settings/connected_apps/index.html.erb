@@ -25,8 +25,8 @@
         </div>
         <div class="card-body">
           <p>
-            Apps you've allowed to read your unit's Edify information by signing in. Disconnecting one
-            ends its access at once; it has to ask you again to reconnect.
+            Apps you've allowed to read your unit's Edify information by signing in, and the ones you've also allowed
+            to make changes. Disconnecting one ends its access at once; it has to ask you again to reconnect.
           </p>
           <%= render partial: "settings/connected_apps/connected_apps_table",
                      locals: { connected_apps: @connected_apps, user: current_user } %>
