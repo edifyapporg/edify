@@ -1,6 +1,7 @@
 module EdifyMcp
   # Base for Edify's MCP tools. Each tool runs as the user who owns the API token, sees only that user's unit, is
-  # authorized with the same Pundit policies as the API, and is logged with its arguments.
+  # authorized with the same Pundit policies as the API, and is logged with its arguments. Tools that change anything
+  # also need the token's write scope (see docs/api.md).
   class Tool < ::MCP::Tool
     class << self
       private
@@ -37,6 +38,21 @@ module EdifyMcp
 
       def not_authorized
         respond_with_error("Your Edify role does not have access to this.")
+      end
+
+      # Every token can read. A write tool checks this first and answers with read_only when it is false, as a tool
+      # error the assistant can explain, rather than the SDK's require_scopes!, which fails the whole JSON-RPC request.
+      def write_access?(server_context)
+        server_context.auth_info.scope?("write")
+      end
+
+      def read_only
+        respond_with_error(
+          "This connection to Edify is read-only, so it can't make changes. To allow changes, the leader can " \
+          "disconnect this app under Settings > Connected Apps in Edify, connect again and tick the box to let it " \
+          "make changes, or, for a personal API token, create one with read and write access under Settings > API " \
+          "Tokens."
+        )
       end
     end
   end

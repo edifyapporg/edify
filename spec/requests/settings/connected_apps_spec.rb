@@ -9,8 +9,8 @@ RSpec.describe "Settings connected apps" do
                                metadata_fetched_at: Time.current)
   end
 
-  def issue_token(owner, application: claude)
-    ::OauthAccessToken.create!(application: application, resource_owner_id: owner.id, scopes: "read",
+  def issue_token(owner, application: claude, scopes: "read")
+    ::OauthAccessToken.create!(application: application, resource_owner_id: owner.id, scopes: scopes,
                                expires_in: 1.hour.to_i, use_refresh_token: true)
   end
 
@@ -23,6 +23,24 @@ RSpec.describe "Settings connected apps" do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Claude", "claude.ai", ">Disconnect<")
+    end
+
+    it "shows whether each app can make changes" do
+      issue_token(user)
+      get settings_connected_apps_path
+      expect(response.parsed_body.at_css("#connected_apps tbody").text).to include("Read only")
+
+      issue_token(user, scopes: "read write")
+      get settings_connected_apps_path
+      expect(response.parsed_body.at_css("#connected_apps tbody").text).to include("Read and write")
+    end
+
+    it "counts write access only from tokens that still work" do
+      issue_token(user, scopes: "read write").revoke
+      issue_token(user)
+      get settings_connected_apps_path
+
+      expect(response.parsed_body.at_css("#connected_apps tbody").text).to include("Read only")
     end
 
     it "shows a leader how to connect Claude, with this host's MCP URL" do

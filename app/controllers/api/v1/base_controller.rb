@@ -49,6 +49,22 @@ module Api
         end
       end
 
+      # A before_action for every endpoint that changes anything. Every token can read; only some can write.
+      def require_write_scope!
+        return if current_api_token.scope?(:write)
+
+        render_error(:forbidden, "insufficient_scope",
+                     "This API token can only read. Create one with read and write access under Settings > API Tokens.")
+      end
+
+      # Every write previews by default and saves only when the request sends dry_run as false (docs/api.md).
+      # @return [Boolean, nil] true when absent, nil unless the value is a JSON boolean or "true" or "false"
+      def dry_run_param
+        return true unless params.key?(:dry_run)
+
+        { true => true, false => false, "true" => true, "false" => false }[params[:dry_run]]
+      end
+
       def bearer_token
         request.authorization.to_s[BEARER_PATTERN, 1]
       end

@@ -64,4 +64,17 @@ describe ::User do
       expect(user_event.notifications.first.recipient).to eq(user)
     end
   end
+
+  describe "#api_write_access?" do
+    it "is true for the bishopric and music leaders, who can change something" do
+      expect(users(:sunny_bishopric).api_write_access?).to be(true)
+      expect(users(:sunny_music).api_write_access?).to be(true)
+    end
+
+    it "is false for roles that can only read, and for a user with no unit" do
+      expect(users(:sunny_clerk).api_write_access?).to be(false)
+      expect(users(:sunny_program).api_write_access?).to be(false)
+      expect(users(:unassigned).api_write_access?).to be(false)
+    end
+  end
 end

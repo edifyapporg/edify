@@ -18,6 +18,17 @@ RSpec.describe "Settings API tokens" do
         expect(response.body).to include(%(href="#{::EdifyConfig.general_handbook_url}"))
       end
 
+      it "offers a choice of read-only or read-and-write access" do
+        get settings_api_tokens_path
+        expect(response.body).to include("api_token[access]", ">Read only<", ">Read and write<")
+      end
+
+      it "doesn't offer write access to a role that can't change anything" do
+        login_as users(:sunny_clerk), scope: :user
+        get settings_api_tokens_path
+        expect(response.body).not_to include("api_token[access]")
+      end
+
       it "lists only the user's own tokens and never shows a plaintext token" do
         own = create_token(user, name: "My laptop")
         other = create_token(other_user, name: "Someone else's laptop")
@@ -136,6 +147,25 @@ RSpec.describe "Settings API tokens" do
         token = ::ApiToken.find_by(name: "Sneaky")
         expect(token.user).to eq(user)
         expect(token.scopes).to eq(["read"])
+      end
+
+      it "creates a read-and-write token when asked" do
+        post settings_api_tokens_path,
+             params: { api_token: { name: "Writer", expires_in: "30d", access: "read_write", guidance_acknowledged: "1" } }
+
+        expect(response).to have_http_status(:created)
+        expect(::ApiToken.find_by!(name: "Writer").scopes).to eq(%w[read write])
+      end
+
+      it "refuses write access to a role that can't change anything, creating nothing" do
+        login_as users(:sunny_clerk), scope: :user
+
+        expect do
+          post settings_api_tokens_path,
+               params: { api_token: { name: "Writer", expires_in: "30d", access: "read_write", guidance_acknowledged: "1" } }
+        end.not_to change(::ApiToken, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("this token can only read")
       end
 
       it "shows errors and creates nothing when the name is missing" do

@@ -67,6 +67,13 @@ class User < ApplicationRecord
       (bishopric? || music?)
   end
 
+  # Whether the role can change anything through the API's write endpoints and MCP write tools: the bishopric (talks,
+  # songs and meetings) and music leaders (songs and meetings). Only these users are offered write access for a personal
+  # token or a connected app. Pundit still decides each change.
+  def api_write_access?
+    music_editor?
+  end
+
   def needs_onboarding?
     unit_id.nil? && access_request.nil?
   end
