@@ -33,7 +33,7 @@ RSpec.describe ::Oauth::ClientIdMetadataDocument do
 
     it "creates a public client from the document" do
       expect(application).to be_persisted
-      expect(application).to have_attributes(uid: client_id, name: "Claude", confidential: false, scopes: %w[read offline_access],
+      expect(application).to have_attributes(uid: client_id, name: "Claude", confidential: false, scopes: %w[read offline_access write],
                                              redirect_uris: ["https://claude.ai/api/mcp/auth_callback"])
       expect(application.secret).to be_nil
     end
@@ -57,7 +57,7 @@ RSpec.describe ::Oauth::ClientIdMetadataDocument do
       saved = described_class.new(client_id).application
       saved.update!(scopes: "read")
 
-      expect(described_class.new(client_id).application.scopes.to_a).to eq(%w[read offline_access])
+      expect(described_class.new(client_id).application.scopes.to_a).to eq(%w[read offline_access write])
       expect(described_class::Fetcher).to have_received(:call).twice
     end
 

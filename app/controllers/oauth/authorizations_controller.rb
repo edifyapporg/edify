@@ -10,6 +10,11 @@ module Oauth
   #
   # Then it resolves the client's Client ID Metadata Document. This signed-in step is the only place Edify fetches
   # one: the token and revoke endpoints, which anyone can call, only look up clients already resolved here.
+  #
+  # The leader, not the client, decides whether a connection can write. A leader whose role can change something sees
+  # a checkbox for it, ticked when the client asked for write. On Allow, the scopes granted are the ones requested, with
+  # write added or removed to match the checkbox. RFC 6749 lets the token carry scopes other than those requested, and
+  # the token response names them. Other leaders are never granted write.
   class AuthorizationsController < ::Doorkeeper::AuthorizationsController
     layout "application"
 
@@ -22,7 +27,24 @@ module Oauth
     def after_successful_authorization(context)
       super
       loopback = ::OauthApplication.loopback_redirect?(::URI.parse(pre_auth.redirect_uri))
-      ::AccountSecurityMailer.app_connected(current_user, pre_auth.client.application, loopback: loopback).deliver_later
+      ::AccountSecurityMailer.app_connected(current_user, pre_auth.client.application,
+                                            loopback: loopback, write: pre_auth.scopes.exists?("write")).deliver_later
+    end
+
+    # Doorkeeper builds the authorization from these, so on Allow the scope is the one the leader chose.
+    def pre_auth_params
+      permitted = super
+      permitted[:scope] = granted_scope(permitted[:scope]) if action_name == "create"
+      permitted
+    end
+
+    # @param requested [String, nil] the scopes the consent form carried, as Doorkeeper's space-separated string
+    # @return [String]
+    def granted_scope(requested)
+      scopes = requested.to_s.split - ["write"]
+      scopes |= ["read"]
+      scopes << "write" if current_user.api_write_access? && params[:allow_write] == "1"
+      scopes.join(" ")
     end
 
     def refuse_impersonation

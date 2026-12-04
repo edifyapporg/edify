@@ -9,6 +9,7 @@
       <tr>
         <th>App</th>
         <th>From</th>
+        <th>Access</th>
         <th>Last connected</th>
         <th></th>
       </tr>
@@ -18,6 +19,7 @@
         <tr>
           <td><%= app.name %></td>
           <td><%= app.client_host %></td>
+          <td><%= app.write_access?(user) ? "Read and write" : "Read only" %></td>
           <td><%= l(app.last_authorized_at(user).to_date, format: :rfc822) %></td>
           <td>
             <%= button_to "Disconnect", settings_connected_app_path(app), method: :delete,

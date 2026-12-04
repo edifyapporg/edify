@@ -23,6 +23,16 @@ class OauthApplication < Doorkeeper::Application
     uid
   end
 
+  # Whether any of the user's tokens for this client that still work carry the write scope, the same tokens
+  # .connected_for counts. Each sign-in grants write or not, so the latest may differ from older ones.
+  # @param user [User]
+  def write_access?(user)
+    access_tokens.where(resource_owner_id: user.id, revoked_at: nil)
+                 .where(created_at: ::OauthAccessToken::REFRESH_TOKEN_LIFETIME.ago..)
+                 .where("'write' = ANY(string_to_array(scopes, ' '))")
+                 .exists?
+  end
+
   # @param user [User]
   # @return [Time, nil] when the user last signed in through this client or it last refreshed their access
   def last_authorized_at(user)

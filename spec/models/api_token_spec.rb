@@ -280,4 +280,37 @@ describe ::ApiToken do
       expect(described_class.exists?(token.id)).to eq(false)
     end
   end
+
+  describe "access" do
+    it "sets read-only scopes from the read code" do
+      expect(create_token(access: "read").scopes).to eq(%w[read])
+    end
+
+    it "sets read and write scopes from the read_write code" do
+      expect(create_token(access: "read_write").scopes).to eq(%w[read write])
+    end
+
+    it "refuses a code it doesn't offer" do
+      token = described_class.new(user: user, name: "Laptop CLI", access: "admin")
+      expect(token).not_to be_valid
+      expect(token.errors[:access]).to be_present
+    end
+
+    it "lets a music leader create a write token" do
+      token = described_class.create!(user: users(:sunny_music), name: "Hymns", access: "read_write")
+      expect(token.scope?(:write)).to be(true)
+    end
+
+    it "refuses write access to a role that can't change anything" do
+      token = described_class.new(user: users(:sunny_clerk), name: "Laptop CLI", access: "read_write")
+      expect(token).not_to be_valid
+      expect(token.errors[:base]).to include("Your role can't change anything through the API, so this token can only read.")
+    end
+
+    it "lets a token keep write access after its owner's role changes" do
+      token = create_token(access: "read_write")
+      user.update!(role: :clerk)
+      expect(token.reload).to be_valid
+    end
+  end
 end

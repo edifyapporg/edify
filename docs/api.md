@@ -18,7 +18,10 @@ clients can rely on one shape and reviewers have something to check against.
   check that one supplied is ignored (API) or refused (MCP).
 - Every action is authorized with Pundit (`verify_authorized`), using the same policy the web UI uses for the same
   data. A role sees through the API exactly what it sees in the UI.
-- Read endpoints require the token's `read` scope. Write endpoints (#324) will require `write`.
+- Every token has the `read` scope, which read endpoints require. Write endpoints and MCP write tools also require
+  `write` (see "Writes"). A leader chooses write access when creating a personal token, or on the consent screen when
+  connecting an app, and it is offered only to roles that can change something (`User#api_write_access?`: the
+  bishopric and music leaders). Pundit still decides each change.
 
 ## OAuth for MCP clients
 
@@ -46,14 +49,20 @@ claude.ai and ChatGPT can't send a pasted token, so Edify is also an OAuth autho
   Code.
 - **`resource`** (RFC 8707), when sent, must name the `/mcp` endpoint (`Oauth::McpResource`); anything else gets
   `invalid_target`.
-- **Tokens:** access tokens last an hour and have the `read` scope. Refresh tokens rotate on each use and stop
+- **Tokens:** access tokens last an hour and have the `read` scope, plus `write` if the leader granted it. Refresh tokens rotate on each use and stop
   working after 30 days without use (`OauthAccessToken`). Grants and tokens are stored as SHA-256 digests.
 - **Scopes:** `read` is the default. `offline_access` is optional and grants nothing extra; it is there because
   ChatGPT asks for it to get a refresh token, and every client already gets one. The consent screen always lists
   `read`, since every token can read.
+- **Write is the leader's choice, not the client's.** `/mcp`'s challenge asks only for `read`, so clients such as
+  Claude request `read`. A leader whose role can change something sees a checkbox on the consent screen to also allow
+  `write`, ticked when the client asked for it, and the token carries `write` only if it stays ticked
+  (`Oauth::AuthorizationsController#granted_scope`). RFC 6749 lets the granted scopes differ from those requested,
+  and the token response names them. Refreshing keeps the scopes, so changing a connection's access means
+  disconnecting and connecting again.
 - **Revoking:** **Settings > Connected Apps** (`Settings::ConnectedAppsController`) lists the clients a leader can
   still reach Edify through (`OauthApplication.connected_for`), and disconnecting one revokes all its tokens and
-  codes for that leader, so `/mcp` refuses its next request.
+  codes for that leader, so `/mcp` refuses its next request. The page shows whether each client can write.
 - **Leader guide:** the same page shows leaders the MCP endpoint serves how to connect Claude (claude.ai and Claude
   Code, with the `/mcp` URL to copy), what Claude can see, a general pointer to the Handbook's guidance, and
   Claude's "Help improve Claude" setting. A second card covers ChatGPT on the web (plans that allow custom MCP
@@ -72,6 +81,34 @@ claude.ai and ChatGPT can't send a pasted token, so Edify is also an OAuth autho
 - **No internal ids** unless a client needs one to make a follow-up request. Meetings are identified by date.
 - **Lists are bounded.** A list takes `limit` (or a date or week range) with a default and a maximum; there is no
   pagination yet.
+
+## Writes
+
+Write endpoints and MCP write tools (#324) all work the same way:
+
+- **They need `write`.** API write actions call `require_write_scope!` (`403 insufficient_scope`). MCP write tools
+  check `write_access?` and otherwise answer with `read_only`, a tool error telling the assistant how the leader can
+  allow changes; `/mcp` itself still requires only `read`, so read-only connections keep working.
+- **They preview by default.** Every write takes `dry_run`, which defaults to `true`; nothing is saved unless the
+  request sends `false` (`dry_run?` accepts a JSON boolean or `"true"`/`"false"`, and raises `InvalidRequest`, a
+  422 `invalid_request`, for anything else, so a bad value is never read as `false`). MCP write tools take a boolean `dry_run` with the same default, and their descriptions tell the
+  assistant to show the leader the preview and commit only after the leader confirms.
+- **A preview and a commit answer the same shape:**
+
+  ```json
+  { "dry_run": true, "changes": [ { "action": "create", "record": "talk", "before": null, "after": { ... } } ],
+    "meeting": { ... } }
+  ```
+
+  `changes` lists each record that would be (or was) created, updated or destroyed, with its serialized `before` and
+  `after` (`null` for a record that doesn't exist on that side). `meeting` is the affected meeting as it would look
+  afterwards, or now looks, from `MeetingSerializer`. Both go through serializers, so a write never returns more than
+  a read would.
+- **A preview never saves.** It is computed from unsaved, validated records, not by saving inside a transaction and
+  rolling back, so callbacks such as list positioning and notifications never run for it.
+- **Repeats are harmless.** A write that would change nothing succeeds with `changes: []`.
+- **Committed writes are logged** with the user, the token or OAuth client, the action and the records changed (by
+  id), never member data beyond the names in the request.
 
 ## Serializers: what clients may see
 
@@ -99,7 +136,7 @@ so both front ends always agree.
   | Status | `code` | When |
   |---|---|---|
   | 401 | `invalid_token` | No token, or an unknown, revoked or expired one (with `WWW-Authenticate: Bearer`) |
-  | 403 | `insufficient_scope`, `no_unit`, `forbidden` | Token lacks the scope, user has no unit, or role lacks access |
+  | 403 | `insufficient_scope`, `no_unit`, `forbidden` | Token lacks the scope (`read`, or `write` for a write), user has no unit, or role lacks access |
   | 404 | `not_found` | No such record or endpoint |
   | 422 | `invalid_request` | A parameter is malformed or out of range |
 

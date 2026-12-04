@@ -50,7 +50,7 @@ RSpec.describe "OAuth sign-in for MCP clients" do
         "code_challenge_methods_supported" => ["S256"],
         "token_endpoint_auth_methods_supported" => ["none"],
         "grant_types_supported" => %w[authorization_code refresh_token],
-        "scopes_supported" => %w[read offline_access],
+        "scopes_supported" => %w[read offline_access write],
         "client_id_metadata_document_supported" => true
       )
       expect(response.parsed_body).not_to have_key("registration_endpoint")
@@ -68,7 +68,7 @@ RSpec.describe "OAuth sign-in for MCP clients" do
       get oauth_authorization_path, params: authorize_params
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Connect Claude to Edify?", "claude.ai", "It can&#39;t change anything")
+      expect(response.body).to include("Connect Claude to Edify?", "claude.ai", "See your unit&#39;s members")
       expect(response.body).to include("If someone sent\n          you this link, choose Deny")
       expect(response.body).not_to include("finishes on your own computer")
     end
@@ -144,7 +144,81 @@ RSpec.describe "OAuth sign-in for MCP clients" do
         .not_to have_enqueued_mail(::AccountSecurityMailer)
       expect { post oauth_authorization_path, params: authorize_params }
         .to have_enqueued_mail(::AccountSecurityMailer, :app_connected)
-        .with(user, ::OauthApplication.find_by!(uid: client_id), loopback: false)
+        .with(user, ::OauthApplication.find_by!(uid: client_id), loopback: false, write: false)
+    end
+
+    context "with write access" do
+      def granted_scope(**overrides)
+        exchange(authorization_code(**overrides))
+        response.parsed_body.fetch("scope")
+      end
+
+      it "offers a bishopric member the choice, unticked when the client asked only to read" do
+        login_as user, scope: :user
+        get oauth_authorization_path, params: authorize_params
+
+        checkbox = response.parsed_body.at_css("input[type=checkbox][name=allow_write]")
+        expect(checkbox["form"]).to eq("allow_form")
+        expect(checkbox["checked"]).to be_nil
+        expect(checkbox.parent.text.squish).to include("Also let it add, change and remove your unit's speakers")
+        expect(response.body).not_to include("It can't change anything")
+      end
+
+      it "ticks the choice when the client asked to write" do
+        login_as user, scope: :user
+        get oauth_authorization_path, params: authorize_params(scope: "read write")
+
+        expect(response.parsed_body.at_css("input[name=allow_write]")["checked"]).to eq("checked")
+      end
+
+      it "offers a music leader the choice too" do
+        login_as users(:sunny_music), scope: :user
+        get oauth_authorization_path, params: authorize_params
+
+        expect(response.parsed_body.at_css("input[name=allow_write]")).to be_present
+      end
+
+      it "tells a role that can't change anything that the app can only read, with no choice offered" do
+        login_as users(:sunny_clerk), scope: :user
+        get oauth_authorization_path, params: authorize_params(scope: "read write")
+
+        expect(response.parsed_body.at_css("input[name=allow_write]")).to be_nil
+        expect(response.body).to include("It can't change anything")
+        expect(response.body).not_to include("add, change and remove")
+      end
+
+      it "grants write when the leader ticks the box, even if the client asked only to read" do
+        expect(granted_scope(allow_write: "1")).to eq("read write")
+      end
+
+      it "withholds write when the leader leaves the box unticked, even if the client asked for it" do
+        expect(granted_scope(scope: "read write offline_access")).to eq("read offline_access")
+      end
+
+      it "never grants write to a role that can't change anything" do
+        login_as users(:sunny_clerk), scope: :user
+        post oauth_authorization_path, params: authorize_params(scope: "read write", allow_write: "1")
+        code = ::Rack::Utils.parse_query(::URI.parse(response.location).query).fetch("code")
+        exchange(code)
+
+        expect(response.parsed_body.fetch("scope")).to eq("read")
+      end
+
+      it "keeps write through a refresh" do
+        exchange(authorization_code(allow_write: "1"))
+        refresh(response.parsed_body.fetch("refresh_token"))
+
+        expect(response.parsed_body.fetch("scope")).to eq("read write")
+      end
+
+      it "tells the leader by email that the app can make changes" do
+        login_as user, scope: :user
+        get oauth_authorization_path, params: authorize_params
+
+        expect { post oauth_authorization_path, params: authorize_params(allow_write: "1") }
+          .to have_enqueued_mail(::AccountSecurityMailer, :app_connected)
+          .with(user, ::OauthApplication.find_by!(uid: client_id), loopback: false, write: true)
+      end
     end
 
     context "with Claude Code's loopback redirect on a port it picked" do

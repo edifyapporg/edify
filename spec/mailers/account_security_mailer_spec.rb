@@ -48,6 +48,13 @@ RSpec.describe AccountSecurityMailer do
       end
     end
 
+    it "says it can only read unless the leader allowed changes" do
+      expect(bodies(described_class.app_connected(user, claude, loopback: false)))
+        .to all(satisfy { |body| body.exclude?("can also add, change and remove") })
+      expect(bodies(described_class.app_connected(user, claude, loopback: false, write: true)))
+        .to all(include("can also add, change and remove"))
+    end
+
     it "says when the app connected through a program on someone's computer" do
       mail = described_class.app_connected(user, claude, loopback: true)
 

@@ -24,6 +24,20 @@
                  class: "form-select" %>
   </div>
 
+  <% if current_user.api_write_access? %>
+    <div class="mb-3">
+      <%= f.label :access, "Access" %>
+      <%= f.select :access,
+                   ::ApiToken::ACCESS_CHOICES.keys.map { |code| [t("models.api_token.access_choices.#{code}"), code] },
+                   {},
+                   class: "form-select" %>
+      <div class="form-text">
+        Read and write lets the CLI or an AI assistant add, change and remove speakers, songs and meetings, as your
+        role allows. It previews each change before saving it.
+      </div>
+    </div>
+  <% end %>
+
   <div class="form-check mb-3">
     <%= f.check_box :guidance_acknowledged, class: "form-check-input" %>
     <%= f.label :guidance_acknowledged, class: "form-check-label sentence-label" do %>
