@@ -28,11 +28,7 @@ class SongsController < ApplicationController
           redirect_to @song, notice: t("controllers.songs_controller.created")
         end
 
-        format.turbo_stream do
-          render turbo_stream: turbo_stream.append("meeting_#{@meeting.id}_songs",
-                                                   partial: "songs/song",
-                                                   locals: { song: @song })
-        end
+        format.turbo_stream { render turbo_stream: songs_in_program_order_stream }
       end
     else
       render :new, status: :unprocessable_content
@@ -47,11 +43,7 @@ class SongsController < ApplicationController
           redirect_to @song, notice: t("controllers.songs_controller.updated")
         end
 
-        format.turbo_stream do
-          render turbo_stream: turbo_stream.replace("meeting_#{@song.meeting_id}_song_#{@song.id}",
-                                                    partial: "songs/song",
-                                                    locals: { song: @song })
-        end
+        format.turbo_stream { render turbo_stream: songs_in_program_order_stream }
       end
     else
       render :edit, status: :unprocessable_content
@@ -70,6 +62,12 @@ class SongsController < ApplicationController
   end
 
   private
+
+  # Shows the meeting's songs again, so a song just added, or one whose type changed, takes its place in program order.
+  def songs_in_program_order_stream
+    turbo_stream.update("meeting_#{@meeting.id}_songs",
+                        partial: "songs/song", collection: @meeting.songs.reload)
+  end
 
   def set_meeting
     @meeting = current_unit.meetings.find(params.expect(:meeting_id))
