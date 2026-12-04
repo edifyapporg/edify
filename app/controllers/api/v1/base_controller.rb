@@ -9,6 +9,9 @@ module Api
 
       BEARER_PATTERN = /\ABearer (\S+)\z/
       ISO_DATE_PATTERN = /\A\d{4}-\d{2}-\d{2}\z/
+      # The only dry_run values accepted: JSON booleans, or their strings from a query or form. Anything else is refused
+      # rather than guessed at, because this flag decides whether a write is saved.
+      DRY_RUN_VALUES = { true => true, "true" => true, false => false, "false" => false }.freeze
 
       before_action :authenticate_api_token!
       after_action :verify_authorized, except: :route_not_found
@@ -58,11 +61,11 @@ module Api
       end
 
       # Every write previews by default and saves only when the request sends dry_run as false (docs/api.md).
-      # @return [Boolean, nil] true when absent, nil unless the value is a JSON boolean or "true" or "false"
+      # @return [Boolean, nil] true when absent, nil when the value isn't in DRY_RUN_VALUES
       def dry_run_param
         return true unless params.key?(:dry_run)
 
-        { true => true, false => false, "true" => true, "false" => false }[params[:dry_run]]
+        DRY_RUN_VALUES[params[:dry_run]]
       end
 
       def bearer_token
