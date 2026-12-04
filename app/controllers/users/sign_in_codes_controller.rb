@@ -50,7 +50,7 @@ module Users
       return if @user
 
       clear_pending_two_factor_sign_in
-      redirect_to new_user_session_path, alert: t("controllers.sign_in_codes.expired")
+      redirect_to new_user_session_path, alert: t("controllers.sign_in_codes.expired"), status: :see_other
     end
   end
 end
