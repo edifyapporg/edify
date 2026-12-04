@@ -8,6 +8,7 @@ class MeetingSerializer
     attributes(meeting).merge(
       contributors: contributors(meeting),
       talks: meeting.talks.map { |talk| ::TalkSerializer.call(talk) },
+      # Meeting#songs is already in program order, except for songs a write's preview has built but not saved.
       songs: ::Song.in_program_order(meeting.songs).map { |song| ::SongSerializer.call(song) }
     )
   end

@@ -66,6 +66,21 @@ describe ::Unit do
       end
     end
 
+    context "when the song was sung more than once, as different types" do
+      let(:title) { "Hymn Sung Twice" }
+
+      before do
+        [["2022-01-02", :opening_hymn], ["2022-02-06", :closing_hymn]].each do |meeting_date, song_type|
+          unit.meetings.create!(date: meeting_date, meeting_type: :sacrament_meeting)
+              .songs.create!(song_type: song_type, title: title)
+        end
+      end
+
+      it "finds the most recent, not the one earliest in the program" do
+        expect(result.meeting.date).to eq("2022-02-06".to_date)
+      end
+    end
+
     context "when the song was sung after but not previously" do
       let(:date) { "2022-03-03".to_date }
       it { expect(result).to be_nil }

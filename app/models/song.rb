@@ -12,17 +12,17 @@ class Song < ApplicationRecord
     postlude: 6,
   }
 
-  # The order of song types in a sacrament meeting's program. The enum's stored numbers predate it (prelude is 5), so
-  # sorting by song_type would list the prelude after the closing hymn.
+  # The order of song types in a sacrament meeting's program, which Meeting#songs loads them in. The enum's stored
+  # numbers predate it (prelude is 5), so sorting by song_type would list the prelude after the closing hymn.
   PROGRAM_ORDER = %w[
     prelude opening_hymn sacrament_hymn congregational_hymn musical_number closing_hymn postlude
   ].freeze
 
   validates :song_type, :title, presence: true
 
-  # Sorts songs in program order, and within a type in the order they were added. It sorts in memory, so a meeting's
-  # preloaded songs need no further query, and so a write's preview can include songs not yet saved, which come last
-  # within their type.
+  # Sorts songs in program order, and within a type in the order they were added, as Meeting#songs loads them. It sorts
+  # in memory, for a write's preview: songs built but not yet saved are added to the end of the loaded list, and here
+  # come last within their type instead.
   # @param songs [Enumerable<Song>]
   # @return [Array<Song>]
   def self.in_program_order(songs)

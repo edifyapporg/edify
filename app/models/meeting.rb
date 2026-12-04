@@ -17,7 +17,11 @@ class Meeting < ApplicationRecord
 
   # A talk takes its date and ward from its meeting, so a meeting with talks can't be destroyed.
   has_many :talks, -> { order(position: :asc) }, dependent: :restrict_with_error
-  has_many :songs, dependent: :destroy
+  # Songs load in program order (see Song::PROGRAM_ORDER), then in the order they were added, including when
+  # preloaded. Queries that reach songs through this association, such as Unit#songs, inherit that order, so one
+  # wanting another order uses reorder.
+  has_many :songs, -> { in_order_of(:song_type, ::Song::PROGRAM_ORDER, filter: false).order(:id) },
+           dependent: :destroy
   belongs_to :unit
   belongs_to :scheduler, class_name: "User", optional: true
 

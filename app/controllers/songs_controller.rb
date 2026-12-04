@@ -66,7 +66,7 @@ class SongsController < ApplicationController
   # Shows the meeting's songs again, so a song just added, or one whose type changed, takes its place in program order.
   def songs_in_program_order_stream
     turbo_stream.update("meeting_#{@meeting.id}_songs",
-                        partial: "songs/song", collection: Song.in_program_order(@meeting.songs.reload))
+                        partial: "songs/song", collection: @meeting.songs.reload)
   end
 
   def set_meeting

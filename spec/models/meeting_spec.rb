@@ -24,6 +24,24 @@ describe ::Meeting do
     end
   end
 
+  describe "#songs" do
+    let(:meeting) { units(:sunny_hills).meetings.create!(date: "2030-01-06", meeting_type: :sacrament_meeting) }
+
+    before do
+      %w[closing_hymn prelude opening_hymn prelude].each_with_index do |song_type, i|
+        meeting.songs.create!(song_type: song_type, title: "Song #{i}")
+      end
+    end
+
+    it "loads in program order, prelude first, then in the order added within a type" do
+      expect(meeting.songs.reload.map(&:title)).to eq(["Song 1", "Song 3", "Song 2", "Song 0"])
+    end
+
+    it "keeps that order when preloaded" do
+      expect(described_class.includes(:songs).find(meeting.id).songs.map(&:title)).to eq(["Song 1", "Song 3", "Song 2", "Song 0"])
+    end
+  end
+
   describe "#not_yet_occurred?" do
     let(:result) { subject.not_yet_occurred? }
 
