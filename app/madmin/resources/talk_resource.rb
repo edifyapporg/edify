@@ -1,20 +1,19 @@
 class TalkResource < Madmin::Resource
   # Attributes
   attribute :id, form: false
-  attribute :purpose
-  attribute :topic
+  attribute :purpose, index: true
+  attribute :topic, index: true
   attribute :created_at, form: false
   attribute :updated_at, form: false
-  attribute :speaker_name
+  attribute :speaker_name, index: true
 
   # Associations
   attribute :member
-  attribute :meeting
+  attribute :meeting, index: true
 
-  # Uncomment this to customize the display name of records in the admin area.
-  # def self.display_name(record)
-  #   record.name
-  # end
+  def self.display_name(record)
+    "#{record.speaker_name}, #{record.meeting.date}"
+  end
 
   # Uncomment this to customize the default sort column and direction.
   # def self.default_sort_column

@@ -1,12 +1,12 @@
 class UserResource < Madmin::Resource
   # Attributes
   attribute :id, form: false
-  attribute :email
-  attribute :first_name
-  attribute :last_name
+  attribute :email, index: true
+  attribute :first_name, index: true
+  attribute :last_name, index: true
   attribute :phone_number
   attribute :confirmed_at
-  attribute :role
+  attribute :role, index: true
   attribute :admin
   attribute :reset_password_sent_at
   attribute :remember_created_at
@@ -19,7 +19,7 @@ class UserResource < Madmin::Resource
   # Associations
   attribute :notifications
   attribute :scheduled_meetings
-  attribute :unit
+  attribute :unit, index: true
 
   def self.impersonate_start_path(record)
     url_helpers.impersonate_start_path(record)
