@@ -39,20 +39,10 @@ module EdifyMcp
 
       class << self
         def call(date:, meeting_type:, server_context:, scheduler: nil, dry_run: true)
-          log_call(server_context, { date: date, meeting_type: meeting_type, scheduler: scheduler, dry_run: dry_run })
-          return read_only unless write_access?(server_context)
-
-          user = current_user(server_context)
-          return not_authorized unless authorized?(user, ::Meeting, :create?)
-
-          parsed = parse_date(date)
-          return respond_with_error("#{date} is not a real date. Use YYYY-MM-DD.") unless parsed
-
-          result = ::Meetings::Create.call(
-            user: user, date: parsed, meeting_type: meeting_type, scheduler: scheduler, dry_run: dry_run, via: "mcp",
-            client: server_context.auth_info.client_id
-          )
-          result.refused? ? respond_with_error(result.error) : respond_with(result.body)
+          arguments = { date: date, meeting_type: meeting_type, scheduler: scheduler, dry_run: dry_run }
+          write(server_context, arguments, record: ::Meeting, query: :create?) do |context|
+            ::Meetings::Create.call(**context, meeting_type: meeting_type, scheduler: scheduler, dry_run: dry_run)
+          end
         end
       end
     end

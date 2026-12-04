@@ -9,6 +9,9 @@ module EdifyMcp
       Tools::SearchMembers,
       Tools::ListTalks,
       Tools::CreateMeeting,
+      Tools::AddTalk,
+      Tools::UpdateTalk,
+      Tools::RemoveTalk,
     ].freeze
 
     INSTRUCTIONS = <<~TEXT.squish.freeze

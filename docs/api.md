@@ -187,6 +187,13 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `search_members` | `GET /api/v1/members` | bishopric, clerk |
 | `list_talks` | `GET /api/v1/talks` | bishopric, clerk |
 | `create_meeting` (write) | `POST /api/v1/meetings` | bishopric, music |
+| `add_talk` (write) | `POST /api/v1/meetings/:date/talks` | bishopric |
+| `update_talk` (write) | `PATCH /api/v1/meetings/:date/talks/:position` | bishopric |
+| `remove_talk` (write, destructive) | `DELETE /api/v1/meetings/:date/talks/:position` | bishopric |
+
+Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write scope and the role, and parses the date
+before running the write. MCP arguments have no `null`, so `update_talk` empties a topic or purpose with `""`, and
+`remove_talk` is annotated as destructive so clients can ask before calling it.
 
 **Talks** are found by their position in the program, as `GET /api/v1/meetings/:date` lists them, since the API
 returns no ids. Positions shift when a talk is removed, so changing or removing a talk also needs `speaker`, the name
