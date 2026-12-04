@@ -112,8 +112,9 @@ Write endpoints and MCP write tools (#324) all work the same way:
   certainly a mistake.
 - **Committed writes are logged** with the user, the token or OAuth client, the action and the records changed (by
   id), never member data beyond the names in the request.
-- **Shared pieces:** `ApiWrite::Result` carries a write's answer or refusal, `ApiWrite.change` builds each entry in
-  `changes`, and `ApiWrite.log` writes the log line. The write itself lives in one object under `app/utils/` (such as
+- **Shared pieces:** `ApiWrite::Result` carries a write's answer or refusal (with its code: `invalid_request`,
+  `not_found` or `conflict`), `ApiWrite.change` builds each entry in `changes`, `ApiWrite.log` writes the log line,
+  and API controllers answer a refusal with `render_refusal`. The write itself lives in one object under `app/utils/` (such as
   `Meetings::Create`) that both the endpoint and the MCP tool call.
 
 ## Serializers: what clients may see
@@ -145,6 +146,7 @@ so both front ends always agree.
   | 401 | `invalid_token` | No token, or an unknown, revoked or expired one (with `WWW-Authenticate: Bearer`) |
   | 403 | `insufficient_scope`, `no_unit`, `forbidden` | Token lacks the scope (`read`, or `write` for a write), user has no unit, or role lacks access |
   | 404 | `not_found` | No such record or endpoint |
+  | 409 | `conflict` | A write named a talk's speaker, but a different talk is now in that position. The error also carries `talk`, the talk there now |
   | 422 | `invalid_request` | A parameter is malformed or out of range, or a write is refused (such as a date that already has a meeting) |
 
   On `/mcp`, token problems get the same HTTP statuses (401 with `WWW-Authenticate`, or 403), while a role without
@@ -168,6 +170,9 @@ so both front ends always agree.
 | `GET /api/v1/songs/recent` | all unit roles | `weeks` (1-104, 12), `limit` (1-200, 50), `song_type` |
 | `GET /api/v1/meetings` | all unit roles | `from` (today), `to` (`from` + 84 days, span at most 366) |
 | `GET /api/v1/meetings/:date` | all unit roles | the meeting's date, `YYYY-MM-DD` |
+| `POST /api/v1/meetings/:date/talks` (write) | bishopric | `speaker` (required), `topic`, `purpose`, `dry_run` (`true`) |
+| `PATCH /api/v1/meetings/:date/talks/:position` (write) | bishopric | `speaker` (the current one, required), `new_speaker`, `topic`, `purpose`, `dry_run` (`true`) |
+| `DELETE /api/v1/meetings/:date/talks/:position` (write) | bishopric | `speaker` (the current one, required), `dry_run` (`true`) |
 | `POST /api/v1/meetings` (write) | bishopric, music | `date` and `meeting_type` (required, no default), `scheduler` (see below), `dry_run` (`true`) |
 | `GET /api/v1/members` | bishopric, clerk | `q` (2-100 characters; every word must appear in the name), `limit` (1-100, 25) |
 | `GET /api/v1/talks` | bishopric, clerk | `speaker` (every word in the name), `purpose` (contains), `from`, `to`, `limit` (1-200, 50) |
@@ -182,6 +187,19 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `search_members` | `GET /api/v1/members` | bishopric, clerk |
 | `list_talks` | `GET /api/v1/talks` | bishopric, clerk |
 | `create_meeting` (write) | `POST /api/v1/meetings` | bishopric, music |
+
+**Talks** are found by their position in the program, as `GET /api/v1/meetings/:date` lists them, since the API
+returns no ids. Positions shift when a talk is removed, so changing or removing a talk also needs `speaker`, the name
+of its current speaker (ignoring case and extra spaces); a different speaker there means the client's view is stale,
+and the write is refused with `409 conflict`. A date with no meeting is `404`, since a talk can't create a meeting
+(it needs a type), and so is a position with no talk.
+
+- Adding puts the talk at the end of the program. Adding a speaker already on the meeting changes nothing.
+- Updating changes only the fields given; `null` (or an empty string) empties a topic or purpose.
+- Removing moves the later talks up one place, and the answer's `meeting` shows the new order. A repeated removal
+  finds a different speaker or no talk in that position, so it never removes a second talk.
+- A change that sets a speaker reports `member_match`: whether the name matches `"one"` of the unit's members,
+  `"none"` or `"several"`, as the talk will be linked when saved. It reports only the count, never the members.
 
 **A meeting's scheduler** is the bishopric member who finds its speakers and is reminded when it is short of them.
 `scheduler` takes `"me"`, `"unassigned"`, or a bishopric member's name (exact, ignoring case); a name matching no one,
