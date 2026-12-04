@@ -51,6 +51,17 @@ jobs:
           bin/brakeman -q -w2
           bin/bundle-audit check --update
 
+      # Fails on high or critical advisories in any package, build tools included, and lists every advisory found.
+      # This reads yarn's JSON summary rather than its exit code: the exit code ignores --level, and a registry error
+      # exits with 1, the same as an info-level finding, so it would let an audit that never ran pass.
+      - name: Audit JavaScript packages
+        run: |
+          yarn audit --json > "$RUNNER_TEMP/yarn-audit.json" || true
+          jq -r 'select(.type == "auditAdvisory") | .data.advisory | "\(.severity)\t\(.module_name)\t\(.title)"' \
+            "$RUNNER_TEMP/yarn-audit.json" | sort -u
+          jq -e 'select(.type == "auditSummary") | .data.vulnerabilities | .high + .critical == 0' \
+            "$RUNNER_TEMP/yarn-audit.json"
+
   tests:
     name: Tests
     runs-on: ubuntu-latest
@@ -71,6 +82,12 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
+
+      # Active Storage resizes avatars with libvips, as in production. Without it, the avatar resize goes untested.
+      - name: Install libvips
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libvips
 
       - name: Setup Ruby and install gems
         uses: ruby/setup-ruby@v1

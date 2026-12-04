@@ -34,10 +34,6 @@ class ApplicationPolicy
     user.unit_admin?
   end
 
-  def upsert?
-    user.unit_admin?
-  end
-
   class Scope
     def initialize(user, scope)
       @user = user

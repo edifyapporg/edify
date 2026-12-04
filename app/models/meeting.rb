@@ -15,7 +15,8 @@ class Meeting < ApplicationRecord
   DEFAULT_LISTING_DAYS = 84
   MAX_LISTING_DAYS = 366
 
-  has_many :talks, -> { order(position: :asc) }, dependent: nil
+  # A talk takes its date and ward from its meeting, so a meeting with talks can't be destroyed.
+  has_many :talks, -> { order(position: :asc) }, dependent: :restrict_with_error
   has_many :songs, dependent: :destroy
   belongs_to :unit
   belongs_to :scheduler, class_name: "User", optional: true

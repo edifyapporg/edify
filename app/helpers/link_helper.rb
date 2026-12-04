@@ -1,22 +1,17 @@
 module LinkHelper
-  def link_to_access_request_reject(access_request, options = {})
-    html_class = options[:class] || ""
-    html_class += " disabled" if access_request.rejected?
-    url = reject_access_request_path(access_request)
-    options = {
-      method: :put,
-      class: ["btn btn-outline-danger btn-sm", html_class].compact.join(" "),
-      title: "Reject this request",
-      data: {
-        "bs-toggle" => "tooltip",
-        confirm: "Reject #{access_request.user.name} from access to your ward?",
-      },
-    }
-    link_to "Reject", url, options
+  def button_to_access_request_reject(access_request, options = {})
+    button_to "Reject", reject_access_request_path(access_request),
+              method: :put,
+              disabled: access_request.rejected?,
+              class: ["btn btn-outline-danger btn-sm", options[:class]].compact.join(" "),
+              title: "Reject this request",
+              data: { "bs-toggle" => "tooltip" },
+              form: { class: "d-inline",
+                      data: { turbo_confirm: "Reject #{access_request.user.name} from access to your ward?" } }
   end
 
-  def link_to_delete(resource_or_array, options = {})
-    html_class = options[:class]
+  # Turbo submits the form, and each destroy action answers with a turbo stream that removes the record from the page.
+  def button_to_delete(resource_or_array, options = {})
     url = polymorphic_path(resource_or_array)
     resource = if resource_or_array.is_a?(Array)
                  resource_or_array.last
@@ -25,17 +20,15 @@ module LinkHelper
                end
 
     resource_name = resource.class.name.underscore.humanize(capitalize: false)
-    options = {
-      method: :delete,
-      class: ["btn btn-outline-danger btn-sm", html_class].compact.join(" "),
-      title: "Delete #{resource_name}",
-      data: {
-        "bs-toggle" => "tooltip",
-        confirm: "Delete this #{resource_name}?",
-        turbo: false,
-      },
-    }
-    link_to fa_icon("trash"), url, options
+    form_data = { turbo_confirm: "Delete this #{resource_name}?", turbo_frame: options[:turbo_frame] }.compact
+    button_to url,
+              method: :delete,
+              class: ["btn btn-outline-danger btn-sm", options[:class]].compact.join(" "),
+              title: "Delete #{resource_name}",
+              data: { "bs-toggle" => "tooltip" },
+              form: { class: "d-inline", data: form_data } do
+      fa_icon("trash")
+    end
   end
 
   def link_to_edit(resource_or_array, options = {})
@@ -58,24 +51,26 @@ module LinkHelper
     link_to fa_icon("pencil-alt"), url, default_options.merge(options)
   end
 
-  def link_to_meeting_delete(meeting, options = {})
-    link_to_delete(meeting, options)
+  def button_to_meeting_delete(meeting, options = {})
+    button_to_delete(meeting, options)
   end
 
   def link_to_meeting_edit(meeting, options = {})
     link_to_edit(meeting, options)
   end
 
-  def link_to_member_delete(member, options = {})
-    link_to_delete(member, options)
+  # The member card sits in a Turbo frame. Deleting from the member's own page redirects to the members list, which has
+  # to replace the whole page rather than the frame.
+  def button_to_member_delete(member, options = {})
+    button_to_delete(member, options.merge(turbo_frame: "_top"))
   end
 
   def link_to_member_edit(member, options = {})
     link_to_edit(member, options)
   end
 
-  def link_to_note_delete(note, options = {})
-    link_to_delete([note.member, note], options)
+  def button_to_note_delete(note, options = {})
+    button_to_delete([note.member, note], options)
   end
 
   def link_to_note_edit(note, options = {})
@@ -86,24 +81,24 @@ module LinkHelper
     link_to_edit([:contributors, meeting], options)
   end
 
-  def link_to_song_delete(song, options = {})
-    link_to_delete([song.meeting, song], options)
+  def button_to_song_delete(song, options = {})
+    button_to_delete([song.meeting, song], options)
   end
 
   def link_to_song_edit(song, options = {})
     link_to_edit([song.meeting, song], options)
   end
 
-  def link_to_talk_delete(talk, options = {})
-    link_to_delete([talk.meeting, talk], options)
+  def button_to_talk_delete(talk, options = {})
+    button_to_delete([talk.meeting, talk], options)
   end
 
   def link_to_talk_edit(talk, options = {})
     link_to_edit([talk.meeting, talk], options)
   end
 
-  def link_to_user_delete(user, options = {})
-    link_to_delete(user, options)
+  def button_to_user_delete(user, options = {})
+    button_to_delete(user, options)
   end
 
   def link_to_user_edit(user, options = {})

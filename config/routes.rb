@@ -43,18 +43,15 @@ Rails.application.routes.draw do
     end
     collection do
       get :music
-      post :upsert
     end
     resources :talks, except: :index do
       patch :move, on: :member
-      post :upsert, on: :collection
     end
     resources :songs, except: :index
   end
 
   resources :members do
     patch :moved_filter, on: :collection
-    post :upsert, on: :collection
     resources :notes
   end
 
@@ -84,8 +81,12 @@ Rails.application.routes.draw do
   namespace :api, defaults: { format: :json } do
     namespace :v1 do # rubocop:disable Naming/VariableNumber
       get "meetings", to: "meetings#index"
+      post "meetings", to: "meetings#create"
       get "members", to: "members#index"
       get "meetings/:date", to: "meetings#show", as: :meeting
+      post "meetings/:date/talks", to: "talks#create", as: :meeting_talks
+      patch "meetings/:date/talks/:position", to: "talks#update", as: :meeting_talk
+      delete "meetings/:date/talks/:position", to: "talks#destroy"
       get "songs/recent", to: "songs#recent"
       get "speakers/stale", to: "speakers#stale"
       get "talks", to: "talks#index"

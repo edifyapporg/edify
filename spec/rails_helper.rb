@@ -70,4 +70,9 @@ RSpec.configure do |config|
   config.include ActiveJob::TestHelper
   config.include ActiveSupport::Testing::TimeHelpers
   config.include Warden::Test::Helpers
+
+  # Locally, Rails loads routes on first use, and Devise sets up how it stores the signed-in user only once they load.
+  # Load them before any spec, so a login_as on the first request of a run doesn't put the whole User in the session.
+  # CI eager-loads, which loads routes at boot.
+  config.before(:suite) { Rails.application.reload_routes_unless_loaded }
 end

@@ -9,12 +9,20 @@ module Api
 
       BEARER_PATTERN = /\ABearer (\S+)\z/
       ISO_DATE_PATTERN = /\A\d{4}-\d{2}-\d{2}\z/
+      # The only dry_run values accepted: JSON booleans, or their strings from a query or form. Anything else is refused
+      # rather than guessed at, because this flag decides whether a write is saved.
+      DRY_RUN_VALUES = { true => true, "true" => true, false => false, "false" => false }.freeze
+
+      # A request parameter that can't be used. Raise it with the message for the client; it is answered as a 422
+      # invalid_request.
+      class InvalidRequest < ::StandardError; end
 
       before_action :authenticate_api_token!
       after_action :verify_authorized, except: :route_not_found
 
       rescue_from ::ActiveRecord::RecordNotFound, with: :record_not_found
       rescue_from ::Pundit::NotAuthorizedError, with: :not_authorized
+      rescue_from InvalidRequest, with: ->(error) { invalid_request(error.message) }
 
       attr_reader :current_api_token
 
@@ -49,6 +57,24 @@ module Api
         end
       end
 
+      # A before_action for every endpoint that changes anything. Every token can read; only some can write.
+      def require_write_scope!
+        return if current_api_token.scope?(:write)
+
+        render_error(:forbidden, "insufficient_scope",
+                     "This API token can only read. Create one with read and write access under Settings > API Tokens.")
+      end
+
+      # Every write previews by default and saves only when the request sends dry_run as false (docs/api.md). Call it
+      # after authorizing and before building anything, so a bad value is refused before any work is done.
+      # @return [Boolean] true when absent
+      # @raise [InvalidRequest] when the value isn't in DRY_RUN_VALUES, so a bad value can never be read as false
+      def dry_run?
+        return true unless params.key?(:dry_run)
+
+        DRY_RUN_VALUES.fetch(params[:dry_run]) { raise InvalidRequest, "dry_run must be true or false." }
+      end
+
       def bearer_token
         request.authorization.to_s[BEARER_PATTERN, 1]
       end
@@ -63,6 +89,12 @@ module Api
 
       def invalid_request(message)
         render_error(:unprocessable_content, "invalid_request", message)
+      end
+
+      # @param result [ApiWrite::Result] a refused write
+      def render_refusal(result)
+        render json: { error: { code: result.code, message: result.error, **result.details } },
+               status: ::ApiWrite::REFUSAL_STATUSES.fetch(result.code)
       end
 
       # Accepts plain digits only. Kernel#Integer would also read "010" as octal 8, "0x10" as 16 and "1_2" as 12.

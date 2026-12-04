@@ -4,16 +4,21 @@ module Oauth
   #
   # - an admin impersonating a leader, whose consent would mint tokens owned by that leader and outliving the
   #   impersonation;
-  # - a leader the MCP endpoint wouldn't serve (no unit, or MCP not enabled for them), so no token is issued that /mcp
-  #   would only answer with 401, which a client takes as a cue to ask for consent again;
+  # - a user with no unit, whom the MCP endpoint wouldn't serve, so no token is issued that /mcp would only answer
+  #   with 401, which a client takes as a cue to ask for consent again;
   # - any `resource` other than the MCP endpoint (RFC 8707).
   #
   # Then it resolves the client's Client ID Metadata Document. This signed-in step is the only place Edify fetches
   # one: the token and revoke endpoints, which anyone can call, only look up clients already resolved here.
+  #
+  # The leader, not the client, decides whether a connection can write. A leader whose role can change something sees
+  # a checkbox for it, ticked when the client asked for write. On Allow, the scopes granted are the ones requested, with
+  # write added or removed to match the checkbox. RFC 6749 lets the token carry scopes other than those requested, and
+  # the token response names them. Other leaders are never granted write.
   class AuthorizationsController < ::Doorkeeper::AuthorizationsController
     layout "application"
 
-    before_action :refuse_impersonation, :refuse_without_mcp_access, :refuse_other_resources,
+    before_action :refuse_impersonation, :refuse_without_unit, :refuse_other_resources,
                   :resolve_client_metadata_document, only: [:new, :create]
 
     private
@@ -22,7 +27,24 @@ module Oauth
     def after_successful_authorization(context)
       super
       loopback = ::OauthApplication.loopback_redirect?(::URI.parse(pre_auth.redirect_uri))
-      ::AccountSecurityMailer.app_connected(current_user, pre_auth.client.application, loopback: loopback).deliver_later
+      ::AccountSecurityMailer.app_connected(current_user, pre_auth.client.application,
+                                            loopback: loopback, write: pre_auth.scopes.exists?("write")).deliver_later
+    end
+
+    # Doorkeeper builds the authorization from these, so on Allow the scope is the one the leader chose.
+    def pre_auth_params
+      permitted = super
+      permitted[:scope] = granted_scope(permitted[:scope]) if action_name == "create"
+      permitted
+    end
+
+    # @param requested [String, nil] the scopes the consent form carried, as Doorkeeper's space-separated string
+    # @return [String]
+    def granted_scope(requested)
+      scopes = requested.to_s.split - ["write"]
+      scopes |= ["read"]
+      scopes << "write" if current_user.api_write_access? && params[:allow_write] == "1"
+      scopes.join(" ")
     end
 
     def refuse_impersonation
@@ -32,11 +54,11 @@ module Oauth
                          "Apps can only be connected by leaders signed in as themselves."
     end
 
-    def refuse_without_mcp_access
-      return if current_user.assigned_to_unit? && ::EdifyMcp::Access.allowed?(current_user)
+    def refuse_without_unit
+      return if current_user.assigned_to_unit?
 
-      render_unavailable "Connecting apps isn't available yet",
-                         "Edify's AI assistant connection isn't enabled for your account yet."
+      render_unavailable "Connecting apps needs a ward",
+                         "Your Edify account isn't assigned to a ward yet, so there's nothing for an app to read."
     end
 
     def refuse_other_resources

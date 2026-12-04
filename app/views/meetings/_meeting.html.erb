@@ -25,7 +25,7 @@
             <div class="col-12 col-md-2 text-md-end">
               <%= link_to_meeting_edit(meeting, class: "mt-2 mt-md-2") %>
               <% if current_user.unit_admin? %>
-                <%= link_to_meeting_delete(meeting, class: "mt-2 mt-md-2") %>
+                <%= button_to_meeting_delete(meeting, class: "mt-2 mt-md-2") %>
               <% end %>
             </div>
           <% end %>

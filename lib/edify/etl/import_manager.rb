@@ -96,13 +96,18 @@ module Edify
         end
       end
 
-      # Nil when the unit has two members of the same name, since guessing between them would silently attach a
-      # household to the wrong person. Queried rather than read off `unit.members`, whose association cache
-      # can predate the rows this very import just wrote.
+      # Nil when the unit has two members of the same name and .household_match can't tell which is current, since
+      # guessing between them would silently attach a household to the wrong person. Queried rather than read off
+      # `unit.members`, whose association cache can predate the rows this very import just wrote.
       def member_named(name)
         @members_by_name ||= ::Member.where(unit_id: unit.id).group_by(&:name)
-                                     .transform_values { |matches| matches.one? ? matches.first : nil }
+                                     .transform_values { |matches| ::Member.household_match(matches, latest_sync) }
         @members_by_name[name]
+      end
+
+      # An individuals import has just synced everyone it read, but the unit's date only moves once the job finishes.
+      def latest_sync
+        import_job.households? ? unit.last_synced_on : Date.current
       end
 
       def save_members
@@ -144,13 +149,19 @@ module Edify
       def set_finish_attributes
         if errors.empty?
           import_job.update(status: :finished, status_text: nil)
-          today = Date.current
-          unit.first_synced_on ||= today
-          unit.last_synced_on = today
-          unit.save!
+          record_member_sync unless import_job.households?
         else
           import_job.update(status: :failed, status_text: nil, error_message: errors.full_messages.to_json)
         end
+      end
+
+      # The unit's sync dates say when its member list was last read, which decides who shows as Moved or New. Only
+      # an individuals import reads members, so a households import leaves the dates alone.
+      def record_member_sync
+        today = Date.current
+        unit.first_synced_on ||= today
+        unit.last_synced_on = today
+        unit.save!
       end
 
       def unit

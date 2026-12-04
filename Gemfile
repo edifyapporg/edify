@@ -22,7 +22,7 @@ gem "devise-two-factor", "~> 6.4" # Authenticator-app codes at sign-in
 gem "doorkeeper", "~> 5.9" # OAuth authorization server for MCP clients (#323)
 gem "font_awesome5_rails"
 gem "friendly_id"
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0"
 gem "jsbundling-rails"
 gem "madmin"
 gem "mailgun-ruby"
@@ -38,6 +38,9 @@ gem "pundit"
 gem "ransack"
 gem "responders"
 gem "rest-client"
+# image_processing 2 no longer pulls this in. Active Storage loads it at boot and skips it when libvips is missing,
+# as on CI, while Bundler requiring it would fail the boot there.
+gem "ruby-vips", "~> 2.0", require: false
 gem "scout_apm"
 gem "scout_apm_logging"
 gem "solid_cable"

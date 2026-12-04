@@ -51,7 +51,7 @@ module Settings
     end
 
     def api_token_params
-      params.expect(api_token: [:name, :expires_in, :guidance_acknowledged])
+      params.expect(api_token: [:name, :expires_in, :access, :guidance_acknowledged])
     end
   end
 end

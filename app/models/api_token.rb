@@ -2,8 +2,8 @@
 # (#315). Only a SHA-256 digest of the token is stored. The plaintext is available from #plaintext_token on the
 # instance that created it, for showing to the user once, and can never be recovered afterwards.
 #
-# A token is usable until it is revoked or reaches its optional expiry. Scopes default to read-only, so a token made
-# before write endpoints exist does not gain write access when they ship.
+# A token is usable until it is revoked or reaches its optional expiry. Scopes default to read-only. Write access is
+# chosen when the token is created, and only offered to users whose role can change something (User#api_write_access?).
 class ApiToken < ApplicationRecord
   PREFIX = "edify_".freeze
   SCOPES = %w[read write].freeze
@@ -17,6 +17,11 @@ class ApiToken < ApplicationRecord
     "never" => nil,
   }.freeze
   DEFAULT_EXPIRY = "90d".freeze
+  # The scopes a new token gets, by the code the settings form submits. Every token can read.
+  ACCESS_CHOICES = {
+    "read" => %w[read],
+    "read_write" => %w[read write],
+  }.freeze
 
   belongs_to :user
 
@@ -28,6 +33,9 @@ class ApiToken < ApplicationRecord
   # refused, so code that creates tokens directly can leave it unset; the settings controller always sets it.
   attribute :guidance_acknowledged, :boolean
 
+  # A code from ACCESS_CHOICES. Assigning one sets scopes. Code that sets scopes directly can skip it.
+  attribute :access, :string
+
   attr_reader :plaintext_token
 
   before_validation :assign_token, on: :create
@@ -38,7 +46,9 @@ class ApiToken < ApplicationRecord
   validates :expires_in,
             inclusion: { in: EXPIRY_CHOICES.keys, message: I18n.t("models.api_token.expiry_not_offered") },
             allow_nil: true
+  validates :access, inclusion: { in: ACCESS_CHOICES.keys }, allow_nil: true
   validate :scopes_are_known
+  validate :write_is_allowed, on: :create
   validate :user_is_assigned_to_unit, on: :create
   validate :expires_in_the_future, on: :create
   validate :guidance_is_acknowledged, on: :create
@@ -69,6 +79,11 @@ class ApiToken < ApplicationRecord
 
   def active?
     !revoked? && !expired?
+  end
+
+  def access=(code)
+    super
+    self.scopes = ACCESS_CHOICES[code] if ACCESS_CHOICES.key?(code)
   end
 
   def expires_in=(code)
@@ -135,6 +150,12 @@ class ApiToken < ApplicationRecord
     elsif (unknown = scopes - SCOPES).any?
       errors.add(:scopes, "include unknown scopes: #{unknown.join(', ')}")
     end
+  end
+
+  def write_is_allowed
+    return if user.nil? || !scope?(:write) || user.api_write_access?
+
+    errors.add(:base, I18n.t("models.api_token.write_not_allowed"))
   end
 
   def user_is_assigned_to_unit

@@ -3,10 +3,10 @@ module ActiveStorage
     # Attributes
     attribute :id, form: false
     attribute :key
-    attribute :filename
-    attribute :content_type
+    attribute :filename, index: true
+    attribute :content_type, index: true
     attribute :service_name
-    attribute :byte_size
+    attribute :byte_size, index: true
     attribute :checksum
     attribute :created_at, form: false
     attribute :analyzed
@@ -18,18 +18,16 @@ module ActiveStorage
     attribute :variant_records
     attribute :attachments
 
-    # Uncomment this to customize the display name of records in the admin area.
-    # def self.display_name(record)
-    #   record.name
-    # end
+    def self.display_name(record)
+      record.filename.to_s
+    end
 
-    # Uncomment this to customize the default sort column and direction.
-    # def self.default_sort_column
-    #   "created_at"
-    # end
-    #
-    # def self.default_sort_direction
-    #   "desc"
-    # end
+    def self.default_sort_column
+      "created_at"
+    end
+
+    def self.default_sort_direction
+      "desc"
+    end
   end
 end

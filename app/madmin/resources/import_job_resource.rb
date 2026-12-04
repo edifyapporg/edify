@@ -1,11 +1,11 @@
 class ImportJobResource < Madmin::Resource
   # Attributes
   attribute :id, form: false
-  attribute :status
+  attribute :status, index: true
   attribute :status_text
-  attribute :row_count, form: false
-  attribute :succeeded_count, form: false
-  attribute :failed_count, form: false
+  attribute :row_count, form: false, index: true
+  attribute :succeeded_count, form: false, index: true
+  attribute :failed_count, form: false, index: true
   attribute :ignored_count, form: false
   attribute :started_at
   attribute :elapsed_seconds
@@ -16,20 +16,18 @@ class ImportJobResource < Madmin::Resource
   attribute :raw_data, index: false
 
   # Associations
-  attribute :unit
-  attribute :owner
+  attribute :unit, index: true
+  attribute :owner, index: true
 
-  # Uncomment this to customize the display name of records in the admin area.
-  # def self.display_name(record)
-  #   record.name
-  # end
+  def self.display_name(record)
+    "#{record.unit.name} import of #{record.created_at.to_date}"
+  end
 
-  # Uncomment this to customize the default sort column and direction.
-  # def self.default_sort_column
-  #   "created_at"
-  # end
-  #
-  # def self.default_sort_direction
-  #   "desc"
-  # end
+  def self.default_sort_column
+    "created_at"
+  end
+
+  def self.default_sort_direction
+    "desc"
+  end
 end

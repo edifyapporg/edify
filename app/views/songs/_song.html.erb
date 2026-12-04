@@ -20,7 +20,7 @@
     <% if current_user.music_editor? %>
       <div class="col-12 col-md-2 text-md-end">
         <%= link_to_song_edit(song) %>
-        <%= link_to_song_delete(song) %>
+        <%= button_to_song_delete(song) %>
       </div>
     <% end %>
   </div>

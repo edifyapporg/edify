@@ -78,27 +78,6 @@ class TalksController < ApplicationController
     end
   end
 
-  # POST /meetings/1/talks/upsert
-  # This is an upsert using speaker_name as a unique key
-  def upsert
-    @talk = @meeting.talks.find_or_initialize_by(speaker_name: talk_params[:speaker_name])
-    existing_talk = @talk.persisted?
-    @talk.assign_attributes(talk_params)
-
-    if @talk.save
-      respond_to do |format|
-        format.json do
-          status = existing_talk ? :ok : :created
-          render json: @talk.to_json, status: status
-        end
-      end
-    else
-      respond_to do |format|
-        format.json { render json: @talk.errors.full_messages.to_json, status: :unprocessable_content }
-      end
-    end
-  end
-
   # PATCH /meetings/1/talks/1/move
   def move
     respond_to do |format|

@@ -9,9 +9,7 @@
 
 <hr/>
 
-<%= turbo_frame_tag dom_id(@member) do %>
-  <%= render "member", member: @member %>
-<% end %>
+<%= render "member", member: @member %>
 
 <div class="d-flex justify-content-center">
   <div class="card bg-light mt-2 w-100" style="max-width: 700px;">
@@ -25,15 +23,19 @@
       <div class="row">
         <div class="col">
           <div class="d-grid gap-2 d-md-block mx-3">
-            <%= link_to_pause(@member, "1 month") %>
-            <%= link_to_pause(@member, "3 months") %>
-            <%= link_to_pause(@member, "6 months") %>
-            <%= link_to_pause(@member, "1 year") %>
+            <%= button_to_pause(@member, "1 month") %>
+            <%= button_to_pause(@member, "3 months") %>
+            <%= button_to_pause(@member, "6 months") %>
+            <%= button_to_pause(@member, "1 year") %>
           </div>
         </div>
         <div class="col-12 col-md-2 text-md-end mt-4 mt-md-0">
           <div class="d-grid gap-2 d-md-block mx-3">
-            <%= link_to "Clear", member_path(@member, member: { paused_until: nil, paused_on: nil, paused_by: nil }), method: :patch, class: "btn btn-primary" %>
+            <%= button_to "Clear", member_path(@member),
+                          method: :patch,
+                          params: { member: { paused_until: nil, paused_on: nil, paused_by: nil } },
+                          class: "btn btn-primary",
+                          form: { class: "d-grid d-md-inline" } %>
           </div>
         </div>
       </div>

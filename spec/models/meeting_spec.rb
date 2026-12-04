@@ -82,4 +82,22 @@ describe ::Meeting do
       expect(found).to contain_exactly(Date.new(2026, 11, 1), Date.new(2026, 11, 15), Date.new(2026, 11, 29))
     end
   end
+
+  describe "#destroy" do
+    it "refuses while the meeting has talks, so the talks keep their date and ward" do
+      meeting = meetings(:meeting_2)
+
+      expect(meeting.destroy).to be(false)
+      expect(meeting.errors.full_messages)
+        .to contain_exactly("This meeting has talks. Delete them before deleting the meeting.")
+      expect(described_class.exists?(meeting.id)).to be(true)
+    end
+
+    it "destroys a meeting without talks, along with its songs" do
+      meeting = meetings(:meeting_1)
+
+      expect { meeting.destroy }.to change(Song, :count).by(-meeting.songs.count)
+      expect(described_class.exists?(meeting.id)).to be(false)
+    end
+  end
 end

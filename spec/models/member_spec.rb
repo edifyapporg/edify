@@ -111,6 +111,39 @@ describe ::Member do
     end
   end
 
+  describe "sorting by last talk" do
+    subject(:sorted_names) do
+      sorted = described_class.where(id: members_in_sort.map(&:id))
+                              .with_last_talk_date
+                              .ransack(s: described_class::LAST_TALK_SORTS)
+      sorted.result.map(&:name)
+    end
+
+    let(:members_in_sort) do
+      [paused, recent_speaker, older_speaker, tied_speaker, oldest_speaker, expired_pause, never_spoken]
+    end
+    let(:never_spoken) { members(:bartell_randal) }
+    let(:expired_pause) { members(:predovic_mohamed) }
+    let(:oldest_speaker) { members(:barrows_kenneth) } # spoke 2022-04-10
+    let(:tied_speaker) { members(:hill_waylon) } # last spoke 2022-04-10, after an earlier talk
+    let(:older_speaker) { members(:nikolaus_jetta) } # spoke 2022-04-17
+    let(:recent_speaker) { members(:waelchi_lindsey) }
+    let(:paused) { members(:zboncak_ivy) }
+
+    before do
+      travel_to("2022-05-20")
+      meetings(:meeting_6).talks.create!(speaker_name: recent_speaker.name) # 2022-05-15
+      expired_pause.update!(paused_until: "2022-05-01")
+      paused.update!(paused_until: "2022-06-01")
+    end
+
+    it "puts those who have never spoken first, then the longest ago, with current pauses last" do
+      expect(sorted_names).to eq(
+        [never_spoken, expired_pause, oldest_speaker, tied_speaker, older_speaker, recent_speaker, paused].map(&:name),
+      )
+    end
+  end
+
   describe "#new_member?" do
     let(:result) { member.new_member? }
     let(:unit) { member.unit }
@@ -307,6 +340,42 @@ describe ::Member do
       Members::Merger.call(keep: keep, remove: dupe)
 
       expect(entry.reload.member).to eq(keep)
+    end
+
+    context "when one namesake has moved out" do
+      let!(:moved) do
+        unit.members.create!(name: "Newcomer, Alma", gender: :female, birthdate: 41.years.ago.to_date,
+                             synced_on: unit.last_synced_on - 1.month)
+      end
+
+      it "links the entry to the member in the latest import" do
+        entry = household.household_members.create!(name: "Newcomer, Alma", position: 0, member: moved)
+
+        current = unit.members.create!(name: "Newcomer, Alma", gender: :female, birthdate: 40.years.ago.to_date,
+                                       synced_on: unit.last_synced_on)
+
+        expect(entry.reload.member).to eq(current)
+      end
+
+      it "keeps the entry with the current member when the moved one is saved" do
+        current = unit.members.create!(name: "Newcomer, Alma", gender: :female, birthdate: 40.years.ago.to_date,
+                                       synced_on: unit.last_synced_on)
+        entry = household.household_members.create!(name: "Newcomer, Alma", position: 0, member: current)
+
+        moved.touch
+
+        expect(entry.reload.member).to eq(current)
+      end
+    end
+
+    it "stays unlinked when both namesakes are in the latest import" do
+      entry = household.household_members.create!(name: "Newcomer, Alma", position: 0)
+      2.times do |i|
+        unit.members.create!(name: "Newcomer, Alma", gender: :female, birthdate: (40 + i).years.ago.to_date,
+                             synced_on: unit.last_synced_on)
+      end
+
+      expect(entry.reload.member).to be_nil
     end
 
     it "leaves an entry that is already matched alone" do

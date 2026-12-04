@@ -1,6 +1,7 @@
 <%# locals: (api_token:) %>
 
-<div class="alert alert-success mb-5" role="alert" id="created_api_token">
+<%# data-turbo-temporary keeps the token out of the copy Turbo saves for the Back button. %>
+<div class="alert alert-success mb-5" role="alert" id="created_api_token" data-turbo-temporary>
   <h5 class="alert-heading">Created "<%= api_token.name %>"</h5>
   <p>Copy this token now. For your security, Edify stores only a fingerprint of it, so it cannot be shown again.</p>
   <div class="d-flex align-items-center" data-controller="clipboard">

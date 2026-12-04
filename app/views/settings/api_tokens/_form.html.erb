@@ -1,6 +1,6 @@
 <%# locals: (api_token:) %>
 
-<%= form_with(model: api_token, url: settings_api_tokens_path, scope: :api_token, data: { turbo: false }) do |f| %>
+<%= form_with(model: api_token, url: settings_api_tokens_path, scope: :api_token) do |f| %>
   <% if api_token.errors.any? %>
     <div id="error_explanation" class="alert alert-danger">
       <ul class="mb-0">
@@ -23,6 +23,20 @@
                  {},
                  class: "form-select" %>
   </div>
+
+  <% if current_user.api_write_access? %>
+    <div class="mb-3">
+      <%= f.label :access, "Access" %>
+      <%= f.select :access,
+                   ::ApiToken::ACCESS_CHOICES.keys.map { |code| [t("models.api_token.access_choices.#{code}"), code] },
+                   {},
+                   class: "form-select" %>
+      <div class="form-text">
+        Read and write lets the CLI or an AI assistant add, change and remove speakers, songs and meetings, as your
+        role allows. It previews each change before saving it.
+      </div>
+    </div>
+  <% end %>
 
   <div class="form-check mb-3">
     <%= f.check_box :guidance_acknowledged, class: "form-check-input" %>

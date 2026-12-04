@@ -1,16 +1,22 @@
-# One meeting in full: what every role already sees on the meetings page (its type, the people taking part by name,
-# its talks and its songs). Never member ids, the scheduler, contact details or notes. See docs/api.md.
+# One meeting in full: what every role already sees on the meetings page (its type, its scheduler and the people
+# taking part by name, its talks and its songs). Never member ids, user records, contact details or notes. The
+# scheduler is the one user field the API returns, and only as the leader's name. See docs/api.md.
 class MeetingSerializer
   # @param meeting [Meeting]
   # @return [Hash]
   def self.call(meeting)
-    {
-      date: meeting.date,
-      meeting_type: meeting.meeting_type,
+    attributes(meeting).merge(
       contributors: contributors(meeting),
       talks: meeting.talks.map { |talk| ::TalkSerializer.call(talk) },
-      songs: meeting.songs.default_order.map { |song| ::SongSerializer.call(song) },
-    }
+      songs: meeting.songs.default_order.map { |song| ::SongSerializer.call(song) }
+    )
+  end
+
+  # The meeting's own fields, without its program: what a write's changes show for a meeting record.
+  # @param meeting [Meeting]
+  # @return [Hash]
+  def self.attributes(meeting)
+    { date: meeting.date, meeting_type: meeting.meeting_type, scheduler: meeting.scheduler&.name }
   end
 
   # @return [Hash] presider, conductor, chorister, organist, opening_prayer and closing_prayer, each a name or nil

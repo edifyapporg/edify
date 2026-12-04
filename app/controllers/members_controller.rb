@@ -6,7 +6,10 @@ class MembersController < ApplicationController
 
   # GET /members
   def index
+    # Only the pager's Show More link asks for the next page as a turbo stream. The browser follows a redirect from a
+    # Turbo form submission with the same Accept header, and that request should get the page.
     load_members
+    render formats: :html if request.format.turbo_stream? && params[:page].blank?
   end
 
   # PATCH /members/moved_filter
@@ -77,42 +80,24 @@ class MembersController < ApplicationController
       end
 
       format.turbo_stream do
-        render turbo_stream: turbo_stream.remove(@member)
-      end
-    end
-  end
-
-  # POST /members/upsert
-  # This is an upsert using name and birth year (from the given birthdate) as a composite unique key
-  def upsert
-    @member = current_unit.members.find_or_initialize_by(name: member_params[:name],
-                                                         birth_year: Member.birth_year_from(member_params[:birthdate]))
-    existing_member = @member.persisted?
-    @member.assign_attributes(member_params)
-
-    if @member.save
-      respond_to do |format|
-        format.json do
-          if existing_member
-            status = :ok
-            synced_on = Date.current
-          else
-            status = :created
-            synced_on = @member.created_at.to_date
-          end
-
-          @member.update_column(:synced_on, synced_on)
-          render json: @member.to_json, status: status
+        if deleted_from_member_page?
+          redirect_to members_url, notice: t("controllers.members_controller.destroyed"), status: :see_other
+        else
+          render turbo_stream: turbo_stream.remove(@member)
         end
-      end
-    else
-      respond_to do |format|
-        format.json { render json: @member.errors.full_messages.to_json, status: :unprocessable_content }
       end
     end
   end
 
   private
+
+  # Removing the card is enough on the members list, but the member's own page is all about the deleted member. Turbo
+  # asks for a turbo stream either way, so the page the request came from tells them apart.
+  def deleted_from_member_page?
+    request.referrer.present? && URI(request.referrer).path == member_path(@member)
+  rescue URI::InvalidURIError
+    false
+  end
 
   def set_member
     @member = current_unit.members.find(params.expect(:id))
@@ -132,7 +117,6 @@ class MembersController < ApplicationController
   def member_params
     params.expect(
       member: [:birth_year,
-               :birthdate,
                :email,
                :gender,
                :name,

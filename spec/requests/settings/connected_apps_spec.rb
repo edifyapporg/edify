@@ -9,8 +9,8 @@ RSpec.describe "Settings connected apps" do
                                metadata_fetched_at: Time.current)
   end
 
-  def issue_token(owner, application: claude)
-    ::OauthAccessToken.create!(application: application, resource_owner_id: owner.id, scopes: "read",
+  def issue_token(owner, application: claude, scopes: "read")
+    ::OauthAccessToken.create!(application: application, resource_owner_id: owner.id, scopes: scopes,
                                expires_in: 1.hour.to_i, use_refresh_token: true)
   end
 
@@ -25,8 +25,25 @@ RSpec.describe "Settings connected apps" do
       expect(response.body).to include("Claude", "claude.ai", ">Disconnect<")
     end
 
-    it "shows a leader with MCP access how to connect Claude, with this host's MCP URL" do
-      user.update!(admin: true)
+    it "shows whether each app can make changes" do
+      issue_token(user)
+      get settings_connected_apps_path
+      expect(response.parsed_body.at_css("#connected_apps tbody").text).to include("Read only")
+
+      issue_token(user, scopes: "read write")
+      get settings_connected_apps_path
+      expect(response.parsed_body.at_css("#connected_apps tbody").text).to include("Read and write")
+    end
+
+    it "counts write access only from tokens that still work" do
+      issue_token(user, scopes: "read write").revoke
+      issue_token(user)
+      get settings_connected_apps_path
+
+      expect(response.parsed_body.at_css("#connected_apps tbody").text).to include("Read only")
+    end
+
+    it "shows a leader how to connect Claude, with this host's MCP URL" do
       get settings_connected_apps_path
 
       expect(response.body).to include("Connect Claude", "http://www.example.com/mcp",
@@ -34,15 +51,13 @@ RSpec.describe "Settings connected apps" do
                                        %(href="#{::EdifyConfig.general_handbook_url}"), "Help improve Claude")
     end
 
-    it "shows a leader with MCP access how to connect ChatGPT too" do
-      user.update!(admin: true)
+    it "shows a leader how to connect ChatGPT too" do
       get settings_connected_apps_path
 
       expect(response.body).to include("Connect ChatGPT", "Add custom MCP server", "Improve the model for everyone")
     end
 
     it "starts both guides collapsed" do
-      user.update!(admin: true)
       get settings_connected_apps_path
 
       guides = response.parsed_body.css("#connect_guides .accordion-collapse")
@@ -52,7 +67,8 @@ RSpec.describe "Settings connected apps" do
       expect(classes.flatten).not_to include("show")
     end
 
-    it "leaves out the guide for a leader MCP isn't enabled for, while still listing their apps" do
+    it "leaves out the guides for a user with no unit, while still listing the user's apps" do
+      user.update!(unit: nil)
       issue_token(user)
       get settings_connected_apps_path
 
@@ -94,7 +110,6 @@ RSpec.describe "Settings connected apps" do
     end
 
     it "means the next MCP request with that token is refused" do
-      user.update!(admin: true)
       token = issue_token(user)
       delete settings_connected_app_path(claude)
 

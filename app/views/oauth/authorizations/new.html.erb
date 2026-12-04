@@ -2,7 +2,10 @@
     spec requires, the host the leader will be sent back to. Every claude.ai user is the same client, so it always warns
     against approving a link someone else started, and more strongly when this request's redirect is only this
     computer. Its forms skip Turbo: Allow and Deny answer with a redirect to the client's own site, which a
-    Turbo fetch would try to follow across origins and the browser would block. %>
+    Turbo fetch would try to follow across origins and the browser would block.
+
+    Write access is the leader's choice: a checkbox in the Allow form, offered only to roles that can change something
+    and ticked when the client asked for it. Oauth::AuthorizationsController grants or withholds write to match. %>
 <% client = @pre_auth.client.application %>
 <% redirect_uri = URI.parse(@pre_auth.redirect_uri) %>
 
@@ -19,11 +22,15 @@
 
       <p class="mb-1">It will be able to:</p>
       <ul>
-        <%# Every token can read, whatever scopes the client asked for, so that line always shows. %>
-        <% (::Doorkeeper.config.default_scopes.to_a | @pre_auth.scopes.to_a).each do |scope| %>
+        <%# Every token can read, whatever scopes the client asked for, so that line always shows. Write is listed by
+            its checkbox below instead. %>
+        <% ((::Doorkeeper.config.default_scopes.to_a | @pre_auth.scopes.to_a) - ["write"]).each do |scope| %>
           <li><%= t(scope, scope: [:doorkeeper, :scopes]) %></li>
         <% end %>
       </ul>
+      <% unless current_user.api_write_access? %>
+        <p>It can't change anything.</p>
+      <% end %>
 
       <p>
         After you choose, you'll be sent to <strong><%= redirect_uri.host %></strong>.
@@ -48,8 +55,20 @@
         Handbook's guidance on member privacy and AI tools.
       </p>
 
+      <%# The checkbox sits above both buttons but belongs to the Allow form, through its form attribute. %>
+      <% if current_user.api_write_access? %>
+        <div class="form-check mb-3">
+          <%= check_box_tag :allow_write, "1", @pre_auth.scopes.exists?("write"), form: "allow_form",
+                            class: "form-check-input" %>
+          <%= label_tag :allow_write, class: "form-check-label sentence-label" do %>
+            Also let it <%= t("write", scope: [:doorkeeper, :scopes]).sub(/\A./, &:downcase) %>
+            Edify asks it to show you each change before saving it. Leave this unticked to keep it read-only.
+          <% end %>
+        </div>
+      <% end %>
+
       <div class="d-flex gap-2">
-        <%= form_tag oauth_authorization_path, method: :post, data: { turbo: false } do %>
+        <%= form_tag oauth_authorization_path, method: :post, id: "allow_form", data: { turbo: false } do %>
           <%= render partial: "oauth/authorizations/pre_auth_fields", locals: { pre_auth: @pre_auth, resource: params[:resource] } %>
           <%= submit_tag "Allow", class: "btn btn-primary" %>
         <% end %>

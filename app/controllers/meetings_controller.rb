@@ -63,11 +63,12 @@ class MeetingsController < ApplicationController
 
   # DELETE /meetings/1
   def destroy
-    @meeting.destroy
+    # A meeting with talks refuses to be destroyed; the talks would lose their date and ward.
+    return refuse_destroy unless @meeting.destroy
 
     respond_to do |format|
       format.html do
-        redirect_to member_url(@member)
+        redirect_to meetings_url, notice: t("controllers.meetings_controller.destroyed")
       end
 
       format.turbo_stream do
@@ -101,28 +102,22 @@ class MeetingsController < ApplicationController
     @meetings_view_object = ::MeetingsViewObject.new(@meetings, view_context, @pagy)
   end
 
-  # POST /meetings/upsert
-  # This is an upsert using date as a unique key
-  def upsert
-    @meeting = current_unit.meetings.find_or_initialize_by(date: meeting_params[:date])
-    existing_meeting = @meeting.persisted?
-    @meeting.assign_attributes(meeting_params)
+  private
 
-    if @meeting.save
-      respond_to do |format|
-        format.json do
-          status = existing_meeting ? :ok : :created
-          render json: @meeting.to_json, status: status
-        end
-      end
-    else
-      respond_to do |format|
-        format.json { render json: @meeting.errors.full_messages.to_json, status: :unprocessable_content }
+  def refuse_destroy
+    message = @meeting.errors.full_messages.to_sentence
+
+    respond_to do |format|
+      format.html { redirect_to meetings_url, alert: message }
+
+      # Shown just above the meeting's card, where the user clicked. Turbo replaces an earlier copy with the same id.
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.before(@meeting, partial: "meetings/destroy_refused",
+                                                           locals: { meeting: @meeting, message: message }),
+               status: :unprocessable_content
       end
     end
   end
-
-  private
 
   def set_meetings_and_pagy
     @q = current_unit.meetings.ransack(params[:q])

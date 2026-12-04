@@ -1,3 +1,15 @@
+// Bootstrap's default list plus "%", which must come first so the escapes added after it aren't escaped again.
+// Sass 1.79+ writes computed colors as rgb() percentages, and Bootstrap puts those colors into inline SVG data URIs
+// (accordion and form-switch icons, among others). A bare "%" there is invalid percent-encoding and breaks the icon.
+$escaped-characters: (
+  ("%", "%25"),
+  ("<", "%3c"),
+  (">", "%3e"),
+  ("#", "%23"),
+  ("(", "%28"),
+  (")", "%29"),
+);
+
 @import "bootstrap/scss/bootstrap";
 @import "bootstrap-icons/font/bootstrap-icons";
 @import "jumpstart/announcements";

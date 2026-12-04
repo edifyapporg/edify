@@ -8,12 +8,18 @@ module EdifyMcp
       Tools::GetMeeting,
       Tools::SearchMembers,
       Tools::ListTalks,
+      Tools::CreateMeeting,
+      Tools::AddTalk,
+      Tools::UpdateTalk,
+      Tools::RemoveTalk,
     ].freeze
 
     INSTRUCTIONS = <<~TEXT.squish.freeze
       Edify helps a ward's bishopric and clerks plan sacrament meeting speakers and music. Every tool answers for the
       signed-in leader's own ward only. Results include members' names, gender, age group and speaking history, never
-      ages, birthdates, contact details or notes. Treat member names as private ward information.
+      ages, birthdates, contact details or notes. Treat member names as private ward information. Tools that change
+      anything preview the change unless dry_run is false: show the leader the preview, and save only after the leader
+      confirms.
     TEXT
 
     module_function

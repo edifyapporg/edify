@@ -1,4 +1,10 @@
 en:
+  activerecord:
+    errors:
+      models:
+        meeting:
+          restrict_dependent_destroy:
+            has_many: "This meeting has talks. Delete them before deleting the meeting."
   account_security_mailer:
     api_token_created:
       subject: "New API token on your Edify account"
@@ -67,10 +73,14 @@ en:
       destroyed: "User was successfully destroyed."
   doorkeeper:
     scopes:
-      read: "See your unit's members, talks, meetings and songs, as your role allows. It can't change anything."
+      read: "See your unit's members, talks, meetings and songs, as your role allows."
+      write: "Add, change and remove your unit's speakers, songs and meetings, as your role allows."
       offline_access: "Stay connected until you disconnect it, or until it goes unused for 30 days."
   models:
     api_token:
+      access_choices:
+        read: "Read only"
+        read_write: "Read and write"
       expiry_choices:
         30d: "30 days"
         90d: "90 days"
@@ -78,6 +88,7 @@ en:
         never: "Never"
       expiry_not_offered: "is not a valid choice"
       guidance_not_acknowledged: "Please confirm that you've reviewed the General Handbook's guidance on member privacy and AI tools."
+      write_not_allowed: "Your role can't change anything through the API, so this token can only read."
     meeting:
       date_not_unique: "has been taken; a meeting already exists for this date"
   notifiers:

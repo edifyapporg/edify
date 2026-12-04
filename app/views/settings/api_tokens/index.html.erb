@@ -22,7 +22,8 @@
         <div class="card-body">
           <p>
             An API token lets the Edify command-line tool or an AI assistant read your unit's speaker and music
-            information as you. It never gives access to member notes, phone numbers or email addresses.
+            information as you<%= ", and change it if you choose read and write access" if current_user.api_write_access? %>.
+            It never gives access to member notes, phone numbers or email addresses.
           </p>
           <%= render partial: "form", locals: { api_token: @api_token } %>
         </div>

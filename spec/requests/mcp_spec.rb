@@ -11,11 +11,7 @@ RSpec.describe "MCP endpoint" do
                          synced_on: unit.last_synced_on)
   end
 
-  # Admins may use MCP until it is enabled for everyone; most examples run as an admin bishopric member.
-  before do
-    user.update!(admin: true)
-    host! "localhost"
-  end
+  before { host! "localhost" }
 
   def rpc(method, params = {}, headers: auth)
     post "/mcp", params: { jsonrpc: "2.0", id: 1, method: method, params: params }.to_json,
@@ -41,12 +37,18 @@ RSpec.describe "MCP endpoint" do
       expect(json.dig("result", "instructions")).to include("own ward only", "never ages, birthdates, contact details")
     end
 
-    it "lists every tool as read-only, closed to unknown arguments" do
+    it "lists every tool, closed to unknown arguments, marking which only read" do
       rpc("tools/list")
 
       tools = json.dig("result", "tools")
-      expect(tools.pluck("name")).to eq(%w[list_stale_speakers list_recent_songs get_meeting search_members list_talks])
-      expect(tools.pluck("annotations")).to all(include("readOnlyHint" => true, "destructiveHint" => false))
+      expect(tools.pluck("name")).to eq(%w[list_stale_speakers list_recent_songs get_meeting search_members list_talks
+                                           create_meeting add_talk update_talk remove_talk])
+      annotations = tools.to_h { [it["name"], it["annotations"].slice("readOnlyHint", "destructiveHint")] }
+      expect(annotations.values_at(*%w[list_stale_speakers list_recent_songs get_meeting search_members list_talks]))
+        .to all(eq("readOnlyHint" => true, "destructiveHint" => false))
+      expect(annotations.values_at(*%w[create_meeting add_talk update_talk]))
+        .to all(eq("readOnlyHint" => false, "destructiveHint" => false))
+      expect(annotations["remove_talk"]).to eq("readOnlyHint" => false, "destructiveHint" => true)
       expect(tools.map { it.dig("inputSchema", "additionalProperties") }).to all(be(false))
     end
 
@@ -109,7 +111,7 @@ RSpec.describe "MCP endpoint" do
       expect(tool_result.dig("content", 0, "text")).to include("/unit_id", "disallowed additional property")
     end
 
-    context "with an admin from another unit" do
+    context "with a leader from another unit" do
       let(:user) { users(:pleasant_one) }
 
       it "sees only their own unit's members" do
@@ -184,21 +186,6 @@ RSpec.describe "MCP endpoint" do
       user.update!(unit: nil)
       call_tool
       expect_unauthorized("not assigned to a unit")
-    end
-
-    context "when MCP is not yet enabled for everyone" do
-      before { user.update!(admin: false) }
-
-      it "refuses a user who is not a site admin" do
-        call_tool
-        expect_unauthorized("not enabled for your account yet")
-      end
-
-      it "allows them once MCP_ENABLED is set" do
-        allow(::EdifyConfig).to receive(:mcp_enabled_for_everyone?).and_return(true)
-        call_tool
-        expect(tool_result["isError"]).to be(false)
-      end
     end
 
     it "refuses a request for another host, against DNS rebinding" do
