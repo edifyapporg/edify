@@ -37,7 +37,9 @@ gem "pundit"
 gem "ransack"
 gem "responders"
 gem "rest-client"
-gem "ruby-vips", "~> 2.0" # image_processing 2 no longer pulls this in; Active Storage resizes avatars with libvips
+# image_processing 2 no longer pulls this in. Active Storage loads it at boot and skips it when libvips is missing,
+# as on CI, while Bundler requiring it would fail the boot there.
+gem "ruby-vips", "~> 2.0", require: false
 gem "scout_apm"
 gem "scout_apm_logging"
 gem "solid_cable"
