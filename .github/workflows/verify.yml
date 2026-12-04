@@ -83,6 +83,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
+      # Active Storage resizes avatars with libvips, as in production. Without it, the avatar resize goes untested.
+      - name: Install libvips
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libvips
+
       - name: Setup Ruby and install gems
         uses: ruby/setup-ruby@v1
         with:
