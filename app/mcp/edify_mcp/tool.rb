@@ -4,6 +4,23 @@ module EdifyMcp
   # also need the token's write scope (see docs/api.md).
   class Tool < ::MCP::Tool
     ISO_DATE_PATTERN = /\A\d{4}-\d{2}-\d{2}\z/
+    # Schema properties every talk write tool shares.
+    MEETING_DATE_PROPERTY = {
+      type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "The meeting's date, as YYYY-MM-DD."
+    }.freeze
+    POSITION_PROPERTY = {
+      type: "integer", minimum: 1,
+      description: "The talk's position in the program, as get_meeting lists it."
+    }.freeze
+    CURRENT_SPEAKER_PROPERTY = {
+      type: "string", minLength: 1,
+      description: "The name of the speaker now in that position, as get_meeting shows it. If someone else is " \
+                   "there now, nothing changes and the error names the talk there now."
+    }.freeze
+    DRY_RUN_PROPERTY = {
+      type: "boolean", default: true,
+      description: "true to preview without saving (the default); false to save, only after the leader confirms."
+    }.freeze
 
     class << self
       private
@@ -20,6 +37,27 @@ module EdifyMcp
           "[mcp] tool=#{tool_name} user_id=#{auth_info.subject} token=#{auth_info.client_id} " \
           "arguments=#{arguments.compact.to_json}"
         )
+      end
+
+      # The steps every write tool takes: log the call, check the write scope and the role, and parse the date. The
+      # block then runs the write with the user, date and where it came from, and its ApiWrite::Result is the answer.
+      # @param arguments [Hash] the tool's arguments, including date
+      # @param record [Object] what Pundit authorizes, e.g. ::Talk
+      # @param query [Symbol] the policy method, e.g. :create?
+      # @yieldparam context [Hash] user:, date:, via: and client:, for the write's keyword arguments
+      # @yieldreturn [ApiWrite::Result]
+      def write(server_context, arguments, record:, query:)
+        log_call(server_context, arguments)
+        return read_only unless write_access?(server_context)
+
+        user = current_user(server_context)
+        return not_authorized unless authorized?(user, record, query)
+
+        date = parse_date(arguments[:date])
+        return respond_with_error("#{arguments[:date]} is not a real date. Use YYYY-MM-DD.") unless date
+
+        result = yield({ user: user, date: date, via: "mcp", client: server_context.auth_info.client_id })
+        result.refused? ? respond_with_error(result.error) : respond_with(result.body)
       end
 
       # @param user [User]
