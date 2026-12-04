@@ -1,0 +1,48 @@
+module EdifyMcp
+  module Tools
+    # The MCP counterpart of PUT /api/v1/meetings/:date/songs, sharing Songs::Update and its answer.
+    class SetSongs < Tool
+      SONG_VALUE = {
+        type: ["integer", "string", "null"],
+        description: "A hymn number, the song's title, or null to remove this type's songs."
+      }.freeze
+
+      tool_name "set_songs"
+      title "Set a meeting's songs"
+      description <<~DESC.squish
+        Sets or removes the songs of the ward's meeting on a date, by type. For each type given, a hymn number is
+        looked up in the hymnbook, a title is stored as given (musical numbers and preludes are often not hymns), and
+        null removes that type's songs. A value replaces every song of its type; types left out stay as they are. The
+        meeting must exist; if it doesn't, ask the leader which kind of meeting it is and use create_meeting first.
+        With dry_run true (the default) nothing is saved: show the leader the preview, and call again with dry_run false
+        only after the leader confirms.
+      DESC
+      input_schema(
+        properties: {
+          date: MEETING_DATE_PROPERTY,
+          songs: {
+            type: "object",
+            properties: ::Song.song_types.keys.index_with { SONG_VALUE },
+            minProperties: 1,
+            additionalProperties: false,
+            description: 'The songs to set, by type, such as {"opening_hymn": 2, "prelude": null}.'
+          },
+          dry_run: DRY_RUN_PROPERTY,
+        },
+        required: ["date", "songs"],
+        # The ward always comes from the token, so anything else (a unit id, for one) is refused rather than ignored.
+        additionalProperties: false
+      )
+      annotations(read_only_hint: false, destructive_hint: true, idempotent_hint: true, open_world_hint: false)
+
+      class << self
+        def call(date:, songs:, server_context:, dry_run: true)
+          arguments = { date: date, songs: songs, dry_run: dry_run }
+          write(server_context, arguments, record: ::Song, query: :update?) do |context|
+            ::Songs::Update.call(**context, songs: songs.to_h, dry_run: dry_run)
+          end
+        end
+      end
+    end
+  end
+end

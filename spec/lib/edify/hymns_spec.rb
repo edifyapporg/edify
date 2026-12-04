@@ -42,6 +42,18 @@ describe ::Edify::Hymns do
     end
   end
 
+  describe ".song_title" do
+    it "gives a hymn's title as the song form stores it" do
+      expect(described_class.song_title(1)).to eq("The Morning Breaks #1")
+      expect(described_class.song_title(1072)).to eq("When I Survey the Wondrous Cross #1072")
+    end
+
+    it "gives nil for a number that isn't a hymn" do
+      expect(described_class.song_title(0)).to be_nil
+      expect(described_class.song_title(9999)).to be_nil
+    end
+  end
+
   describe ".datalist" do
     let(:datalist) { described_class.datalist }
 
