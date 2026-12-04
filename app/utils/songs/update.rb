@@ -3,10 +3,10 @@ module Songs
   # docs/api.md, "Writes"). The caller has already checked the write scope and SongPolicy, and parsed the date.
   #
   # Each type named takes a hymn number (looked up in Edify::Hymns and stored as the song form stores it), a title
-  # (stored as given, since musical numbers and preludes are often not hymns), a list of them for a type with several
-  # songs, such as preludes, or nil (or an empty list) to remove that type's songs. A value replaces every song of its
-  # type; types left out stay as they are. Setting what is already there changes nothing. A commit makes every change
-  # or none.
+  # (stored as given, since musical numbers and preludes are often not hymns), a list of them in program order for a
+  # type with several songs, such as preludes, or nil (or an empty list) to remove that type's songs. A value replaces
+  # every song of its type; types left out stay as they are. Setting what is already there changes nothing. A commit
+  # makes every change or none.
   class Update
     HYMN_NUMBER_PATTERN = /\A\d+\z/
 
@@ -110,8 +110,9 @@ module Songs
 
     # The changes that bring each named type's songs to its titles: keep the songs already titled so, retitle others
     # for the titles still wanted, create the rest, and remove any left over. Works on the meeting's loaded songs, so a
-    # preview shows the meeting as it would be without saving anything. Songs of one type have no order among
-    # themselves, so neither does a list.
+    # preview shows the meeting as it would be without saving anything. Songs have no stored order within a type yet,
+    # so a list's order is not kept and the same titles in another order change nothing. Clients are asked to send
+    # lists in program order, so keeping that order later adds a guarantee rather than changing one.
     class Plan
       attr_reader :changes, :saved
 

@@ -14,9 +14,10 @@ module EdifyMcp
       description <<~DESC.squish
         Sets or removes the songs of the ward's meeting on a date, by type. For each type given, a hymn number is
         looked up in the hymnbook, a title is stored as given (musical numbers and preludes are often not hymns), a list
-        gives several songs of that type (such as two preludes), and null removes that type's songs. A value replaces
-        every song of its type, so include any song of that type that should stay; types left out stay as they are. The
-        meeting must exist; if it doesn't, ask the leader which kind of meeting it is and use create_meeting first.
+        gives several songs of that type (such as two preludes) and should be in program order, and null removes that
+        type's songs. A value replaces every song of its type, so include any song of that type that should stay; types
+        left out stay as they are. The meeting must exist; if it doesn't, ask the leader which kind of meeting it is and
+        use create_meeting first.
         With dry_run true (the default) nothing is saved: show the leader the preview, and call again with dry_run false
         only after the leader confirms.
       DESC
