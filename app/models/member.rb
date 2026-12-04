@@ -77,6 +77,22 @@ class Member < ApplicationRecord
     ::ActiveModel::Type::Date.new.cast(value)&.year
   end
 
+  # The one member a household directory entry of this name should link to, or nil when guessing would be unsafe.
+  # The household directory lists only the people in the ward now, so when one of the namesakes is in the latest
+  # individuals import and the rest have moved out, the entry means that one. Two current namesakes stay unlinked:
+  # attaching a household to the wrong person is worse than leaving it unattached.
+  # @param namesakes [Enumerable<Member>] the unit's members of one name
+  # @param last_synced_on [Date, nil] the date of the unit's latest individuals import
+  # @return [Member, nil]
+  def self.household_match(namesakes, last_synced_on)
+    namesakes = namesakes.to_a
+    return namesakes.first if namesakes.one?
+    return if last_synced_on.nil?
+
+    current = namesakes.select { |member| member.synced_on.present? && member.synced_on >= last_synced_on }
+    current.first if current.one?
+  end
+
   # The "Last talk" sort on the members page: anyone paused right now goes last, and within each group those who have
   # never spoken (nulls sort first) and then those who spoke longest ago come first.
   LAST_TALK_SORTS = ["current_paused_until asc", "last_talk_date asc", "name asc"].freeze
@@ -209,18 +225,20 @@ class Member < ApplicationRecord
   # exists, or after it was merged away. Claiming the entry on save keeps the two halves together
   # without waiting for the next import.
   #
-  # Where the unit has two members of one name no link can be trusted, so any existing one is released
-  # rather than left pointing at whichever record happened to be saved first -- attaching a household
-  # to the wrong person is worse than leaving it unattached, and the importer draws the same line.
-  # Merging the duplicate away saves the survivor, which claims the entry back.
+  # Where the unit has two members of one name, the entry goes to the one still in the ward, as
+  # .household_match decides; the importer draws the same line. If both are current, no link can be
+  # trusted, so any existing one is released rather than left pointing at whichever record happened to
+  # be saved first. Merging the duplicate away saves the survivor, which claims the entry back.
   def match_household_members
     entries = HouseholdMember.where(household: unit.households, name: name)
     namesakes = unit.members.where(name: name)
+    match = Member.household_match(namesakes, unit.last_synced_on)
+    linked_to_a_namesake = entries.where(member_id: namesakes.select(:id))
 
-    if namesakes.many?
-      entries.where(member_id: namesakes.select(:id)).update_all(member_id: nil)
+    if match
+      entries.unmatched.or(linked_to_a_namesake).update_all(member_id: match.id)
     else
-      entries.unmatched.update_all(member_id: id)
+      linked_to_a_namesake.update_all(member_id: nil)
     end
   end
 

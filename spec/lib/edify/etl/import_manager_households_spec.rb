@@ -59,6 +59,28 @@ describe ::Edify::Etl::ImportManager do
     expect(HouseholdMember.find_by(name: "Bins, Froederick").member).to be_nil
   end
 
+  it "links the namesake in the latest individuals import when the other has moved out" do
+    unit.members.create!(name: "Bins, Froederick", gender: :male, birthdate: Date.new(1943, 2, 22),
+                         synced_on: unit.last_synced_on - 1.month)
+    current = unit.members.create!(name: "Bins, Froederick", gender: :male, birthdate: Date.new(1944, 2, 22),
+                                   synced_on: unit.last_synced_on)
+
+    import!
+
+    expect(HouseholdMember.find_by(name: "Bins, Froederick").member).to eq(current)
+  end
+
+  it "refuses to guess when both namesakes are in the latest individuals import" do
+    2.times do |i|
+      unit.members.create!(name: "Bins, Froederick", gender: :male, birthdate: Date.new(1943 + i, 2, 22),
+                           synced_on: unit.last_synced_on)
+    end
+
+    import!
+
+    expect(HouseholdMember.find_by(name: "Bins, Froederick").member).to be_nil
+  end
+
   it "replaces the people in a household rather than accumulating them" do
     import!
     import!
@@ -91,6 +113,18 @@ describe ::Edify::Etl::ImportManager do
       described_class.perform!(members_job)
 
       expect(HouseholdMember.find_by(name: "Bins, Froederick").member).to be_present
+    end
+
+    it "links the namesake it just imported over one who has moved out" do
+      moved = unit.members.create!(name: "Bins, Froederick", gender: :male, birthdate: Date.new(1950, 1, 1),
+                                   synced_on: unit.last_synced_on)
+      import!
+
+      described_class.perform!(members_job)
+
+      linked = HouseholdMember.find_by(name: "Bins, Froederick").member
+      expect(linked).to be_present
+      expect(linked).not_to eq(moved)
     end
   end
 end
