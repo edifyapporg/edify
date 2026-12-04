@@ -25,6 +25,13 @@ RSpec.describe ::MeetingSerializer do
     expect(described_class.call(meeting)[:scheduler]).to be_nil
   end
 
+  it "gives the songs in program order, prelude first" do
+    meeting.songs.build(song_type: :closing_hymn, title: "Abide with Me #166")
+    meeting.songs.build(song_type: :prelude, title: "Air on the G String")
+
+    expect(described_class.call(meeting)[:songs].pluck(:song_type)).to eq(%w[prelude opening_hymn closing_hymn])
+  end
+
   describe ".attributes" do
     it "gives only the meeting's own fields, for a write's changes" do
       expect(described_class.attributes(meeting)).to eq(date: Date.new(2026, 11, 8), meeting_type: "sacrament_meeting",

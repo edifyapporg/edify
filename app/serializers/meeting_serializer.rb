@@ -8,7 +8,7 @@ class MeetingSerializer
     attributes(meeting).merge(
       contributors: contributors(meeting),
       talks: meeting.talks.map { |talk| ::TalkSerializer.call(talk) },
-      songs: songs_in_program_order(meeting).map { |song| ::SongSerializer.call(song) }
+      songs: ::Song.in_program_order(meeting.songs).map { |song| ::SongSerializer.call(song) }
     )
   end
 
@@ -18,12 +18,6 @@ class MeetingSerializer
   def self.attributes(meeting)
     { date: meeting.date, meeting_type: meeting.meeting_type, scheduler: meeting.scheduler&.name }
   end
-
-  # Sorted in memory, as Song.default_order sorts in the database, so a write's preview shows songs not yet saved.
-  def self.songs_in_program_order(meeting)
-    meeting.songs.sort_by { ::Song.song_types.fetch(it.song_type) }
-  end
-  private_class_method :songs_in_program_order
 
   # @return [Hash] presider, conductor, chorister, organist, opening_prayer and closing_prayer, each a name or nil
   def self.contributors(meeting)
