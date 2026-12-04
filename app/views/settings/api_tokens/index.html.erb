@@ -29,6 +29,38 @@
         </div>
       </div>
 
+      <div class="card mb-5" id="api_token_uses">
+        <div class="card-header">
+          <h4>Using a Token</h4>
+        </div>
+        <div class="card-body">
+          <h5>What you can ask and change</h5>
+          <%= render partial: "settings/api_capabilities", locals: {} %>
+          <h5>The command-line tool</h5>
+          <p class="mb-1">Install it (it needs Ruby 4.0 or newer):</p>
+          <%= render partial: "settings/connected_apps/copyable", locals: { text: "gem install edify-cli" } %>
+          <p class="mb-1">Log in to this Edify server, and paste your token when asked:</p>
+          <%= render partial: "settings/connected_apps/copyable", locals: { text: "edify login --url #{root_url.chomp('/')}" } %>
+          <p class="mb-1">Then, for example:</p>
+          <% sunday = Date.current.next_occurring(:sunday).iso8601 %>
+          <pre class="bg-light p-2 rounded"><code>edify meetings list
+edify speakers stale --months 12
+edify songs set --meeting <%= sunday %> --opening 2
+edify songs set --meeting <%= sunday %> --opening 2 --commit</code></pre>
+          <p>
+            A command that changes something shows a preview, and saves only when run again with
+            <code>--commit</code>. The
+            <%= link_to "command-line tool's guide", ::EdifyConfig.cli_readme_url, target: "_blank", rel: "noopener" %>
+            covers every command.
+          </p>
+          <h5>Your own scripts</h5>
+          <p class="mb-0">
+            A token also works with Edify's JSON API. The
+            <%= link_to "API reference", ::EdifyConfig.api_reference_url, target: "_blank", rel: "noopener" %>
+            lists its endpoints, parameters and errors.
+          </p>
+        </div>
+      </div>
       <div class="card mb-5">
         <div class="card-header">
           <h4>Your API Tokens</h4>

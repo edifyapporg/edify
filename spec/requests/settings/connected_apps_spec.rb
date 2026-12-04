@@ -51,6 +51,15 @@ RSpec.describe "Settings connected apps" do
                                        %(href="#{::EdifyConfig.general_handbook_url}"), "Help improve Claude")
     end
 
+    it "tells a leader what Claude can do, and that changing anything needs the leader's permission" do
+      get settings_connected_apps_path
+
+      guide = response.parsed_body.at_css("#connect_claude")
+      expect(guide.css("#api_capabilities tbody tr").size).to eq(7)
+      expect(guide.text.squish).to include("Claude can change things only if you tick")
+      expect(guide.text).not_to include("can't change anything")
+    end
+
     it "shows a leader how to connect ChatGPT too" do
       get settings_connected_apps_path
 

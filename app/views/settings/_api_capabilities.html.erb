@@ -1,0 +1,48 @@
+<%# locals: () %>
+<%# What the API, the MCP tools and the command-line tool can do, and which roles can do each, for the API Tokens page
+    and the Connect Claude guide. It follows the Endpoints tables in docs/api.md; keep the two in step. %>
+<div class="table-responsive">
+  <table class="table table-sm mb-2" id="api_capabilities">
+    <thead>
+      <tr>
+        <th scope="col">Ask or change</th>
+        <th scope="col">Roles</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Upcoming meetings, and one meeting's program</td>
+        <td>Every role</td>
+      </tr>
+      <tr>
+        <td>Hymns sung recently, and how often</td>
+        <td>Every role</td>
+      </tr>
+      <tr>
+        <td>Members who haven't spoken recently</td>
+        <td>Bishopric, clerk</td>
+      </tr>
+      <tr>
+        <td>Search members by name, and see past talks</td>
+        <td>Bishopric, clerk</td>
+      </tr>
+      <tr>
+        <td>Create a meeting <span class="badge text-bg-warning">change</span></td>
+        <td>Bishopric, music</td>
+      </tr>
+      <tr>
+        <td>Set or clear a meeting's songs <span class="badge text-bg-warning">change</span></td>
+        <td>Bishopric, music</td>
+      </tr>
+      <tr>
+        <td>Add, change and remove talks <span class="badge text-bg-warning">change</span></td>
+        <td>Bishopric</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p class="text-muted small">
+  Changes need read and write access, which you choose when you create a token or connect an app. The command-line
+  tool previews each change until you add <code>--commit</code>, and Edify asks an AI assistant to show you each change
+  before saving it.
+</p>

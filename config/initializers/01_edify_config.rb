@@ -24,6 +24,16 @@ class EdifyConfig
     "https://www.churchofjesuschrist.org/study/manual/general-handbook"
   end
 
+  # The command-line tool's documentation: install, log in and every command.
+  def self.cli_readme_url
+    "https://github.com/edifyapporg/edify-cli#readme"
+  end
+
+  # The API's reference, for leaders writing their own scripts: endpoints, parameters, responses and errors.
+  def self.api_reference_url
+    "https://github.com/edifyapporg/edify/blob/master/docs/api.md"
+  end
+
   def self.email_sender_address
     "no-reply@#{app_url}"
   end

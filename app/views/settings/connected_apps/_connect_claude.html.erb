@@ -13,7 +13,8 @@
     <div class="accordion-body">
       <p>
         Claude can answer questions about your unit's speakers, talks, meetings and music from Edify, such as "Who
-        hasn't spoken in the last year?"
+        hasn't spoken in the last year?" If you allow it, Claude can also plan meetings for you, such as "Add Sister
+        Doe as a speaker next Sunday" or "Make the opening hymn #2".
       </p>
 
       <h5>Claude on the web, desktop and mobile</h5>
@@ -35,11 +36,16 @@
       <%= render partial: "settings/connected_apps/copyable",
                  locals: { text: "claude mcp add --transport http edify #{mcp_url}" } %>
 
-      <h5>What Claude can see</h5>
+      <h5>What Claude can see and do</h5>
       <p>
         Only what your role can see in Edify for your unit: members' names, gender and age group (Primary, youth or
-        adult), speaking history, meetings and songs. Claude can't change anything, and never sees phone numbers, email
-        addresses, notes or birth years.
+        adult), speaking history, meetings and songs. Claude never sees phone numbers, email addresses, notes or birth
+        years.
+      </p>
+      <%= render partial: "settings/api_capabilities", locals: {} %>
+      <p>
+        Claude can change things only if you tick <strong>Also let it add, change and remove…</strong> when you
+        connect it, and only what your role can change in Edify. Leave that unticked and Claude can only read.
       </p>
 
       <h5>Your privacy responsibilities</h5>

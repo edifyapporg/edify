@@ -216,8 +216,9 @@ and the write is refused with `409 conflict`. A date with no meeting is `404`, s
 any other key is refused. A hymn number (a JSON number or a string of digits) is looked up in `Edify::Hymns` and stored
 as the song form stores it ("The Spirit of God #2"), and a number that isn't a hymn is refused. A title is stored as
 given, since musical numbers and preludes are often not hymns. A list of numbers and titles gives several songs of
-that type, such as two preludes. Give a list in program order. Edify doesn't keep the order of songs within a type
-yet, so today the same titles in another order change nothing; a later version may keep the order given. `null` (or
+that type, such as two preludes. Give a list in program order. Songs of one type list in the order they were added, and a
+write keeps the songs it already has in place, so the same titles in another order change nothing; a later version
+may keep the order given. `null` (or
 `[]`) removes that type's songs. A value replaces every song of its type, keeping songs whose titles it names and retitling or removing the rest,
 and types left out stay as they are; setting what is already there changes nothing. A date with no meeting is `404`. A
 commit makes every change or none.

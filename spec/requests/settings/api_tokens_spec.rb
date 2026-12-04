@@ -23,6 +23,22 @@ RSpec.describe "Settings API tokens" do
         expect(response.body).to include("api_token[access]", ">Read only<", ">Read and write<")
       end
 
+      it "shows how to install and log in to the command-line tool against this server, linking to its guide" do
+        get settings_api_tokens_path
+
+        uses = response.parsed_body.at_css("#api_token_uses")
+        expect(uses.text).to include("gem install edify-cli", "edify login --url http://www.example.com", "--commit")
+        expect(uses.css("a").pluck("href")).to include(::EdifyConfig.cli_readme_url, ::EdifyConfig.api_reference_url)
+      end
+
+      it "lists what a token can ask and change, with the roles for each" do
+        get settings_api_tokens_path
+
+        rows = response.parsed_body.css("#api_capabilities tbody tr").map { |row| row.css("td").map { it.text.squish } }
+        expect(rows).to include(["Members who haven't spoken recently", "Bishopric, clerk"],
+                                ["Add, change and remove talks change", "Bishopric"])
+      end
+
       it "doesn't offer write access to a role that can't change anything" do
         login_as users(:sunny_clerk), scope: :user
         get settings_api_tokens_path

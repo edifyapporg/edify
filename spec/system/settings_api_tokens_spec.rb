@@ -21,7 +21,7 @@ describe "Manage personal API tokens" do
       check "api_token_guidance_acknowledged"
       click_button "Create Token"
 
-      plaintext = find_by_id("created_api_token").find("code").text
+      plaintext = find_by_id("created_api_token").find("[data-clipboard-target=source]").text
       expect(plaintext).to start_with("edify_")
       expect(::ApiToken.authenticate(plaintext)).to eq(user.api_tokens.sole)
       within("#api_tokens") { expect(page).to have_text("Claude Code").and have_text("Read only") }
