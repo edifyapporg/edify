@@ -12,6 +12,7 @@ module EdifyMcp
       Tools::AddTalk,
       Tools::UpdateTalk,
       Tools::RemoveTalk,
+      Tools::SetSongs,
     ].freeze
 
     INSTRUCTIONS = <<~TEXT.squish.freeze

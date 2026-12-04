@@ -3,6 +3,8 @@ module Api
     class SongsController < BaseController
       RecentlySung = ::Songs::RecentlySung
 
+      before_action :require_write_scope!, only: :update
+
       # GET /api/v1/songs/recent?weeks=12&limit=50&song_type=sacrament_hymn
       # Hymns the user's unit has sung in the last `weeks` weeks, most sung first, then most recent, each with the
       # types it was sung as. Prelude and postlude are left out, and only meetings up to today count. `song_type`
@@ -26,6 +28,24 @@ module Api
           since: query.since,
           songs: query.call.map { |tally| ::SongTallySerializer.call(tally) },
         }
+      end
+
+      # PUT /api/v1/meetings/2026-11-08/songs with songs ({ "opening_hymn": 116, "prelude": null }) and dry_run
+      # Sets or clears the meeting's songs of each type named. See Songs::Update and docs/api.md, "Writes".
+      def update
+        authorize ::Song, :update?
+        dry_run = dry_run?
+        date = parse_date(params[:date])
+        return invalid_request(date_message(:date)) unless date
+
+        # Songs::Update checks every key and value itself, so the parameters need no permit list.
+        songs = params[:songs]
+        songs = songs.to_unsafe_h if songs.is_a?(::ActionController::Parameters)
+        result = ::Songs::Update.call(user: current_user, date: date, songs: songs, dry_run: dry_run, via: "api",
+                                      client: "api_token:#{current_api_token.id}")
+        return render_refusal(result) if result.refused?
+
+        render json: result.body
       end
 
       private

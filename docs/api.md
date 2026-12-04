@@ -173,6 +173,7 @@ so both front ends always agree.
 | `POST /api/v1/meetings/:date/talks` (write) | bishopric | `speaker` (required), `topic`, `purpose`, `dry_run` (`true`) |
 | `PATCH /api/v1/meetings/:date/talks/:position` (write) | bishopric | `speaker` (the current one, required), `new_speaker`, `topic`, `purpose`, `dry_run` (`true`) |
 | `DELETE /api/v1/meetings/:date/talks/:position` (write) | bishopric | `speaker` (the current one, required), `dry_run` (`true`) |
+| `PUT /api/v1/meetings/:date/songs` (write) | bishopric, music | `songs` (required: an object of song type to hymn number, title, a list of them, or `null`), `dry_run` (`true`) |
 | `POST /api/v1/meetings` (write) | bishopric, music | `date` and `meeting_type` (required, no default), `scheduler` (see below), `dry_run` (`true`) |
 | `GET /api/v1/members` | bishopric, clerk | `q` (2-100 characters; every word must appear in the name), `limit` (1-100, 25) |
 | `GET /api/v1/talks` | bishopric, clerk | `speaker` (every word in the name), `purpose` (contains), `from`, `to`, `limit` (1-200, 50) |
@@ -190,10 +191,12 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `add_talk` (write) | `POST /api/v1/meetings/:date/talks` | bishopric |
 | `update_talk` (write) | `PATCH /api/v1/meetings/:date/talks/:position` | bishopric |
 | `remove_talk` (write, destructive) | `DELETE /api/v1/meetings/:date/talks/:position` | bishopric |
+| `set_songs` (write, destructive) | `PUT /api/v1/meetings/:date/songs` | bishopric, music |
 
 Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write scope and the role, and parses the date
-before running the write. MCP arguments have no `null`, so `update_talk` empties a topic or purpose with `""`, and
-`remove_talk` is annotated as destructive so clients can ask before calling it.
+before running the write. `update_talk` empties a topic or purpose with `""`, while `set_songs` removes a type's songs
+with `null`, as the API does. `remove_talk` and `set_songs`, which can delete, are annotated as destructive so clients
+can ask before calling them.
 
 **Talks** are found by their position in the program, as `GET /api/v1/meetings/:date` lists them, since the API
 returns no ids. Positions shift when a talk is removed, so changing or removing a talk also needs `speaker`, the name
@@ -207,6 +210,17 @@ and the write is refused with `409 conflict`. A date with no meeting is `404`, s
   finds a different speaker or no talk in that position, so it never removes a second talk.
 - A change that sets a speaker reports `member_match`: whether the name matches `"one"` of the unit's members,
   `"none"` or `"several"`, as the talk will be linked when saved. It reports only the count, never the members.
+
+**Songs** are set by type: `songs` is an object such as `{ "opening_hymn": 2, "prelude": null }`, naming any of
+`opening_hymn`, `sacrament_hymn`, `congregational_hymn`, `musical_number`, `closing_hymn`, `prelude` and `postlude`;
+any other key is refused. A hymn number (a JSON number or a string of digits) is looked up in `Edify::Hymns` and stored
+as the song form stores it ("The Spirit of God #2"), and a number that isn't a hymn is refused. A title is stored as
+given, since musical numbers and preludes are often not hymns. A list of numbers and titles gives several songs of
+that type, such as two preludes. Give a list in program order. Edify doesn't keep the order of songs within a type
+yet, so today the same titles in another order change nothing; a later version may keep the order given. `null` (or
+`[]`) removes that type's songs. A value replaces every song of its type, keeping songs whose titles it names and retitling or removing the rest,
+and types left out stay as they are; setting what is already there changes nothing. A date with no meeting is `404`. A
+commit makes every change or none.
 
 **A meeting's scheduler** is the bishopric member who finds its speakers and is reminded when it is short of them.
 `scheduler` takes `"me"`, `"unassigned"`, or a bishopric member's name (exact, ignoring case); a name matching no one,
