@@ -38,18 +38,15 @@ Rails.application.routes.draw do
     end
     collection do
       get :music
-      post :upsert
     end
     resources :talks, except: :index do
       patch :move, on: :member
-      post :upsert, on: :collection
     end
     resources :songs, except: :index
   end
 
   resources :members do
     patch :moved_filter, on: :collection
-    post :upsert, on: :collection
     resources :notes
   end
 

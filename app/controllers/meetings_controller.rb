@@ -102,27 +102,6 @@ class MeetingsController < ApplicationController
     @meetings_view_object = ::MeetingsViewObject.new(@meetings, view_context, @pagy)
   end
 
-  # POST /meetings/upsert
-  # This is an upsert using date as a unique key
-  def upsert
-    @meeting = current_unit.meetings.find_or_initialize_by(date: meeting_params[:date])
-    existing_meeting = @meeting.persisted?
-    @meeting.assign_attributes(meeting_params)
-
-    if @meeting.save
-      respond_to do |format|
-        format.json do
-          status = existing_meeting ? :ok : :created
-          render json: @meeting.to_json, status: status
-        end
-      end
-    else
-      respond_to do |format|
-        format.json { render json: @meeting.errors.full_messages.to_json, status: :unprocessable_content }
-      end
-    end
-  end
-
   private
 
   def refuse_destroy
