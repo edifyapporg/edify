@@ -68,6 +68,36 @@ RSpec.describe "API v1 song writes" do
       expect(stored_songs).to eq([["opening_hymn", "The Morning Breaks #1"], ["prelude", "Prelude in C"]])
     end
 
+    describe "a list, for several songs of one type" do
+      it "keeps the songs it names, retitles another for a new title, and creates the rest" do
+        set_songs({ prelude: ["Prelude in C", "Clair de Lune", 2] }, dry_run: false)
+
+        expect(json["changes"].pluck("action", "before", "after")).to contain_exactly(
+          ["update", { "song_type" => "prelude", "title" => "Air on the G String" },
+           { "song_type" => "prelude", "title" => "Clair de Lune" }],
+          ["create", nil, { "song_type" => "prelude", "title" => "The Spirit of God #2" }]
+        )
+        expect(stored_songs).to eq([["opening_hymn", "The Morning Breaks #1"], ["prelude", "Clair de Lune"],
+                                    ["prelude", "Prelude in C"], ["prelude", "The Spirit of God #2"]])
+      end
+
+      it "removes the songs it leaves out" do
+        set_songs({ prelude: ["Prelude in C"] }, dry_run: false)
+        expect(json["changes"].pluck("action")).to eq(["destroy"])
+        expect(stored_songs).to eq([["opening_hymn", "The Morning Breaks #1"], ["prelude", "Prelude in C"]])
+      end
+
+      it "changes nothing for the titles already there, in any order" do
+        set_songs({ prelude: ["Prelude in C", "Air on the G String"] }, dry_run: false)
+        expect(json["changes"]).to eq([])
+      end
+
+      it "removes every song of the type when empty" do
+        set_songs({ prelude: [] }, dry_run: false)
+        expect(stored_songs).to eq([["opening_hymn", "The Morning Breaks #1"]])
+      end
+    end
+
     it "changes nothing when the songs are already set, so a repeat is harmless" do
       set_songs({ opening_hymn: 1, sacrament_hymn: nil }, dry_run: false)
 
@@ -86,8 +116,11 @@ RSpec.describe "API v1 song writes" do
     [
       [{}, "songs must name at least one of opening_hymn, "],
       [{ opening_hym: 2 }, "songs can't include opening_hym. Use opening_hymn, "],
-      [{ opening_hymn: "  " }, "opening_hymn must be a hymn number or a title. Use null to remove it."],
-      [{ opening_hymn: [2] }, "opening_hymn must be a hymn number, a title, or null to remove it."],
+      [{ opening_hymn: "  " }, "opening_hymn can't include an empty title. Use null to remove its songs."],
+      [{ prelude: ["Air on the G String", ""] }, "prelude can't include an empty title. Use null to remove its songs."],
+      [{ prelude: ["Air on the G String", 9999] }, "prelude: 9999 isn't a hymn number. Give the song's title instead."],
+      [{ opening_hymn: [[2]] }, "opening_hymn must be a hymn number, a title, a list of them, or null to remove its"],
+      [{ opening_hymn: { number: 2 } }, "opening_hymn must be a hymn number, a title, a list of them, or null to "],
       ["opening_hymn", "songs must name at least one of "],
     ].each do |songs, message|
       it "refuses #{songs.inspect}" do

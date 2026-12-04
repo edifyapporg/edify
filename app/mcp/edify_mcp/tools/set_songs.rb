@@ -3,16 +3,19 @@ module EdifyMcp
     # The MCP counterpart of PUT /api/v1/meetings/:date/songs, sharing Songs::Update and its answer.
     class SetSongs < Tool
       SONG_VALUE = {
-        type: ["integer", "string", "null"],
-        description: "A hymn number, the song's title, or null to remove this type's songs."
+        type: ["integer", "string", "array", "null"],
+        items: { type: ["integer", "string"] },
+        description: "A hymn number, the song's title, a list of them for several songs of this type, or null to " \
+                     "remove this type's songs."
       }.freeze
 
       tool_name "set_songs"
       title "Set a meeting's songs"
       description <<~DESC.squish
         Sets or removes the songs of the ward's meeting on a date, by type. For each type given, a hymn number is
-        looked up in the hymnbook, a title is stored as given (musical numbers and preludes are often not hymns), and
-        null removes that type's songs. A value replaces every song of its type; types left out stay as they are. The
+        looked up in the hymnbook, a title is stored as given (musical numbers and preludes are often not hymns), a list
+        gives several songs of that type (such as two preludes), and null removes that type's songs. A value replaces
+        every song of its type, so include any song of that type that should stay; types left out stay as they are. The
         meeting must exist; if it doesn't, ask the leader which kind of meeting it is and use create_meeting first.
         With dry_run true (the default) nothing is saved: show the leader the preview, and call again with dry_run false
         only after the leader confirms.
@@ -25,7 +28,8 @@ module EdifyMcp
             properties: ::Song.song_types.keys.index_with { SONG_VALUE },
             minProperties: 1,
             additionalProperties: false,
-            description: 'The songs to set, by type, such as {"opening_hymn": 2, "prelude": null}.'
+            description: 'The songs to set, by type, such as {"opening_hymn": 2, "prelude": ["Air", 1001], ' \
+                         '"musical_number": null}.'
           },
           dry_run: DRY_RUN_PROPERTY,
         },

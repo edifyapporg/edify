@@ -33,13 +33,20 @@ RSpec.describe "MCP set_songs" do
     expect(stored_songs).to eq([["opening_hymn", "The Spirit of God #2"]])
   end
 
+  it "takes a list for several songs of one type" do
+    mcp_call("set_songs", date: "2026-12-06", songs: { prelude: ["Prelude in C", 2] }, dry_run: false)
+    expect(stored_songs).to contain_exactly(["prelude", "Prelude in C"], ["prelude", "The Spirit of God #2"])
+  end
+
   it "passes on a refusal for the assistant to explain" do
     mcp_call("set_songs", date: "2026-12-06", songs: { closing_hymn: 9999 }, dry_run: false)
     expect(mcp_result["isError"]).to be(true)
     expect(mcp_error_text).to eq("closing_hymn: 9999 isn't a hymn number. Give the song's title instead.")
   end
 
-  [{ songs: {} }, { songs: { opening_hym: 2 } }, { songs: { opening_hymn: 2 }, unit_id: 2 }].each do |arguments|
+  [
+    { songs: {} }, { songs: { opening_hym: 2 } }, { songs: { prelude: [[2]] } }, { songs: { opening_hymn: 2 }, unit_id: 2 },
+  ].each do |arguments|
     it "refuses #{arguments} by its schema, changing nothing" do
       mcp_call("set_songs", date: "2026-12-06", dry_run: false, **arguments)
       expect(mcp_result["isError"]).to be(true)

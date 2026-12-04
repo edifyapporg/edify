@@ -173,7 +173,7 @@ so both front ends always agree.
 | `POST /api/v1/meetings/:date/talks` (write) | bishopric | `speaker` (required), `topic`, `purpose`, `dry_run` (`true`) |
 | `PATCH /api/v1/meetings/:date/talks/:position` (write) | bishopric | `speaker` (the current one, required), `new_speaker`, `topic`, `purpose`, `dry_run` (`true`) |
 | `DELETE /api/v1/meetings/:date/talks/:position` (write) | bishopric | `speaker` (the current one, required), `dry_run` (`true`) |
-| `PUT /api/v1/meetings/:date/songs` (write) | bishopric, music | `songs` (required: an object of song type to hymn number, title or `null`), `dry_run` (`true`) |
+| `PUT /api/v1/meetings/:date/songs` (write) | bishopric, music | `songs` (required: an object of song type to hymn number, title, a list of them, or `null`), `dry_run` (`true`) |
 | `POST /api/v1/meetings` (write) | bishopric, music | `date` and `meeting_type` (required, no default), `scheduler` (see below), `dry_run` (`true`) |
 | `GET /api/v1/members` | bishopric, clerk | `q` (2-100 characters; every word must appear in the name), `limit` (1-100, 25) |
 | `GET /api/v1/talks` | bishopric, clerk | `speaker` (every word in the name), `purpose` (contains), `from`, `to`, `limit` (1-200, 50) |
@@ -215,9 +215,11 @@ and the write is refused with `409 conflict`. A date with no meeting is `404`, s
 `opening_hymn`, `sacrament_hymn`, `congregational_hymn`, `musical_number`, `closing_hymn`, `prelude` and `postlude`;
 any other key is refused. A hymn number (a JSON number or a string of digits) is looked up in `Edify::Hymns` and stored
 as the song form stores it ("The Spirit of God #2"), and a number that isn't a hymn is refused. A title is stored as
-given, since musical numbers and preludes are often not hymns. `null` removes that type's songs. A value replaces
-every song of its type, and types left out stay as they are; setting what is already there changes nothing. A date
-with no meeting is `404`. A commit makes every change or none.
+given, since musical numbers and preludes are often not hymns. A list of numbers and titles gives several songs of
+that type, such as two preludes; songs of one type have no order among themselves. `null` (or `[]`) removes that type's
+songs. A value replaces every song of its type, keeping songs whose titles it names and retitling or removing the rest,
+and types left out stay as they are; setting what is already there changes nothing. A date with no meeting is `404`. A
+commit makes every change or none.
 
 **A meeting's scheduler** is the bishopric member who finds its speakers and is reminded when it is short of them.
 `scheduler` takes `"me"`, `"unassigned"`, or a bishopric member's name (exact, ignoring case); a name matching no one,

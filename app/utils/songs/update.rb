@@ -3,15 +3,16 @@ module Songs
   # docs/api.md, "Writes"). The caller has already checked the write scope and SongPolicy, and parsed the date.
   #
   # Each type named takes a hymn number (looked up in Edify::Hymns and stored as the song form stores it), a title
-  # (stored as given, since musical numbers and preludes are often not hymns), or nil to remove that type's songs. A
-  # value replaces every song of its type; types left out stay as they are. Setting what is already there changes
-  # nothing. A commit makes every change or none.
+  # (stored as given, since musical numbers and preludes are often not hymns), a list of them for a type with several
+  # songs, such as preludes, or nil (or an empty list) to remove that type's songs. A value replaces every song of its
+  # type; types left out stay as they are. Setting what is already there changes nothing. A commit makes every change
+  # or none.
   class Update
     HYMN_NUMBER_PATTERN = /\A\d+\z/
 
     # @param user [User] the leader making the change
     # @param date [Date] the meeting's date
-    # @param songs [Object] a Hash of song type to hymn number, title or nil; anything else is refused
+    # @param songs [Object] a Hash of song type to hymn number, title, a list of them, or nil; anything else is refused
     # @param dry_run [Boolean]
     # @param via [String] "api" or "mcp", for the log
     # @param client [String] the API token or OAuth app the request came through, for the log
@@ -38,10 +39,10 @@ module Songs
 
       titles = {}
       songs.each do |song_type, value|
-        title, error = title_for(song_type, value)
+        type_titles, error = titles_for(song_type, value)
         return refused(error) if error
 
-        titles[song_type.to_s] = title
+        titles[song_type.to_s] = type_titles
       end
 
       plan = Plan.new(meeting, titles)
@@ -61,17 +62,28 @@ module Songs
       "songs can't include #{unknown.join(', ')}. Use #{types.join(', ')}." if unknown.any?
     end
 
-    # @return [Array(String, nil), Array(nil, String)] the title to store (nil to remove), or nil and a message
-    def title_for(song_type, value)
-      case value
-      when nil then [nil, nil]
-      when ::Integer then hymn_title(song_type, value)
-      when HYMN_NUMBER_PATTERN then hymn_title(song_type, value.to_i)
+    # @return [Array(Array<String>, nil), Array(nil, String)] the titles to store (none to remove), or nil and a message
+    def titles_for(song_type, value)
+      items = value.is_a?(::Array) ? value : [value].compact
+      titles = items.map do |item|
+        title, error = title_for(song_type, item)
+        return [nil, error] if error
+
+        title
+      end
+      [titles, nil]
+    end
+
+    # @return [Array(String, nil), Array(nil, String)] the title to store, or nil and a message
+    def title_for(song_type, item)
+      case item
+      when ::Integer then hymn_title(song_type, item)
+      when HYMN_NUMBER_PATTERN then hymn_title(song_type, item.to_i)
       when ::String
-        title = value.squish
-        title.empty? ? [nil, "#{song_type} must be a hymn number or a title. Use null to remove it."] : [title, nil]
+        title = item.squish
+        title.empty? ? [nil, "#{song_type} can't include an empty title. Use null to remove its songs."] : [title, nil]
       else
-        [nil, "#{song_type} must be a hymn number, a title, or null to remove it."]
+        [nil, "#{song_type} must be a hymn number, a title, a list of them, or null to remove its songs."]
       end
     end
 
@@ -96,9 +108,10 @@ module Songs
       ::ApiWrite::Result.refused(...)
     end
 
-    # The changes that bring each named type's songs to its title: keep a song already titled so, retitle one,
-    # create one, or remove the rest. Works on the meeting's loaded songs, so a preview shows the meeting as it would
-    # be without saving anything.
+    # The changes that bring each named type's songs to its titles: keep the songs already titled so, retitle others
+    # for the titles still wanted, create the rest, and remove any left over. Works on the meeting's loaded songs, so a
+    # preview shows the meeting as it would be without saving anything. Songs of one type have no order among
+    # themselves, so neither does a list.
     class Plan
       attr_reader :changes, :saved
 
@@ -107,7 +120,7 @@ module Songs
         @changes = []
         @steps = []
         @saved = []
-        titles.each { |song_type, title| plan(song_type, title) }
+        titles.each { |song_type, type_titles| plan(song_type, type_titles) }
       end
 
       # Applies the changes to the loaded songs only.
@@ -126,16 +139,19 @@ module Songs
 
       attr_reader :meeting, :steps
 
-      def plan(song_type, title)
+      def plan(song_type, titles)
         current = meeting.songs.select { it.song_type == song_type }
-        kept = title && (current.find { it.title == title } || current.first)
-        kept ? keep(kept, title) : (create(song_type, title) if title)
-        (current - [kept]).each { remove(it) }
+        wanted = titles.dup
+        kept = current.select { |song| (index = wanted.index(song.title)) && wanted.delete_at(index) }
+        spare = current - kept
+        wanted.each do |title|
+          song = spare.shift
+          song ? retitle(song, title) : create(song_type, title)
+        end
+        spare.each { remove(it) }
       end
 
-      def keep(song, title)
-        return if song.title == title
-
+      def retitle(song, title)
         before = ::SongSerializer.call(song)
         song.title = title
         record("update", song, before: before, after: ::SongSerializer.call(song))
