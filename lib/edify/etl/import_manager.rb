@@ -144,13 +144,19 @@ module Edify
       def set_finish_attributes
         if errors.empty?
           import_job.update(status: :finished, status_text: nil)
-          today = Date.current
-          unit.first_synced_on ||= today
-          unit.last_synced_on = today
-          unit.save!
+          record_member_sync unless import_job.households?
         else
           import_job.update(status: :failed, status_text: nil, error_message: errors.full_messages.to_json)
         end
+      end
+
+      # The unit's sync dates say when its member list was last read, which decides who shows as Moved or New. Only
+      # an individuals import reads members, so a households import leaves the dates alone.
+      def record_member_sync
+        today = Date.current
+        unit.first_synced_on ||= today
+        unit.last_synced_on = today
+        unit.save!
       end
 
       def unit
