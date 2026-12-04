@@ -342,6 +342,42 @@ describe ::Member do
       expect(entry.reload.member).to eq(keep)
     end
 
+    context "when one namesake has moved out" do
+      let!(:moved) do
+        unit.members.create!(name: "Newcomer, Alma", gender: :female, birthdate: 41.years.ago.to_date,
+                             synced_on: unit.last_synced_on - 1.month)
+      end
+
+      it "links the entry to the member in the latest import" do
+        entry = household.household_members.create!(name: "Newcomer, Alma", position: 0, member: moved)
+
+        current = unit.members.create!(name: "Newcomer, Alma", gender: :female, birthdate: 40.years.ago.to_date,
+                                       synced_on: unit.last_synced_on)
+
+        expect(entry.reload.member).to eq(current)
+      end
+
+      it "keeps the entry with the current member when the moved one is saved" do
+        current = unit.members.create!(name: "Newcomer, Alma", gender: :female, birthdate: 40.years.ago.to_date,
+                                       synced_on: unit.last_synced_on)
+        entry = household.household_members.create!(name: "Newcomer, Alma", position: 0, member: current)
+
+        moved.touch
+
+        expect(entry.reload.member).to eq(current)
+      end
+    end
+
+    it "stays unlinked when both namesakes are in the latest import" do
+      entry = household.household_members.create!(name: "Newcomer, Alma", position: 0)
+      2.times do |i|
+        unit.members.create!(name: "Newcomer, Alma", gender: :female, birthdate: (40 + i).years.ago.to_date,
+                             synced_on: unit.last_synced_on)
+      end
+
+      expect(entry.reload.member).to be_nil
+    end
+
     it "leaves an entry that is already matched alone" do
       taken = unit.members.create!(name: "Newcomer, Alma", gender: :female, birthdate: 40.years.ago.to_date)
       entry = household.household_members.create!(name: "Newcomer, Alma", position: 0, member: taken)
