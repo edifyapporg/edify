@@ -174,17 +174,15 @@ RSpec.describe "API v1 meeting creation" do
       end
     end
 
-    %i[sunny_clerk sunny_program].each do |role_user|
-      context "with #{role_user}, whose role can't create meetings" do
-        let(:user) { users(role_user) }
-        # The token was created while the user's role could write, and the role has since changed.
-        let(:api_token) { ::ApiToken.create!(user: user, name: "Old token").tap { it.update!(scopes: %w[read write]) } }
+    context "with a program user, whose role can't create meetings" do
+      let(:user) { users(:sunny_program) }
+      # The token was created while the user's role could write, and the role has since changed.
+      let(:api_token) { ::ApiToken.create!(user: user, name: "Old token").tap { it.update!(scopes: %w[read write]) } }
 
-        it "is forbidden, creating nothing" do
-          expect { make_request(dry_run: false) }.not_to change(::Meeting, :count)
-          expect(response).to have_http_status(:forbidden)
-          expect(json["error"]["code"]).to eq("forbidden")
-        end
+      it "is forbidden, creating nothing" do
+        expect { make_request(dry_run: false) }.not_to change(::Meeting, :count)
+        expect(response).to have_http_status(:forbidden)
+        expect(json["error"]["code"]).to eq("forbidden")
       end
     end
   end

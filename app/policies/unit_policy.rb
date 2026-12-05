@@ -12,7 +12,7 @@ class UnitPolicy < ApplicationPolicy
   end
 
   def speaker_last_spoke?
-    user.unit_admin? && own_unit?
+    user.talk_editor? && own_unit?
   end
 
   private

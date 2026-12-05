@@ -73,7 +73,7 @@ RSpec.describe "MCP create_meeting" do
   end
 
   context "with a role that can't create meetings" do
-    let(:user) { users(:sunny_clerk) }
+    let(:user) { users(:sunny_program) }
     let(:api_token) { ::ApiToken.create!(user: user, name: "Old token").tap { it.update!(scopes: %w[read write]) } }
 
     it "is refused, creating nothing" do
