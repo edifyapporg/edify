@@ -54,6 +54,62 @@ describe ::Edify::Hymns do
     end
   end
 
+  describe ".search" do
+    def search(query, limit: 500)
+      described_class.search(query, limit: limit).map(&:number)
+    end
+
+    it "lists every hymn in number order without a query" do
+      expect(search(nil)).to eq(numbers)
+      expect(search("")).to eq(numbers)
+    end
+
+    it "stops at the limit" do
+      expect(search(nil, limit: 3)).to eq(numbers.first(3))
+    end
+
+    it "finds a hymn by its number, with or without #" do
+      expect(search("85")).to eq([85])
+      expect(search("#85")).to eq([85])
+      expect(search(" 85 ")).to eq([85])
+    end
+
+    it "finds nothing for a number that isn't a hymn" do
+      expect(search("9999")).to eq([])
+    end
+
+    it "finds titles containing every word, in any order, ignoring case and punctuation" do
+      expect(search("FOUNDATION firm")).to eq([85])
+      expect(search("lord i would follow")).to eq([220])
+      expect(search("abide with me")).to eq([165, 166])
+    end
+
+    it "ignores apostrophes, straight or curly" do
+      expect(search("cant count")).to eq([1029])
+      expect(search("can't count")).to eq([1029])
+      expect(search("its joyful")).to eq([1067])
+    end
+
+    it "matches the start of a word" do
+      expect(search("foundat")).to eq([85])
+    end
+
+    it "finds every number a title has" do
+      expect(search("an angel from on high")).to eq([13, 328])
+    end
+
+    it "finds nothing when one word is missing, or for punctuation alone" do
+      expect(search("firm zebra")).to eq([])
+      expect(search("#")).to eq([])
+    end
+
+    it "gives each hymn's number, title and song title" do
+      hymn = described_class.search("85", limit: 1).first
+      expect(hymn).to have_attributes(number: 85, title: "How Firm a Foundation",
+                                      song_title: "How Firm a Foundation #85")
+    end
+  end
+
   describe ".datalist" do
     let(:datalist) { described_class.datalist }
 

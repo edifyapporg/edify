@@ -77,6 +77,7 @@ Rails.application.routes.draw do
     namespace :v1 do # rubocop:disable Naming/VariableNumber
       get "meetings", to: "meetings#index"
       post "meetings", to: "meetings#create"
+      get "hymns", to: "hymns#index"
       get "members", to: "members#index"
       get "meetings/:date", to: "meetings#show", as: :meeting
       post "meetings/:date/talks", to: "talks#create", as: :meeting_talks

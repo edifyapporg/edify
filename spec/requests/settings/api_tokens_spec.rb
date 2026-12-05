@@ -37,7 +37,8 @@ RSpec.describe "Settings API tokens" do
         rows = response.parsed_body.css("#api_capabilities tbody tr").map { |row| row.css("td").map { it.text.squish } }
         expect(rows).to include(["Members who haven't spoken recently", "Bishopric, clerk"],
                                 ["Add, change and remove talks change", "Bishopric, clerk"],
-                                ["Create a meeting change", "Bishopric, clerk, music"])
+                                ["Create a meeting change", "Bishopric, clerk, music"],
+                                ["Look up hymns in the hymnbook by title or number", "Every role"])
       end
 
       it "doesn't offer write access to a role that can't change anything" do
