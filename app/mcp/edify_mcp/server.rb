@@ -5,6 +5,7 @@ module EdifyMcp
     TOOLS = [
       Tools::ListStaleSpeakers,
       Tools::ListRecentSongs,
+      Tools::SearchHymns,
       Tools::GetMeeting,
       Tools::SearchMembers,
       Tools::ListTalks,

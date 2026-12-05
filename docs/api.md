@@ -172,6 +172,7 @@ so both front ends always agree.
 |---|---|---|
 | `GET /api/v1/speakers/stale` | bishopric, clerk | `months` (1-120, 12), `limit` (1-200, 25), `group` |
 | `GET /api/v1/songs/recent` | all unit roles | `weeks` (1-104, 12), `limit` (1-200, 50), `song_type` |
+| `GET /api/v1/hymns` | all unit roles | `q` (1-100 characters; a hymn number, or words that must all appear in the title), `limit` (at least 1, 50, no maximum) |
 | `GET /api/v1/meetings` | all unit roles | `from` (today), `to` (`from` + 84 days, span at most 366) |
 | `GET /api/v1/meetings/:date` | all unit roles | the meeting's date, `YYYY-MM-DD` |
 | `POST /api/v1/meetings/:date/talks` (write) | bishopric, clerk | `speaker` (required), `topic`, `purpose`, `dry_run` (`true`) |
@@ -188,6 +189,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 |---|---|---|
 | `list_stale_speakers` | `GET /api/v1/speakers/stale` | bishopric, clerk |
 | `list_recent_songs` | `GET /api/v1/songs/recent` | all unit roles |
+| `search_hymns` | `GET /api/v1/hymns` | all unit roles |
 | `get_meeting` | `GET /api/v1/meetings/:date` | all unit roles |
 | `search_members` | `GET /api/v1/members` | bishopric, clerk |
 | `list_talks` | `GET /api/v1/talks` | bishopric, clerk |
@@ -226,6 +228,13 @@ may keep the order given. `null` (or
 `[]`) removes that type's songs. A value replaces every song of its type, keeping songs whose titles it names and retitling or removing the rest,
 and types left out stay as they are; setting what is already there changes nothing. A date with no meeting is `404`. A
 commit makes every change or none.
+
+**Hymns** come from the hymnbook in `lib/edify/db/hymns.txt` (`Edify::Hymns`), in number order, each with its
+`number`, `title` and `song_title`, the title as the song form and a song write store it ("How Firm a Foundation #85").
+A `q` of digits, with or without `#`, finds the hymn with that number; any other `q` finds the hymns whose title
+contains every word of it, ignoring case and punctuation. Without `q`, every hymn is listed up to `limit`. `limit` has no maximum, an exception to
+"Lists are bounded": the hymnbook is a few hundred short rows, so even all of it is a small response. Some titles
+have more than one number ("An Angel from on High" is 13 and 328), so a client should confirm the number it means.
 
 **A meeting's scheduler** is the bishopric member who finds its speakers and is reminded when it is short of them.
 `scheduler` takes `"me"`, `"unassigned"`, or a bishopric member's name (exact, ignoring case); a name matching no one,

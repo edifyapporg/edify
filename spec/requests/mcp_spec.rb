@@ -42,10 +42,12 @@ RSpec.describe "MCP endpoint" do
       rpc("tools/list")
 
       tools = json.dig("result", "tools")
-      expect(tools.pluck("name")).to eq(%w[list_stale_speakers list_recent_songs get_meeting search_members list_talks
-                                           create_meeting add_talk update_talk remove_talk set_songs])
+      expect(tools.pluck("name")).to eq(%w[list_stale_speakers list_recent_songs search_hymns get_meeting
+                                           search_members list_talks create_meeting add_talk update_talk remove_talk
+                                           set_songs])
       annotations = tools.to_h { [it["name"], it["annotations"].slice("readOnlyHint", "destructiveHint")] }
-      expect(annotations.values_at(*%w[list_stale_speakers list_recent_songs get_meeting search_members list_talks]))
+      expect(annotations.values_at(*%w[list_stale_speakers list_recent_songs search_hymns get_meeting search_members
+                                       list_talks]))
         .to all(eq("readOnlyHint" => true, "destructiveHint" => false))
       expect(annotations.values_at(*%w[create_meeting add_talk update_talk]))
         .to all(eq("readOnlyHint" => false, "destructiveHint" => false))
