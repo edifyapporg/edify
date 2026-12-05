@@ -2,6 +2,8 @@ class Song < ApplicationRecord
   belongs_to :meeting
   has_one :unit, through: :meeting
 
+  include RefreshesMeetingPages
+
   enum :song_type, {
     opening_hymn: 0,
     sacrament_hymn: 1,
