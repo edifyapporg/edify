@@ -126,7 +126,7 @@ module Songs
 
       # Applies the changes to the loaded songs only.
       def preview
-        steps.each { |action, song| meeting.songs.target.delete(song) if action == "destroy" }
+        unload_removed
       end
 
       def commit
@@ -134,9 +134,16 @@ module Songs
           action == "destroy" ? song.destroy! : song.save!
           saved << [action, song]
         end
+        unload_removed
       end
 
       private
+
+      # Takes removed songs out of the meeting's loaded songs, which the answer's meeting is serialized from. Songs
+      # created or retitled are already there: build adds to the loaded songs, and a retitle changes the loaded song.
+      def unload_removed
+        steps.each { |action, song| meeting.songs.target.delete(song) if action == "destroy" }
+      end
 
       attr_reader :meeting, :steps
 
