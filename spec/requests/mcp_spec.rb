@@ -35,6 +35,7 @@ RSpec.describe "MCP endpoint" do
       expect(response.headers["Mcp-Session-Id"]).to be_nil
       expect(json.dig("result", "serverInfo", "name")).to eq("edify")
       expect(json.dig("result", "instructions")).to include("own ward only", "never ages, birthdates, contact details")
+      expect(json.dig("result", "instructions")).to include("accepts 60 requests a minute", "wait a minute")
     end
 
     it "lists every tool, closed to unknown arguments, marking which only read" do
@@ -202,6 +203,7 @@ RSpec.describe "MCP endpoint" do
       call_tool
 
       expect(response).to have_http_status(:too_many_requests)
+      expect(response.headers["Retry-After"]).to eq("60")
       expect(json.dig("error", "message")).to include("Too many requests")
     end
   end

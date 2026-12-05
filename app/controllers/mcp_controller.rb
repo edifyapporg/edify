@@ -2,10 +2,13 @@
 # protocol and the bearer token; see EdifyMcp::Server. Each POST is self-contained and answered with plain JSON.
 class McpController < ActionController::API
   REQUESTS_PER_MINUTE = 60
+  # The rate limit's window. Its length also appears in words, as "a minute", in the 429 message below, in
+  # EdifyMcp::Server::INSTRUCTIONS and in docs/api.md; update those along with it.
+  WINDOW = 1.minute
 
   # Counted per token (hashed), so one assistant's burst does not slow another leader's.
   rate_limit to: REQUESTS_PER_MINUTE,
-             within: 1.minute,
+             within: WINDOW,
              by: -> { ::Digest::SHA256.hexdigest(request.authorization.to_s) },
              with: -> { rate_limited },
              store: ::Rails.cache
@@ -22,7 +25,10 @@ class McpController < ActionController::API
 
   private
 
+  # Retry-After is the whole window, the longest a client could have to wait, since the limit doesn't say when the
+  # current minute ends.
   def rate_limited
+    response.set_header("Retry-After", WINDOW.to_i.to_s)
     render status: :too_many_requests, json: {
       jsonrpc: "2.0", id: nil,
       error: { code: -32_000, message: "Too many requests. Wait a minute and try again." },
