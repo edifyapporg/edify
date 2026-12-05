@@ -1,4 +1,8 @@
 class TalksController < ApplicationController
+  # The most talks one page of the talks list may hold. "Show More" records how many it has loaded as ?limit=, so a
+  # refresh reloads them all (see shared/_pager).
+  MOST_TALKS_PER_PAGE = 1000
+
   before_action :authenticate_user!
   before_action :authorize_user
   before_action :set_meeting, except: :index
@@ -9,7 +13,7 @@ class TalksController < ApplicationController
   def index
     # unscope(:order) is needed to remove the position order inserted by acts_as_list
     @q = current_unit.talks.unscope(:order).sort_by_meeting_date_desc.ransack(params[:q])
-    @pagy, @talks = pagy(@q.result.includes(:member, :meeting), items: params[:items])
+    @pagy, @talks = pagy(@q.result.includes(:member, :meeting), client_limit: MOST_TALKS_PER_PAGE)
   end
 
   # GET /meetings/1/talks/1
