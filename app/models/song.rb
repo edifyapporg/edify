@@ -18,6 +18,10 @@ class Song < ApplicationRecord
     prelude opening_hymn sacrament_hymn congregational_hymn musical_number closing_hymn postlude
   ].freeze
 
+  # The types the congregation sings, which are almost always a hymn from the hymnbook as printed. A musical number,
+  # prelude or postlude is often an arrangement, so a hymn's title there isn't necessarily that hymn.
+  CONGREGATIONAL_TYPES = %w[opening_hymn sacrament_hymn congregational_hymn closing_hymn].freeze
+
   validates :song_type, :title, presence: true
 
   # Sorts songs in program order, and within a type in the order they were added, as Meeting#songs loads them. It sorts

@@ -35,9 +35,10 @@ RSpec.describe "API v1 song writes" do
       expect(json["changes"]).to contain_exactly(
         { "action" => "update", "record" => "song",
           "before" => { "song_type" => "opening_hymn", "title" => "The Morning Breaks #1" },
-          "after" => { "song_type" => "opening_hymn", "title" => "The Spirit of God #2" } },
+          "after" => { "song_type" => "opening_hymn", "title" => "The Spirit of God #2" }, "hymn_match" => "one" },
         { "action" => "create", "record" => "song", "before" => nil,
-          "after" => { "song_type" => "sacrament_hymn", "title" => "As Now We Take the Sacrament #169" } },
+          "after" => { "song_type" => "sacrament_hymn", "title" => "As Now We Take the Sacrament #169" },
+          "hymn_match" => "one" },
         { "action" => "destroy", "record" => "song",
           "before" => { "song_type" => "prelude", "title" => "Prelude in C" }, "after" => nil },
         { "action" => "destroy", "record" => "song",
@@ -112,6 +113,73 @@ RSpec.describe "API v1 song writes" do
       expect(stored_songs).to eq(original_songs)
     end
 
+    describe "matching titles to the hymnbook" do
+      def stored_title(song_type)
+        stored_songs.find { |type, _title| type == song_type }&.last
+      end
+
+      def hymn_matches
+        json["changes"].to_h { [it.dig("after", "song_type"), it["hymn_match"]] }
+      end
+
+      it "stores a congregational hymn's whole title, ignoring case and punctuation, as the song form does" do
+        set_songs({ sacrament_hymn: "how firm a foundation", closing_hymn: "Lord I Would Follow Thee" }, dry_run: false)
+
+        expect(stored_title("sacrament_hymn")).to eq("How Firm a Foundation #85")
+        expect(stored_title("closing_hymn")).to eq("Lord, I Would Follow Thee #220")
+        expect(hymn_matches).to eq("sacrament_hymn" => "one", "closing_hymn" => "one")
+      end
+
+      it "takes a title with its number, and keeps a title with the wrong number as given" do
+        set_songs({ sacrament_hymn: "How Firm a Foundation #85", closing_hymn: "How Firm a Foundation #86" },
+                  dry_run: false)
+
+        expect(stored_title("sacrament_hymn")).to eq("How Firm a Foundation #85")
+        expect(stored_title("closing_hymn")).to eq("How Firm a Foundation #86")
+        expect(hymn_matches).to eq("sacrament_hymn" => "one", "closing_hymn" => "none")
+      end
+
+      it "keeps a title shared by several hymns as given, saying so" do
+        set_songs({ congregational_hymn: "An Angel from on High" }, dry_run: false)
+
+        expect(stored_title("congregational_hymn")).to eq("An Angel from on High")
+        expect(hymn_matches).to eq("congregational_hymn" => "several")
+      end
+
+      it "keeps a title that is only part of a hymn's, such as an arrangement, as given" do
+        set_songs({ closing_hymn: "How Firm a Foundation (arr. Wilberg)" }, dry_run: false)
+
+        expect(stored_title("closing_hymn")).to eq("How Firm a Foundation (arr. Wilberg)")
+        expect(hymn_matches).to eq("closing_hymn" => "none")
+      end
+
+      it "never matches a musical number, prelude or postlude, which are often arrangements" do
+        set_songs({ musical_number: "How Firm a Foundation", prelude: ["Abide with Me!"], postlude: "Come, Follow Me" },
+                  dry_run: false)
+
+        expect(stored_songs).to include(["musical_number", "How Firm a Foundation"], ["prelude", "Abide with Me!"],
+                                        ["postlude", "Come, Follow Me"])
+        expect(json["changes"]).to all(satisfy { !it.key?("hymn_match") })
+      end
+
+      it "still looks up a number given for a musical number" do
+        set_songs({ musical_number: 85 }, dry_run: false)
+        expect(stored_title("musical_number")).to eq("How Firm a Foundation #85")
+      end
+
+      it "changes nothing when the matched hymn is already there" do
+        set_songs({ opening_hymn: "the morning breaks" }, dry_run: false)
+        expect(json["changes"]).to eq([])
+      end
+    end
+
+    it "takes a hymn number written with #, for any type" do
+      set_songs({ closing_hymn: "#85", musical_number: " #2 ", prelude: ["#1", "Prelude in C"] }, dry_run: false)
+
+      expect(stored_songs).to include(["closing_hymn", "How Firm a Foundation #85"],
+                                      ["musical_number", "The Spirit of God #2"], ["prelude", "The Morning Breaks #1"])
+    end
+
     it "refuses a number that isn't a hymn, changing nothing" do
       set_songs({ opening_hymn: 2, closing_hymn: 9999 }, dry_run: false)
 
@@ -126,6 +194,8 @@ RSpec.describe "API v1 song writes" do
       [{ opening_hymn: "  " }, "opening_hymn can't include an empty title. Use null to remove its songs."],
       [{ prelude: ["Air on the G String", ""] }, "prelude can't include an empty title. Use null to remove its songs."],
       [{ prelude: ["Air on the G String", 9999] }, "prelude: 9999 isn't a hymn number. Give the song's title instead."],
+      [{ closing_hymn: "#999" }, "closing_hymn: 999 isn't a hymn number. Give the song's title instead."],
+      [{ musical_number: "999" }, "musical_number: 999 isn't a hymn number. Give the song's title instead."],
       [{ opening_hymn: [[2]] }, "opening_hymn must be a hymn number, a title, a list of them, or null to remove its"],
       [{ opening_hymn: { number: 2 } }, "opening_hymn must be a hymn number, a title, a list of them, or null to "],
       ["opening_hymn", "songs must name at least one of "],
