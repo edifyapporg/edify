@@ -63,6 +63,13 @@ RSpec.describe "API v1 song writes" do
       expect(::Rails.logger).to have_received(:info).with(/\A\[write\] via=api .* action=destroy song_id=\d+\z/).twice
     end
 
+    it "answers with the meeting as saved, without the songs it removed" do
+      set_songs({ opening_hymn: 2, prelude: nil }, dry_run: false)
+
+      expect(json["meeting"]["songs"].pluck("song_type", "title")).to eq([["opening_hymn", "The Spirit of God #2"]])
+      expect(json["meeting"]["songs"].pluck("song_type", "title")).to eq(stored_songs)
+    end
+
     it "replaces every song of a type with the one given" do
       set_songs({ prelude: "Prelude in C" }, dry_run: false)
       expect(stored_songs).to eq([["opening_hymn", "The Morning Breaks #1"], ["prelude", "Prelude in C"]])
