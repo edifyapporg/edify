@@ -1,3 +1,5 @@
+<%= listen_for_meeting_changes %>
+
 <div class="row">
   <div class="col-md">
     <h2 class="mt-md-4 mt-2"><strong><%= @meeting.meeting_type.humanize %></strong></h2>
@@ -9,6 +11,5 @@
 
 <hr/>
 
-<%= turbo_frame_tag dom_id(@meeting) do %>
-  <%= render "meeting", meeting: @meeting %>
-<% end %>
+<%# The partial is the meeting's Turbo frame. %>
+<%= render "meeting", meeting: @meeting %>

@@ -12,14 +12,19 @@ import "./controllers"
 
 import * as bootstrap from "bootstrap"
 
-document.addEventListener("turbo:load", () => {
-  var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-  var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-    return new bootstrap.Tooltip(tooltipTriggerEl)
+import "./morph_guards"
+
+// A page refresh that morphs (turbo:morph) can add elements after turbo:load, so tooltips and popovers are set up
+// after both. getOrCreateInstance skips elements that already have one.
+function initializeTooltipsAndPopovers() {
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(element => {
+    bootstrap.Tooltip.getOrCreateInstance(element)
   })
 
-  var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'))
-  var popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
-    return new bootstrap.Popover(popoverTriggerEl)
+  document.querySelectorAll('[data-bs-toggle="popover"]').forEach(element => {
+    bootstrap.Popover.getOrCreateInstance(element)
   })
-})
+}
+
+document.addEventListener("turbo:load", initializeTooltipsAndPopovers)
+document.addEventListener("turbo:morph", initializeTooltipsAndPopovers)
