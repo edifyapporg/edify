@@ -34,8 +34,8 @@ RSpec.describe "API v1 hymns" do
       expect(json["hymns"].pluck("number")).to eq(::Edify::Hymns.database.first(3).map(&:first))
     end
 
-    it "can list the whole hymnbook" do
-      make_request(limit: 500)
+    it "can list the whole hymnbook, since the limit has no maximum" do
+      make_request(limit: 100_000_000_000_000_000_000)
       expect(json["hymns"].size).to eq(::Edify::Hymns.database.size)
     end
 
@@ -47,11 +47,12 @@ RSpec.describe "API v1 hymns" do
       end
     end
 
-    [{ limit: 0 }, { limit: 501 }, { limit: "ten" }].each do |params|
+    [{ limit: 0 }, { limit: "ten" }, { limit: "-5" }].each do |params|
       it "rejects #{params}" do
         make_request(params)
         expect(response).to have_http_status(:unprocessable_content)
-        expect(json["error"]["code"]).to eq("invalid_request")
+        expect(json["error"]).to eq("code" => "invalid_request",
+                                    "message" => "limit must be a whole number of at least 1.")
       end
     end
 

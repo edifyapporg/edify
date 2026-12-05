@@ -11,7 +11,8 @@ module Edify
 
     SEARCH_QUERY_LENGTH = (1..100)
     SEARCH_DEFAULT_LIMIT = 50
-    SEARCH_LIMIT_RANGE = (1..500)
+    # No maximum: the whole hymnbook is a few hundred short rows, small enough to answer in one response.
+    SEARCH_MIN_LIMIT = 1
     HYMN_NUMBER_QUERY = /\A#?(\d+)\z/
     APOSTROPHES = /['’]/
 
@@ -60,7 +61,8 @@ module Edify
 
           hymn
         end
-        matches.first(limit)
+        # Capped at the count so a very large limit (beyond a machine integer) still works.
+        matches.first([limit, matches.size].min)
       end
 
       def create_datalist!

@@ -31,12 +31,17 @@ RSpec.describe "MCP search_hymns" do
     expect(content["hymns"].pluck("number")).to eq(::Edify::Hymns.database.first(2).map(&:first))
   end
 
+  it "lists the whole hymnbook for a large limit, since it has no maximum" do
+    mcp_call("search_hymns", limit: 100_000)
+    expect(mcp_result.dig("structuredContent", "hymns").size).to eq(::Edify::Hymns.database.size)
+  end
+
   it "finds a hymn by number" do
     mcp_call("search_hymns", query: "#85")
     expect(mcp_result.dig("structuredContent", "hymns").pluck("song_title")).to eq(["How Firm a Foundation #85"])
   end
 
-  [{ query: "   " }, { query: "" }, { limit: 0 }, { limit: 501 }, { unit_id: 2 }].each do |arguments|
+  [{ query: "   " }, { query: "" }, { limit: 0 }, { unit_id: 2 }].each do |arguments|
     it "refuses #{arguments}" do
       expect(::Edify::Hymns).not_to receive(:search)
       mcp_call("search_hymns", **arguments)

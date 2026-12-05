@@ -55,7 +55,7 @@ describe ::Edify::Hymns do
   end
 
   describe ".search" do
-    def search(query, limit: 500)
+    def search(query, limit: 10_000)
       described_class.search(query, limit: limit).map(&:number)
     end
 
@@ -66,6 +66,10 @@ describe ::Edify::Hymns do
 
     it "stops at the limit" do
       expect(search(nil, limit: 3)).to eq(numbers.first(3))
+    end
+
+    it "takes a limit too large for a machine integer" do
+      expect(search(nil, limit: 10**30)).to eq(numbers)
     end
 
     it "finds a hymn by its number, with or without #" do
