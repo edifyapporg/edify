@@ -31,11 +31,11 @@ describe "Visit the meetings index" do
   context "when the user is a clerk" do
     before { login_as clerk_user, scope: :user }
 
-    it "lists all meetings with meeting and talk tools, but can't delete a meeting" do
+    it "lists all meetings with scheduling tools" do
       visit meetings_path
       verify_meetings_present
       verify_meeting_scheduling_tools_present
-      verify_talk_scheduling_tools_present(meeting_delete: false)
+      verify_talk_scheduling_tools_present
     end
   end
 
@@ -91,13 +91,11 @@ describe "Visit the meetings index" do
     end
   end
 
-  # The meeting's delete button stays with the bishopric, so a clerk's page has the talk tools without it.
-  def verify_talk_scheduling_tools_present(meeting_delete: true)
+  def verify_talk_scheduling_tools_present
     unit.meetings.each do |meeting|
       meeting_card = page.find("#meeting_#{meeting.id}")
       expect(meeting_card).to have_link(href: new_meeting_talk_path(meeting))
-      delete_button = "form[action='#{meeting_path(meeting)}']"
-      meeting_delete ? expect(meeting_card).to(have_css(delete_button)) : expect(meeting_card).to(have_no_css(delete_button))
+      expect(meeting_card).to have_css("form[action='#{meeting_path(meeting)}']")
 
       meeting.talks.each do |talk|
         expect(meeting_card).to have_link(href: edit_meeting_talk_path(meeting, talk))

@@ -1,8 +1,8 @@
 require "rails_helper"
 
 # Who can change talks and meetings in the web app. Clerks keep the ward's speaker records, so they plan talks and
-# create and edit meetings alongside the bishopric. Deleting a meeting stays with the bishopric, and songs stay with the
-# bishopric and music leaders.
+# create, edit and delete meetings alongside the bishopric. Songs stay with the bishopric and music leaders, who can
+# create a meeting for its hymns but not delete one.
 RSpec.describe "Role permissions for talks and meetings" do
   let(:unit) { units(:sunny_hills) }
   let(:meeting) { unit.meetings.create!(date: Date.new(2026, 12, 6), meeting_type: :sacrament_meeting) }
@@ -45,11 +45,12 @@ RSpec.describe "Role permissions for talks and meetings" do
       expect(meeting.reload).to be_testimony_meeting
     end
 
-    it "can't delete a meeting" do
+    it "deletes a meeting without talks, but not one with talks" do
       empty = unit.meetings.create!(date: Date.new(2026, 12, 20), meeting_type: :sacrament_meeting)
 
-      expect { delete meeting_path(empty) }.not_to change(::Meeting, :count)
-      expect(flash[:alert]).to eq(I18n.t("controllers.application_controller.not_authorized"))
+      expect { delete meeting_path(empty) }.to change(::Meeting, :count).by(-1)
+      expect { delete meeting_path(meeting) }.not_to change(::Meeting, :count)
+      expect(flash[:alert]).to eq("This meeting has talks. Delete them before deleting the meeting.")
     end
 
     it "can't change songs" do
@@ -66,6 +67,13 @@ RSpec.describe "Role permissions for talks and meetings" do
       patch meeting_talk_path(meeting, talk), params: { talk: { topic: "Hope" } }, headers: turbo_stream
       expect { delete meeting_talk_path(meeting, talk) }.not_to change(::Talk, :count)
       expect(talk.reload.topic).to eq("Gratitude")
+    end
+
+    it "can't delete a meeting" do
+      empty = unit.meetings.create!(date: Date.new(2026, 12, 20), meeting_type: :sacrament_meeting)
+
+      expect { delete meeting_path(empty) }.not_to change(::Meeting, :count)
+      expect(flash[:alert]).to eq(I18n.t("controllers.application_controller.not_authorized"))
     end
   end
 
