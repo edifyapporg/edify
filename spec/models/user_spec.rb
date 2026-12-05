@@ -65,14 +65,29 @@ describe ::User do
     end
   end
 
+  describe "#meeting_editor?" do
+    it "is true for the bishopric, clerks and music leaders, and false for the program role and a user with no unit" do
+      expect(%i[sunny_bishopric sunny_clerk sunny_music].map { users(it).meeting_editor? }).to all(be(true))
+      expect(users(:sunny_program).meeting_editor?).to be(false)
+      expect(users(:unassigned).meeting_editor?).to be(false)
+    end
+  end
+
+  describe "#talk_editor?" do
+    it "is true for the bishopric and clerks only" do
+      expect(%i[sunny_bishopric sunny_clerk].map { users(it).talk_editor? }).to all(be(true))
+      expect(%i[sunny_music sunny_program unassigned].map { users(it).talk_editor? }).to all(be(false))
+    end
+  end
+
   describe "#api_write_access?" do
-    it "is true for the bishopric and music leaders, who can change something" do
+    it "is true for the bishopric, clerks and music leaders, who can change something" do
       expect(users(:sunny_bishopric).api_write_access?).to be(true)
+      expect(users(:sunny_clerk).api_write_access?).to be(true)
       expect(users(:sunny_music).api_write_access?).to be(true)
     end
 
     it "is false for roles that can only read, and for a user with no unit" do
-      expect(users(:sunny_clerk).api_write_access?).to be(false)
       expect(users(:sunny_program).api_write_access?).to be(false)
       expect(users(:unassigned).api_write_access?).to be(false)
     end

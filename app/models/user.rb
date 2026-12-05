@@ -67,11 +67,24 @@ class User < ApplicationRecord
       (bishopric? || music?)
   end
 
+  # Whether the role can create and edit meetings: the bishopric, clerks and music leaders. Deleting a meeting stays
+  # with the bishopric.
+  def meeting_editor?
+    assigned_to_unit? &&
+      (bishopric? || clerk? || music?)
+  end
+
+  # Whether the role can add, change, remove and reorder talks: the bishopric and clerks.
+  def talk_editor?
+    assigned_to_unit? &&
+      (bishopric? || clerk?)
+  end
+
   # Whether the role can change anything through the API's write endpoints and MCP write tools: the bishopric (talks,
-  # songs and meetings) and music leaders (songs and meetings). Only these users are offered write access for a personal
-  # token or a connected app. Pundit still decides each change.
+  # songs and meetings), clerks (talks and meetings) and music leaders (songs and meetings). Only these users are
+  # offered write access for a personal token or a connected app. Pundit still decides each change.
   def api_write_access?
-    music_editor?
+    meeting_editor?
   end
 
   def needs_onboarding?

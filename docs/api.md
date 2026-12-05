@@ -21,7 +21,7 @@ clients can rely on one shape and reviewers have something to check against.
 - Every token has the `read` scope, which read endpoints require. Write endpoints and MCP write tools also require
   `write` (see "Writes"). A leader chooses write access when creating a personal token, or on the consent screen when
   connecting an app, and it is offered only to roles that can change something (`User#api_write_access?`: the
-  bishopric and music leaders). Pundit still decides each change.
+  bishopric, clerks and music leaders). Pundit still decides each change.
 
 ## OAuth for MCP clients
 
@@ -174,11 +174,11 @@ so both front ends always agree.
 | `GET /api/v1/songs/recent` | all unit roles | `weeks` (1-104, 12), `limit` (1-200, 50), `song_type` |
 | `GET /api/v1/meetings` | all unit roles | `from` (today), `to` (`from` + 84 days, span at most 366) |
 | `GET /api/v1/meetings/:date` | all unit roles | the meeting's date, `YYYY-MM-DD` |
-| `POST /api/v1/meetings/:date/talks` (write) | bishopric | `speaker` (required), `topic`, `purpose`, `dry_run` (`true`) |
-| `PATCH /api/v1/meetings/:date/talks/:position` (write) | bishopric | `speaker` (the current one, required), `new_speaker`, `topic`, `purpose`, `dry_run` (`true`) |
-| `DELETE /api/v1/meetings/:date/talks/:position` (write) | bishopric | `speaker` (the current one, required), `dry_run` (`true`) |
+| `POST /api/v1/meetings/:date/talks` (write) | bishopric, clerk | `speaker` (required), `topic`, `purpose`, `dry_run` (`true`) |
+| `PATCH /api/v1/meetings/:date/talks/:position` (write) | bishopric, clerk | `speaker` (the current one, required), `new_speaker`, `topic`, `purpose`, `dry_run` (`true`) |
+| `DELETE /api/v1/meetings/:date/talks/:position` (write) | bishopric, clerk | `speaker` (the current one, required), `dry_run` (`true`) |
 | `PUT /api/v1/meetings/:date/songs` (write) | bishopric, music | `songs` (required: an object of song type to hymn number, title, a list of them, or `null`), `dry_run` (`true`) |
-| `POST /api/v1/meetings` (write) | bishopric, music | `date` and `meeting_type` (required, no default), `scheduler` (see below), `dry_run` (`true`) |
+| `POST /api/v1/meetings` (write) | bishopric, clerk, music | `date` and `meeting_type` (required, no default), `scheduler` (see below), `dry_run` (`true`) |
 | `GET /api/v1/members` | bishopric, clerk | `q` (2-100 characters; every word must appear in the name), `limit` (1-100, 25) |
 | `GET /api/v1/talks` | bishopric, clerk | `speaker` (every word in the name), `purpose` (contains), `from`, `to`, `limit` (1-200, 50) |
 
@@ -191,10 +191,10 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `get_meeting` | `GET /api/v1/meetings/:date` | all unit roles |
 | `search_members` | `GET /api/v1/members` | bishopric, clerk |
 | `list_talks` | `GET /api/v1/talks` | bishopric, clerk |
-| `create_meeting` (write) | `POST /api/v1/meetings` | bishopric, music |
-| `add_talk` (write) | `POST /api/v1/meetings/:date/talks` | bishopric |
-| `update_talk` (write) | `PATCH /api/v1/meetings/:date/talks/:position` | bishopric |
-| `remove_talk` (write, destructive) | `DELETE /api/v1/meetings/:date/talks/:position` | bishopric |
+| `create_meeting` (write) | `POST /api/v1/meetings` | bishopric, clerk, music |
+| `add_talk` (write) | `POST /api/v1/meetings/:date/talks` | bishopric, clerk |
+| `update_talk` (write) | `PATCH /api/v1/meetings/:date/talks/:position` | bishopric, clerk |
+| `remove_talk` (write, destructive) | `DELETE /api/v1/meetings/:date/talks/:position` | bishopric, clerk |
 | `set_songs` (write, destructive) | `PUT /api/v1/meetings/:date/songs` | bishopric, music |
 
 Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write scope and the role, and parses the date

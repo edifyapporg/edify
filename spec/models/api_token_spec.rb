@@ -302,14 +302,14 @@ describe ::ApiToken do
     end
 
     it "refuses write access to a role that can't change anything" do
-      token = described_class.new(user: users(:sunny_clerk), name: "Laptop CLI", access: "read_write")
+      token = described_class.new(user: users(:sunny_program), name: "Laptop CLI", access: "read_write")
       expect(token).not_to be_valid
       expect(token.errors[:base]).to include("Your role can't change anything through the API, so this token can only read.")
     end
 
     it "lets a token keep write access after its owner's role changes" do
       token = create_token(access: "read_write")
-      user.update!(role: :clerk)
+      user.update!(role: :program)
       expect(token.reload).to be_valid
     end
   end

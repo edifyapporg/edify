@@ -33,6 +33,13 @@ RSpec.describe "MCP set_songs" do
     expect(stored_songs).to eq([["opening_hymn", "The Spirit of God #2"]])
   end
 
+  it "answers with the meeting as saved, without the songs it removed" do
+    mcp_call("set_songs", date: "2026-12-06", songs: { prelude: nil }, dry_run: false)
+
+    expect(mcp_result["structuredContent"]["changes"].pluck("action")).to eq(["destroy"])
+    expect(mcp_result["structuredContent"]["meeting"]["songs"]).to eq([])
+  end
+
   it "takes a list for several songs of one type" do
     mcp_call("set_songs", date: "2026-12-06", songs: { prelude: ["Prelude in C", 2] }, dry_run: false)
     expect(stored_songs).to contain_exactly(["prelude", "Prelude in C"], ["prelude", "The Spirit of God #2"])
