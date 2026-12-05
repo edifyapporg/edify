@@ -67,11 +67,17 @@ class User < ApplicationRecord
       (bishopric? || music?)
   end
 
-  # Whether the role can create and edit meetings: the bishopric, clerks and music leaders. Deleting a meeting stays
-  # with the bishopric.
+  # Whether the role can create and edit meetings: the bishopric, clerks and music leaders. Deleting one is
+  # meeting_deleter?.
   def meeting_editor?
     assigned_to_unit? &&
       (bishopric? || clerk? || music?)
+  end
+
+  # Whether the role can delete a meeting that has no talks: the bishopric and clerks.
+  def meeting_deleter?
+    assigned_to_unit? &&
+      (bishopric? || clerk?)
   end
 
   # Whether the role can add, change, remove and reorder talks: the bishopric and clerks.

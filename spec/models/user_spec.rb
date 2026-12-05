@@ -73,6 +73,13 @@ describe ::User do
     end
   end
 
+  describe "#meeting_deleter?" do
+    it "is true for the bishopric and clerks only" do
+      expect(%i[sunny_bishopric sunny_clerk].map { users(it).meeting_deleter? }).to all(be(true))
+      expect(%i[sunny_music sunny_program unassigned].map { users(it).meeting_deleter? }).to all(be(false))
+    end
+  end
+
   describe "#talk_editor?" do
     it "is true for the bishopric and clerks only" do
       expect(%i[sunny_bishopric sunny_clerk].map { users(it).talk_editor? }).to all(be(true))
