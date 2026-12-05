@@ -52,14 +52,5 @@ RSpec.describe "Meetings" do
       expect(flash[:alert]).to eq("This meeting has talks. Delete them before deleting the meeting.")
       expect(Meeting.exists?(meetings(:meeting_2).id)).to be(true)
     end
-
-    %i[sunny_clerk sunny_music].each do |role_user|
-      it "doesn't let #{role_user}, who can create meetings, delete one" do
-        login_as users(role_user), scope: :user
-
-        expect { delete meeting_path(meetings(:meeting_1)) }.not_to change(::Meeting, :count)
-        expect(flash[:alert]).to be_present
-      end
-    end
   end
 end

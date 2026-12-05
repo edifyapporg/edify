@@ -7,7 +7,7 @@ module EdifyMcp
       description <<~DESC.squish
         Deletes the ward's meeting on a date, with its songs; the preview lists the meeting and each song it would
         delete. A meeting with talks can't be deleted: remove its talks first with remove_talk, after the leader
-        agrees. Only the bishopric can delete a meeting. With dry_run true (the default) nothing is deleted: show the
+        agrees. Only the bishopric and clerks can delete a meeting. With dry_run true (the default) nothing is deleted: show the
         leader the preview, and call again with dry_run false only after the leader confirms. A date with no meeting is
         refused.
       DESC

@@ -69,15 +69,23 @@ RSpec.describe "MCP delete_meeting" do
     end
   end
 
-  %i[sunny_clerk sunny_music].each do |role_user|
-    context "with #{role_user}, who can create meetings but not delete them" do
-      let(:user) { users(role_user) }
+  context "with a clerk" do
+    let(:user) { users(:sunny_clerk) }
 
-      it "is refused, deleting nothing" do
-        mcp_call("delete_meeting", date: "2026-12-06", dry_run: false)
-        expect(mcp_error_text).to eq("Your Edify role does not have access to this.")
-        expect(::Meeting.exists?(meeting.id)).to be(true)
-      end
+    it "deletes the meeting" do
+      mcp_call("delete_meeting", date: "2026-12-06", dry_run: false)
+      expect(mcp_result["isError"]).to be(false)
+      expect(::Meeting.exists?(meeting.id)).to be(false)
+    end
+  end
+
+  context "with a music leader, who can create meetings but not delete them" do
+    let(:user) { users(:sunny_music) }
+
+    it "is refused, deleting nothing" do
+      mcp_call("delete_meeting", date: "2026-12-06", dry_run: false)
+      expect(mcp_error_text).to eq("Your Edify role does not have access to this.")
+      expect(::Meeting.exists?(meeting.id)).to be(true)
     end
   end
 end

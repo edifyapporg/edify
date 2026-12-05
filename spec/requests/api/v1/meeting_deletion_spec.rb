@@ -101,7 +101,17 @@ RSpec.describe "API v1 meeting deletion" do
       expect(::Meeting.exists?(other.id)).to be(true)
     end
 
-    %i[sunny_clerk sunny_music sunny_program].each do |role_user|
+    context "with a clerk" do
+      let(:user) { users(:sunny_clerk) }
+
+      it "deletes the meeting" do
+        delete_meeting(dry_run: false)
+        expect(response).to have_http_status(:ok)
+        expect(meeting_exists?).to be(false)
+      end
+    end
+
+    %i[sunny_music sunny_program].each do |role_user|
       context "with #{role_user}" do
         let(:user) { users(role_user) }
         let(:api_token) { ::ApiToken.create!(user: user, name: "Old token").tap { it.update!(scopes: %w[read write]) } }
