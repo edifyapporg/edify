@@ -23,6 +23,12 @@ class MeetingPolicy < ApplicationPolicy
     user.meeting_editor?
   end
 
+  # The bishopric and clerks, who often set up meetings for the bishopric. Music leaders can create a meeting for its
+  # hymns but not delete one. A meeting with talks can't be deleted by anyone (Meeting#talks).
+  def destroy?
+    user.assigned_to_unit? && (user.bishopric? || user.clerk?)
+  end
+
   def music?
     index?
   end
