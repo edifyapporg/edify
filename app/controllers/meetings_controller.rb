@@ -1,6 +1,10 @@
 class MeetingsController < ApplicationController
   include ActionView::RecordIdentifier
 
+  # The most meetings one page may hold. "Show More" records how many it has loaded as ?limit=, so a refresh reloads
+  # them all (see shared/_pager).
+  MOST_MEETINGS_PER_PAGE = 1000
+
   before_action :authenticate_user!
   before_action :authorize_user
   before_action :set_meeting, only: %i[show edit update destroy edit_contributors update_contributors]
@@ -122,7 +126,7 @@ class MeetingsController < ApplicationController
   def set_meetings_and_pagy
     @q = current_unit.meetings.ransack(params[:q])
     @q.sorts = ["date desc"] if @q.sorts.empty?
-    @pagy, @meetings = pagy(@q.result.includes(:talks, :songs), items: params[:items])
+    @pagy, @meetings = pagy(@q.result.includes(:talks, :songs), client_limit: MOST_MEETINGS_PER_PAGE)
   end
 
   def set_meeting

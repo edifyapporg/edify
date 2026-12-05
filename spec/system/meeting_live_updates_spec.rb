@@ -1,0 +1,95 @@
+require "rails_helper"
+
+# A meeting page that's open shows changes made elsewhere (another browser, the API or MCP) without being reloaded.
+# Each change here is made directly, as those paths do, and its broadcast job is run so the page hears the refresh.
+describe "Live updates to meeting pages", :js do
+  include ActiveJob::TestHelper
+
+  let(:unit) { units(:sunny_hills) }
+  let(:meeting) { unit.meetings.create!(date: Date.new(2027, 1, 31), meeting_type: :sacrament_meeting) }
+
+  before { login_as users(:sunny_bishopric), scope: :user }
+
+  def wait_for_listening
+    expect(page).to have_css("turbo-cable-stream-source[connected]", visible: :all)
+  end
+
+  # Makes a change the way the API or MCP would, then delivers the refresh it broadcasts.
+  def change_elsewhere(&)
+    perform_enqueued_jobs(&)
+  end
+
+  # "Show More" loads the next page when the pager scrolls into view.
+  def load_every_page
+    5.times do
+      break if page.has_text?("End of List", wait: 1)
+
+      page.scroll_to(find_by_id("pager"))
+    end
+    expect(page).to have_text("End of List")
+  end
+
+  def card
+    find("##{ActionView::RecordIdentifier.dom_id(meeting)}")
+  end
+
+  it "shows a talk added elsewhere on the meeting's page" do
+    visit meeting_path(meeting)
+    wait_for_listening
+
+    change_elsewhere { meeting.talks.create!(speaker_name: "Smith, Jane", topic: "Gratitude") }
+
+    expect(card).to have_text("Smith, Jane")
+  end
+
+  it "shows a talk added elsewhere on the meetings list, keeping a talk form the viewer has open" do
+    meeting
+    visit meetings_path
+    wait_for_listening
+
+    within(card) { click_link "Add talk" }
+    fill_in "talk_speaker_name", with: "Lee, Ann"
+
+    change_elsewhere { meeting.talks.create!(speaker_name: "Smith, Jane") }
+
+    expect(card).to have_text("Smith, Jane")
+    expect(page).to have_field("talk_speaker_name", with: "Lee, Ann")
+  end
+
+  it "keeps the meeting tab the viewer chose" do
+    visit meeting_path(meeting)
+    wait_for_listening
+
+    within(card) { click_button "Music" }
+    change_elsewhere { meeting.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2") }
+
+    expect(card).to have_text("The Spirit of God #2")
+    expect(card).to have_css("button.nav-link.active", text: "Music")
+  end
+
+  it "removes a meeting deleted elsewhere from the meetings list" do
+    meeting
+    visit meetings_path
+    wait_for_listening
+    expect(page).to have_css("##{ActionView::RecordIdentifier.dom_id(meeting)}")
+
+    change_elsewhere { meeting.destroy! }
+
+    expect(page).to have_no_css("##{ActionView::RecordIdentifier.dom_id(meeting)}")
+  end
+
+  it "keeps every page loaded with Show More through a refresh" do
+    meeting
+    visit meetings_path(limit: 3)
+    load_every_page
+    wait_for_listening
+    expect(page).to have_current_path(/limit=#{unit.meetings.count}/)
+
+    oldest = unit.meetings.order(:date).first
+    change_elsewhere { meeting.talks.create!(speaker_name: "Smith, Jane") }
+
+    expect(card).to have_text("Smith, Jane")
+    expect(page).to have_css("##{ActionView::RecordIdentifier.dom_id(oldest)}")
+    expect(page).to have_text("End of List")
+  end
+end
