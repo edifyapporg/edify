@@ -80,6 +80,7 @@ Rails.application.routes.draw do
       get "hymns", to: "hymns#index"
       get "members", to: "members#index"
       get "meetings/:date", to: "meetings#show", as: :meeting
+      delete "meetings/:date", to: "meetings#destroy"
       post "meetings/:date/talks", to: "talks#create", as: :meeting_talks
       patch "meetings/:date/talks/:position", to: "talks#update", as: :meeting_talk
       delete "meetings/:date/talks/:position", to: "talks#destroy"

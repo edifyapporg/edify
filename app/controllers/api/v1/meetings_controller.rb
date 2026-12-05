@@ -1,7 +1,7 @@
 module Api
   module V1
     class MeetingsController < BaseController
-      before_action :require_write_scope!, only: :create
+      before_action :require_write_scope!, only: %i[create destroy]
 
       # GET /api/v1/meetings?from=2026-11-01&to=2027-01-31
       # The unit's meetings in the range, earliest first, with their speakers. `from` defaults to today and `to` to
@@ -53,6 +53,21 @@ module Api
         return render_refusal(result) if result.refused?
 
         render json: result.body, status: dry_run ? :ok : :created
+      end
+
+      # DELETE /api/v1/meetings/2026-11-08 with dry_run
+      # Deletes the meeting and its songs; refused while it has talks. See Meetings::Destroy and docs/api.md, "Writes".
+      def destroy
+        authorize ::Meeting, :destroy?
+        dry_run = dry_run?
+        date = parse_date(params[:date])
+        return invalid_request(date_message(:date)) unless date
+
+        result = ::Meetings::Destroy.call(user: current_user, date: date, dry_run: dry_run, via: "api",
+                                          client: "api_token:#{current_api_token.id}")
+        return render_refusal(result) if result.refused?
+
+        render json: result.body
       end
 
       private
