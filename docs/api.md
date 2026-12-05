@@ -220,8 +220,13 @@ and the write is refused with `409 conflict`. A date with no meeting is `404`, s
 **Songs** are set by type: `songs` is an object such as `{ "opening_hymn": 2, "prelude": null }`, naming any of
 `opening_hymn`, `sacrament_hymn`, `congregational_hymn`, `musical_number`, `closing_hymn`, `prelude` and `postlude`;
 any other key is refused. A hymn number (a JSON number or a string of digits) is looked up in `Edify::Hymns` and stored
-as the song form stores it ("The Spirit of God #2"), and a number that isn't a hymn is refused. A title is stored as
-given, since musical numbers and preludes are often not hymns. A list of numbers and titles gives several songs of
+as the song form stores it ("The Spirit of God #2"), and a number that isn't a hymn is refused. In the congregational
+types (`opening_hymn`, `sacrament_hymn`, `congregational_hymn`, `closing_hymn`), a title that is the whole title of
+exactly one hymn, ignoring case and punctuation and with or without its number, is stored the same way ("how firm a
+foundation" becomes "How Firm a Foundation #85"), and each change that creates or retitles a song there reports
+`hymn_match`: `"one"`, `"none"` (stored as given) or `"several"` (stored as given, since hymns share the title). A
+title of a `musical_number`, `prelude` or `postlude` is always stored as given, with no `hymn_match`: those are often
+arrangements or not hymns, and an arrangement isn't the printed hymn its number names. A list of numbers and titles gives several songs of
 that type, such as two preludes. Give a list in program order. Songs of one type list in the order they were added, and a
 write keeps the songs it already has in place, so the same titles in another order change nothing; a later version
 may keep the order given. `null` (or

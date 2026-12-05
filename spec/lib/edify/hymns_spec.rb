@@ -114,6 +114,35 @@ describe ::Edify::Hymns do
     end
   end
 
+  describe ".titled" do
+    def titled(title)
+      described_class.titled(title).map(&:number)
+    end
+
+    it "finds the hymn with the whole title, ignoring case, spacing and punctuation" do
+      expect(titled("How Firm a Foundation")).to eq([85])
+      expect(titled("  how firm a  FOUNDATION ")).to eq([85])
+      expect(titled("Lord I Would Follow Thee")).to eq([220])
+      expect(titled("I Cant Count Them All")).to eq([1029])
+    end
+
+    it "finds every hymn sharing a title" do
+      expect(titled("An Angel from on High")).to eq([13, 328])
+    end
+
+    it "finds only the hymn numbered as given, as the song form stores it" do
+      expect(titled("How Firm a Foundation #85")).to eq([85])
+      expect(titled("An Angel from on High #328")).to eq([328])
+      expect(titled("How Firm a Foundation #86")).to eq([])
+    end
+
+    it "finds nothing for part of a title, or a title with more to it" do
+      expect(titled("How Firm")).to eq([])
+      expect(titled("How Firm a Foundation (arr. Wilberg)")).to eq([])
+      expect(titled("")).to eq([])
+    end
+  end
+
   describe ".datalist" do
     let(:datalist) { described_class.datalist }
 
