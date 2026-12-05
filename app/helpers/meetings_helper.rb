@@ -1,4 +1,11 @@
 module MeetingsHelper
+  # Makes the page refresh itself when one of the unit's meetings, talks or songs changes, from any browser, the API or
+  # MCP (see RefreshesMeetingPages). The refresh morphs the page in place and keeps its scroll position.
+  def listen_for_meeting_changes
+    turbo_refreshes_with(method: :morph, scroll: :preserve)
+    turbo_stream_from(*::RefreshesMeetingPages.stream_for(current_unit))
+  end
+
   def badge_for_meeting_type(meeting_type)
     text = meeting_badge_attributes.dig(meeting_type, :text)
     color = meeting_badge_attributes.dig(meeting_type, :color)
