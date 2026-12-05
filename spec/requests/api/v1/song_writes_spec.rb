@@ -173,6 +173,13 @@ RSpec.describe "API v1 song writes" do
       end
     end
 
+    it "takes a hymn number written with #, for any type" do
+      set_songs({ closing_hymn: "#85", musical_number: " #2 ", prelude: ["#1", "Prelude in C"] }, dry_run: false)
+
+      expect(stored_songs).to include(["closing_hymn", "How Firm a Foundation #85"],
+                                      ["musical_number", "The Spirit of God #2"], ["prelude", "The Morning Breaks #1"])
+    end
+
     it "refuses a number that isn't a hymn, changing nothing" do
       set_songs({ opening_hymn: 2, closing_hymn: 9999 }, dry_run: false)
 
@@ -187,6 +194,8 @@ RSpec.describe "API v1 song writes" do
       [{ opening_hymn: "  " }, "opening_hymn can't include an empty title. Use null to remove its songs."],
       [{ prelude: ["Air on the G String", ""] }, "prelude can't include an empty title. Use null to remove its songs."],
       [{ prelude: ["Air on the G String", 9999] }, "prelude: 9999 isn't a hymn number. Give the song's title instead."],
+      [{ closing_hymn: "#999" }, "closing_hymn: 999 isn't a hymn number. Give the song's title instead."],
+      [{ musical_number: "999" }, "musical_number: 999 isn't a hymn number. Give the song's title instead."],
       [{ opening_hymn: [[2]] }, "opening_hymn must be a hymn number, a title, a list of them, or null to remove its"],
       [{ opening_hymn: { number: 2 } }, "opening_hymn must be a hymn number, a title, a list of them, or null to "],
       ["opening_hymn", "songs must name at least one of "],

@@ -12,7 +12,8 @@ module Songs
   # A value replaces every song of its type; types left out stay as they are. Setting what is already there changes
   # nothing. A commit makes every change or none.
   class Update
-    HYMN_NUMBER_PATTERN = /\A\d+\z/
+    # A hymn number written as text, with or without a leading "#" and surrounding spaces: "85", "#85" or " #85 ".
+    HYMN_NUMBER_PATTERN = /\A\s*#?(\d+)\s*\z/
 
     # @param user [User] the leader making the change
     # @param date [Date] the meeting's date
@@ -83,7 +84,7 @@ module Songs
     def title_for(song_type, item)
       case item
       when ::Integer then hymn_title(song_type, item)
-      when HYMN_NUMBER_PATTERN then hymn_title(song_type, item.to_i)
+      when HYMN_NUMBER_PATTERN then hymn_title(song_type, item[HYMN_NUMBER_PATTERN, 1].to_i)
       when ::String
         title = item.squish
         return [nil, "#{song_type} can't include an empty title. Use null to remove its songs."] if title.empty?

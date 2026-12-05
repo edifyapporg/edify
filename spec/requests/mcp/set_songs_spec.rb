@@ -55,6 +55,17 @@ RSpec.describe "MCP set_songs" do
     )
   end
 
+  it "takes a hymn number written with #" do
+    mcp_call("set_songs", date: "2026-12-06", songs: { opening_hymn: "#2" }, dry_run: false)
+    expect(stored_songs).to include(["opening_hymn", "The Spirit of God #2"])
+  end
+
+  it "refuses a number written with # that isn't a hymn, changing nothing" do
+    mcp_call("set_songs", date: "2026-12-06", songs: { opening_hymn: "#999" }, dry_run: false)
+    expect(mcp_error_text).to eq("opening_hymn: 999 isn't a hymn number. Give the song's title instead.")
+    expect(stored_songs).to eq([["prelude", "Prelude in C"]])
+  end
+
   it "passes on a refusal for the assistant to explain" do
     mcp_call("set_songs", date: "2026-12-06", songs: { closing_hymn: 9999 }, dry_run: false)
     expect(mcp_result["isError"]).to be(true)

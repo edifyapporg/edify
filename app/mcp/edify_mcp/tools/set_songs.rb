@@ -5,8 +5,8 @@ module EdifyMcp
       SONG_VALUE = {
         type: ["integer", "string", "array", "null"],
         items: { type: ["integer", "string"] },
-        description: "A hymn number, the song's title, a list of them for several songs of this type, or null to " \
-                     "remove this type's songs."
+        description: "A hymn number (85 or \"#85\"), the song's title, a list of them for several songs of this " \
+                     "type, or null to remove this type's songs."
       }.freeze
 
       tool_name "set_songs"
