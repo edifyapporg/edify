@@ -171,15 +171,17 @@ RSpec.describe "OAuth sign-in for MCP clients" do
         expect(response.parsed_body.at_css("input[name=allow_write]")["checked"]).to eq("checked")
       end
 
-      it "offers a music leader the choice too" do
-        login_as users(:sunny_music), scope: :user
-        get oauth_authorization_path, params: authorize_params
+      %i[sunny_music sunny_clerk].each do |role_user|
+        it "offers #{role_user} the choice too" do
+          login_as users(role_user), scope: :user
+          get oauth_authorization_path, params: authorize_params
 
-        expect(response.parsed_body.at_css("input[name=allow_write]")).to be_present
+          expect(response.parsed_body.at_css("input[name=allow_write]")).to be_present
+        end
       end
 
       it "tells a role that can't change anything that the app can only read, with no choice offered" do
-        login_as users(:sunny_clerk), scope: :user
+        login_as users(:sunny_program), scope: :user
         get oauth_authorization_path, params: authorize_params(scope: "read write")
 
         expect(response.parsed_body.at_css("input[name=allow_write]")).to be_nil
@@ -196,7 +198,7 @@ RSpec.describe "OAuth sign-in for MCP clients" do
       end
 
       it "never grants write to a role that can't change anything" do
-        login_as users(:sunny_clerk), scope: :user
+        login_as users(:sunny_program), scope: :user
         post oauth_authorization_path, params: authorize_params(scope: "read write", allow_write: "1")
         code = ::Rack::Utils.parse_query(::URI.parse(response.location).query).fetch("code")
         exchange(code)

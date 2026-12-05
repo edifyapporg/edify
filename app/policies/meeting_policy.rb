@@ -8,19 +8,19 @@ class MeetingPolicy < ApplicationPolicy
   end
 
   def create?
-    user.music_editor?
+    user.meeting_editor?
   end
 
   def new?
-    user.music_editor?
+    user.meeting_editor?
   end
 
   def update?
-    user.music_editor?
+    user.meeting_editor?
   end
 
   def edit?
-    user.music_editor?
+    user.meeting_editor?
   end
 
   def music?

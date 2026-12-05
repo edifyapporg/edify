@@ -2,7 +2,7 @@
   <div class="row">
     <div class="col-12 col-md-6 pt-md-2">
       <h6>
-        <% if current_user.unit_admin? %>
+        <% if policy(talk).move? %>
           <%= fa_icon("grip-vertical", class: "text-muted handle me-1") %>
         <% end %>
         <% if current_user.access_to_lcr? && talk.member_id? %>
@@ -25,7 +25,7 @@
         <h6>"<%= talk.topic %>"</h6>
       <% end %>
     </div>
-    <% if current_user.unit_admin? %>
+    <% if policy(talk).update? %>
       <div class="col-12 col-md-2 text-md-end">
         <%= link_to_talk_edit(talk) %>
         <%= button_to_talk_delete(talk) %>

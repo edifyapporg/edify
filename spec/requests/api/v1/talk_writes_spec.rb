@@ -191,10 +191,26 @@ RSpec.describe "API v1 talk writes" do
     end
   end
 
-  %i[sunny_music sunny_clerk].each do |role_user|
+  context "with a clerk" do
+    let(:user) { users(:sunny_clerk) }
+
+    it "adds, changes and removes talks like the bishopric" do
+      add(speaker: "Bartell, Randal", dry_run: false)
+      expect(response).to have_http_status(:created)
+      update(1, speaker: "Smith, Jane", topic: "Hope", dry_run: false)
+      expect(response).to have_http_status(:ok)
+      remove(2, speaker: "Jones, Sam", dry_run: false)
+      expect(response).to have_http_status(:ok)
+
+      expect(program).to eq([[1, "Smith, Jane"], [2, "Lee, Ann"], [3, "Bartell, Randal"]])
+      expect(meeting.talks.find_by(speaker_name: "Smith, Jane").topic).to eq("Hope")
+    end
+  end
+
+  %i[sunny_music sunny_program].each do |role_user|
     context "with #{role_user}, whose role can't change talks" do
       let(:user) { users(role_user) }
-      # Music leaders can hold write tokens; a clerk's token here was made while the role could write.
+      # Music leaders can hold write tokens; a program user's token here was made while the role could write.
       let(:api_token) { ::ApiToken.create!(user: user, name: "Writer").tap { it.update!(scopes: %w[read write]) } }
 
       it "is forbidden, changing nothing" do
