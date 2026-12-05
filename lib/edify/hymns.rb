@@ -46,20 +46,21 @@ module Edify
 
       # Hymns in number order. A query of digits, with or without a leading "#", finds the hymn with that number.
       # Any other query finds the hymns whose title has every one of its words, or the start of each, in any order,
-      # ignoring case and punctuation, so "lord i would fol" finds "Lord, I Would Follow Thee".
+      # ignoring case and punctuation, so "lord i would fol" finds "Lord, I Would Follow Thee". A query ending in a
+      # number, as the song form stores a hymn ("Come, Follow Me #116"), finds only the hymn with that number, and only
+      # if its title has those words.
       # @param query [String, nil] nil for every hymn
       # @param limit [Integer]
       # @return [Array<Hymn>]
       def search(query, limit:)
         query = query.to_s.squish
-        number = query[HYMN_NUMBER_QUERY, 1]&.to_i
-        words = searchable(query).split
+        words, number = search_terms(query)
         # A query of only punctuation, such as "#", has nothing to match.
         return [] if query.present? && !number && words.empty?
 
         matches = @hymns.filter_map do |hymn, searchable_title|
           next if number && hymn.number != number
-          next unless number || words.all? { |word| searchable_title.include?(" #{word}") }
+          next unless words.all? { |word| searchable_title.include?(" #{word}") }
 
           hymn
         end
@@ -87,6 +88,15 @@ module Edify
       end
 
       private
+
+      # @return [Array(Array<String>, Integer), Array(Array<String>, nil)] the title words to match, and the number
+      def search_terms(query)
+        number = query[HYMN_NUMBER_QUERY, 1]
+        return [[], number.to_i] if number
+
+        base, number = query.match(NUMBERED_TITLE)&.captures
+        [searchable(base || query).split, number&.to_i]
+      end
 
       # Lowercase, without apostrophes, and with other punctuation as spaces, so "Lord, I" reads as "lord i" and
       # "I Can’t" as "i cant".

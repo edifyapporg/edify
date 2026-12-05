@@ -78,6 +78,16 @@ describe ::Edify::Hymns do
       expect(search(" 85 ")).to eq([85])
     end
 
+    it "finds a hymn by its title as Edify stores it, with its number" do
+      expect(search("Come, Follow Me #116")).to eq([116])
+      expect(search("An Angel from on High #328")).to eq([328])
+      expect(search("firm #85")).to eq([85])
+    end
+
+    it "finds nothing when the title's words and number belong to different hymns" do
+      expect(search("Come, Follow Me #85")).to eq([])
+    end
+
     it "finds nothing for a number that isn't a hymn" do
       expect(search("9999")).to eq([])
     end

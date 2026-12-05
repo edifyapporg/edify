@@ -238,7 +238,9 @@ commit makes every change or none.
 **Hymns** come from the hymnbook in `lib/edify/db/hymns.txt` (`Edify::Hymns`), in number order, each with its
 `number`, `title` and `song_title`, the title as the song form and a song write store it ("How Firm a Foundation #85").
 A `q` of digits, with or without `#`, finds the hymn with that number; any other `q` finds the hymns whose title
-contains every word of it, ignoring case and punctuation. Without `q`, every hymn is listed up to `limit`. `limit` has no maximum, an exception to
+contains every word of it, ignoring case and punctuation. A `q` ending in a number, as Edify stores a hymn's title
+("Come, Follow Me #116"), finds that hymn only if its title also has the words, so a title from a meeting or a list
+of recent songs can be looked up as it is. Without `q`, every hymn is listed up to `limit`. `limit` has no maximum, an exception to
 "Lists are bounded": the hymnbook is a few hundred short rows, so even all of it is a small response. Some titles
 have more than one number ("An Angel from on High" is 13 and 328), so a client should confirm the number it means.
 

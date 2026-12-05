@@ -36,6 +36,11 @@ RSpec.describe "MCP search_hymns" do
     expect(mcp_result.dig("structuredContent", "hymns").size).to eq(::Edify::Hymns.database.size)
   end
 
+  it "finds a hymn by its title as Edify stores it" do
+    mcp_call("search_hymns", query: "Come, Follow Me #116")
+    expect(mcp_result.dig("structuredContent", "hymns").pluck("number")).to eq([116])
+  end
+
   it "finds a hymn by number" do
     mcp_call("search_hymns", query: "#85")
     expect(mcp_result.dig("structuredContent", "hymns").pluck("song_title")).to eq(["How Firm a Foundation #85"])
