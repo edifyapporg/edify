@@ -23,6 +23,12 @@ class MeetingPolicy < ApplicationPolicy
     user.meeting_editor?
   end
 
+  # Only the bishopric, as before this was defined (it was ApplicationPolicy's default). Clerks and music leaders can
+  # create a meeting but not delete one.
+  def destroy?
+    user.unit_admin?
+  end
+
   def music?
     index?
   end

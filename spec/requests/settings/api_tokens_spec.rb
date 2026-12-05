@@ -38,6 +38,7 @@ RSpec.describe "Settings API tokens" do
         expect(rows).to include(["Members who haven't spoken recently", "Bishopric, clerk"],
                                 ["Add, change and remove talks change", "Bishopric, clerk"],
                                 ["Create a meeting change", "Bishopric, clerk, music"],
+                                ["Delete a meeting that has no talks change", "Bishopric"],
                                 ["Look up hymns in the hymnbook by title or number", "Every role"])
       end
 

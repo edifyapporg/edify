@@ -20,10 +20,10 @@ module ApiWrite
 
     # @param dry_run [Boolean]
     # @param changes [Array<Hash>] built with ApiWrite.change
-    # @param meeting [Meeting] the affected meeting as it would look afterwards, or now looks
+    # @param meeting [Meeting, nil] the affected meeting as it would look afterwards, or now looks; nil once deleted
     def self.answered(dry_run:, changes:, meeting:)
-      new(body: { dry_run: dry_run, changes: changes, meeting: ::MeetingSerializer.call(meeting) }, error: nil,
-          code: nil, details: {})
+      new(body: { dry_run: dry_run, changes: changes, meeting: meeting && ::MeetingSerializer.call(meeting) },
+          error: nil, code: nil, details: {})
     end
 
     def refused?

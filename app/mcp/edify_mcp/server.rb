@@ -10,6 +10,7 @@ module EdifyMcp
       Tools::SearchMembers,
       Tools::ListTalks,
       Tools::CreateMeeting,
+      Tools::DeleteMeeting,
       Tools::AddTalk,
       Tools::UpdateTalk,
       Tools::RemoveTalk,

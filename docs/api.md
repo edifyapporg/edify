@@ -103,13 +103,13 @@ Write endpoints and MCP write tools (#324) all work the same way:
 
   `changes` lists each record that would be (or was) created, updated or destroyed, with its serialized `before` and
   `after` (`null` for a record that doesn't exist on that side). `meeting` is the affected meeting as it would look
-  afterwards, or now looks, from `MeetingSerializer`. Both go through serializers, so a write never returns more than
+  afterwards, or now looks, from `MeetingSerializer`, or `null` when the write deletes it. Both go through serializers, so a write never returns more than
   a read would. A preview answers `200`; a commit answers `201` when it creates a record, otherwise `200`.
 - **A preview never saves.** It is computed from unsaved, validated records, not by saving inside a transaction and
   rolling back, so callbacks such as list positioning and notifications never run for it.
 - **Repeats are harmless.** A write that would change nothing succeeds with `changes: []`. Creating a meeting is the
   exception: a date that already has one is refused, since a second request, perhaps with another type, is almost
-  certainly a mistake.
+  certainly a mistake. Deleting a meeting is the other: a repeat finds no meeting and is not found, deleting nothing.
 - **Committed writes are logged** with the user, the token or OAuth client, the action and the records changed (by
   id), never member data beyond the names in the request.
 - **Shared pieces:** `ApiWrite::Result` carries a write's answer or refusal (with its code: `invalid_request`,
@@ -180,6 +180,7 @@ so both front ends always agree.
 | `DELETE /api/v1/meetings/:date/talks/:position` (write) | bishopric, clerk | `speaker` (the current one, required), `dry_run` (`true`) |
 | `PUT /api/v1/meetings/:date/songs` (write) | bishopric, music | `songs` (required: an object of song type to hymn number, title, a list of them, or `null`), `dry_run` (`true`) |
 | `POST /api/v1/meetings` (write) | bishopric, clerk, music | `date` and `meeting_type` (required, no default), `scheduler` (see below), `dry_run` (`true`) |
+| `DELETE /api/v1/meetings/:date` (write) | bishopric | `dry_run` (`true`) |
 | `GET /api/v1/members` | bishopric, clerk | `q` (2-100 characters; every word must appear in the name), `limit` (1-100, 25) |
 | `GET /api/v1/talks` | bishopric, clerk | `speaker` (every word in the name), `purpose` (contains), `from`, `to`, `limit` (1-200, 50) |
 
@@ -194,6 +195,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `search_members` | `GET /api/v1/members` | bishopric, clerk |
 | `list_talks` | `GET /api/v1/talks` | bishopric, clerk |
 | `create_meeting` (write) | `POST /api/v1/meetings` | bishopric, clerk, music |
+| `delete_meeting` (write, destructive) | `DELETE /api/v1/meetings/:date` | bishopric |
 | `add_talk` (write) | `POST /api/v1/meetings/:date/talks` | bishopric, clerk |
 | `update_talk` (write) | `PATCH /api/v1/meetings/:date/talks/:position` | bishopric, clerk |
 | `remove_talk` (write, destructive) | `DELETE /api/v1/meetings/:date/talks/:position` | bishopric, clerk |
@@ -201,8 +203,8 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 
 Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write scope and the role, and parses the date
 before running the write. `update_talk` empties a topic or purpose with `""`, while `set_songs` removes a type's songs
-with `null`, as the API does. `remove_talk` and `set_songs`, which can delete, are annotated as destructive so clients
-can ask before calling them.
+with `null`, as the API does. `remove_talk`, `set_songs` and `delete_meeting`, which can delete, are annotated as
+destructive so clients can ask before calling them.
 
 **Talks** are found by their position in the program, as `GET /api/v1/meetings/:date` lists them, since the API
 returns no ids. Positions shift when a talk is removed, so changing or removing a talk also needs `speaker`, the name
@@ -243,6 +245,11 @@ contains every word of it, ignoring case and punctuation. A `q` ending in a numb
 of recent songs can be looked up as it is. Without `q`, every hymn is listed up to `limit`. `limit` has no maximum, an exception to
 "Lists are bounded": the hymnbook is a few hundred short rows, so even all of it is a small response. Some titles
 have more than one number ("An Angel from on High" is 13 and 328), so a client should confirm the number it means.
+
+**Deleting a meeting** deletes its songs too, and `changes` lists the meeting and each song. As in the web app, a
+meeting with talks can't be deleted (`422`, saying how many talks it has): remove its talks first. A date with no
+meeting is `404`. Only the bishopric can delete a meeting (`MeetingPolicy#destroy?`), in the web app as through the
+API, though clerks and music leaders can create one.
 
 **A meeting's scheduler** is the bishopric member who finds its speakers and is reminded when it is short of them.
 `scheduler` takes `"me"`, `"unassigned"`, or a bishopric member's name (exact, ignoring case); a name matching no one,
