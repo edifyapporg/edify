@@ -1,6 +1,10 @@
 # Tells a unit's open meeting pages to refresh when one of its meetings, talks or songs changes, whether the change came
-# from the web app, the JSON API or MCP. The broadcast is a Turbo Streams page refresh, which carries no data: each page
-# that hears it reloads itself, so what it shows is still decided by its viewer's own permissions.
+# from the web app, the JSON API or MCP.
+#
+# The broadcast is a Turbo Streams page refresh, which is not a browser reload. A page that hears it fetches a fresh
+# copy of itself in the background and morphs the open page to match, changing only the elements that differ; it
+# doesn't navigate or go blank. The broadcast carries no data, so what each page shows is still decided by its viewer's
+# own permissions.
 #
 # Turbo debounces refreshes to a stream, so a write that changes several records (setting a meeting's songs, deleting a
 # meeting with its songs) sends one refresh, and it skips the refresh on the page whose own request made the change.
