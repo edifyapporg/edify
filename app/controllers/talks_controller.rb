@@ -1,6 +1,6 @@
 class TalksController < ApplicationController
   # The most talks one page of the talks list may hold. "Show More" records how many it has loaded as ?limit=, so a
-  # refresh reloads them all (see shared/_pager).
+  # refresh fetches them all (see shared/_pager).
   MOST_TALKS_PER_PAGE = 1000
 
   before_action :authenticate_user!
