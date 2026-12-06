@@ -1,7 +1,7 @@
 class MeetingsController < ApplicationController
   include ActionView::RecordIdentifier
 
-  # The most meetings one page may hold. "Show More" records how many it has loaded as ?limit=, so a refresh reloads
+  # The most meetings one page may hold. "Show More" records how many it has loaded as ?limit=, so a refresh fetches
   # them all (see shared/_pager).
   MOST_MEETINGS_PER_PAGE = 1000
 

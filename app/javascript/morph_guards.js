@@ -1,6 +1,7 @@
-// Pages that listen for changes (see MeetingsHelper#listen_for_meeting_changes) refresh by morphing: Turbo reloads the
-// page and changes the open one to match it. Two things on the open page are the viewer's own and aren't in the
-// reloaded copy, so the morph leaves them alone.
+// Pages that listen for changes (see MeetingsHelper#listen_for_meeting_changes) refresh by morphing: Turbo fetches a
+// fresh copy of the page in the background and changes the open page to match it, element by element. It is not a
+// browser reload. Two things on the open page are the viewer's own and aren't in the fresh copy, so the morph leaves
+// them alone.
 
 // A form the viewer opened in a Turbo frame (adding a talk, editing a meeting) would be morphed back into the link that
 // opened it, losing what was typed. The frame keeps the form until it is saved or cancelled, which replaces the frame.
@@ -19,7 +20,7 @@ document.addEventListener("turbo:before-morph-element", event => {
 })
 
 // Bootstrap tabs (a meeting's Talks, Music and Contributors) mark the chosen tab with classes and aria-selected. The
-// reloaded page always chooses the first tab, so those attributes keep the viewer's choice.
+// fresh copy always chooses the first tab, so those attributes keep the viewer's choice.
 const TAB_ATTRIBUTES = ["class", "aria-selected"]
 
 document.addEventListener("turbo:before-morph-attribute", event => {
