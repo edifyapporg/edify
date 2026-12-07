@@ -9,6 +9,7 @@ module EdifyMcp
       Tools::GetMeeting,
       Tools::ListMeetings,
       Tools::SearchMembers,
+      Tools::PauseInvitations,
       Tools::ListTalks,
       Tools::CreateMeeting,
       Tools::UpdateMeeting,

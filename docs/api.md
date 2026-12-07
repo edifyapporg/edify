@@ -183,6 +183,7 @@ so both front ends always agree.
 | `PATCH /api/v1/meetings/:date` (write) | bishopric, clerk, music; bishopric, clerk for `scheduler` | any of `meeting_type`, `scheduler`, `presider`, `conductor`, `chorister`, `organist`, `opening_prayer`, `closing_prayer` (`null` or `""` clears a contributor), `dry_run` (`true`) |
 | `DELETE /api/v1/meetings/:date` (write) | bishopric, clerk | `dry_run` (`true`) |
 | `GET /api/v1/members` | bishopric, clerk | `q` (2-100 characters; every word must appear in the name), `limit` (1-100, 25) |
+| `POST /api/v1/members/pause` (write) | bishopric | `member` (the name, required), `paused_until` (required: a date after today and at most two years ahead, or `null` to end the pause), `dry_run` (`true`) |
 | `GET /api/v1/talks` | bishopric, clerk | `speaker` (every word in the name), `purpose` (contains), `from`, `to`, `limit` (1-200, 50) |
 
 MCP tools at `/mcp`, each answering what its endpoint answers, for any leader assigned to a unit.
@@ -195,6 +196,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `get_meeting` | `GET /api/v1/meetings/:date` | all unit roles |
 | `list_meetings` | `GET /api/v1/meetings` | all unit roles |
 | `search_members` | `GET /api/v1/members` | bishopric, clerk |
+| `pause_invitations` (write) | `POST /api/v1/members/pause` | bishopric |
 | `list_talks` | `GET /api/v1/talks` | bishopric, clerk |
 | `create_meeting` (write) | `POST /api/v1/meetings` | bishopric, clerk, music |
 | `update_meeting` (write) | `PATCH /api/v1/meetings/:date` | bishopric, clerk, music; bishopric, clerk for `scheduler` |
@@ -258,6 +260,13 @@ the API; music leaders can create one but not delete it.
 `scheduler` takes `"me"`, `"unassigned"`, or a bishopric member's name (exact, ignoring case); a name matching no one,
 or more than one, is refused with the names that would work. Left out, it is the caller when in the bishopric,
 otherwise unassigned, as in the web form. Only the bishopric can be named, since speaker reminders go only to them.
+
+**Pausing invitations** (`POST /api/v1/members/pause`, `pause_invitations`) does what the Pause Invitations buttons on a
+member's page do: the member is left out of the stale speakers list until the pause ends. The member is named exactly
+as `search_members` gives the name (ignoring case); a name matching no member is `404`, and one matching several is
+refused. `paused_until` is the last day of the pause, or `null` to end it. As in the web app it needs
+`MemberPolicy#update?` (bishopric). The answer's `pause` and each change give only the member's name and the pause date
+in effect (`null` when none): this is the one write that touches member data, and it returns nothing else about them.
 
 **Changing a meeting** (`PATCH /api/v1/meetings/:date`, `update_meeting`) changes only the fields given: its type, its
 scheduler (as above, except that leaving it out keeps the current one), and its contributors by name. `null` or `""`

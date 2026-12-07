@@ -79,6 +79,7 @@ Rails.application.routes.draw do
       post "meetings", to: "meetings#create"
       get "hymns", to: "hymns#index"
       get "members", to: "members#index"
+      post "members/pause", to: "members#pause"
       get "meetings/:date", to: "meetings#show", as: :meeting
       patch "meetings/:date", to: "meetings#update"
       delete "meetings/:date", to: "meetings#destroy"
