@@ -78,4 +78,56 @@ RSpec.describe "Meetings" do
       expect(Meeting.exists?(meetings(:meeting_2).id)).to be(true)
     end
   end
+
+  describe "choosing the scheduler" do
+    let(:unit) { units(:sunny_hills) }
+    let(:bishopric) { users(:sunny_bishopric) }
+    let(:meeting) { unit.meetings.create!(date: Date.current + 14, meeting_type: :sacrament_meeting, scheduler: bishopric) }
+
+    def create_meeting(scheduler_id)
+      post meetings_path, params: { meeting: { date: (Date.current + 21).strftime("%m/%d/%Y"),
+                                               meeting_type: "sacrament_meeting", scheduler_id: scheduler_id } }
+      unit.meetings.find_by(date: Date.current + 21)
+    end
+
+    it "offers the scheduler to the bishopric and saves it" do
+      get edit_meeting_path(meeting)
+      expect(response.body).to include("meeting[scheduler_id]")
+
+      patch meeting_path(meeting), params: { meeting: { scheduler_id: "" } }
+      expect(meeting.reload.scheduler).to be_nil
+    end
+
+    context "with a clerk" do
+      before { login_as users(:sunny_clerk), scope: :user }
+
+      it "may choose the scheduler" do
+        expect(create_meeting(bishopric.id).scheduler).to eq(bishopric)
+      end
+    end
+
+    context "with a music leader" do
+      before { login_as users(:sunny_music), scope: :user }
+
+      it "shows the scheduler without offering a choice" do
+        get edit_meeting_path(meeting)
+
+        expect(response.body).not_to include("meeting[scheduler_id]")
+        expect(response.body).to include(bishopric.name)
+      end
+
+      it "ignores a scheduler sent when creating a meeting, leaving it unassigned" do
+        meeting = create_meeting(bishopric.id)
+
+        expect(meeting).to be_present
+        expect(meeting.scheduler).to be_nil
+      end
+
+      it "ignores a scheduler sent when changing a meeting, keeping its scheduler" do
+        patch meeting_path(meeting), params: { meeting: { meeting_type: "testimony_meeting", scheduler_id: "" } }
+
+        expect(meeting.reload).to have_attributes(meeting_type: "testimony_meeting", scheduler: bishopric)
+      end
+    end
+  end
 end

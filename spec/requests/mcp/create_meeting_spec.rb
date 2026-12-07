@@ -81,4 +81,18 @@ RSpec.describe "MCP create_meeting" do
       expect(mcp_error_text).to eq("Your Edify role does not have access to this.")
     end
   end
+
+  context "with a music leader" do
+    let(:user) { users(:sunny_music) }
+
+    it "may create a meeting, unassigned" do
+      expect { create_meeting(dry_run: false) }.to change(::Meeting, :count).by(1)
+      expect(unit.meetings.find_by(date: date).scheduler).to be_nil
+    end
+
+    it "can't choose a scheduler, creating nothing" do
+      expect { create_meeting(scheduler: "unassigned", dry_run: false) }.not_to change(::Meeting, :count)
+      expect(mcp_result["isError"]).to be(true)
+    end
+  end
 end

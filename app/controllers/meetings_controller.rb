@@ -142,8 +142,12 @@ class MeetingsController < ApplicationController
     render :gone, status: :not_found
   end
 
+  # Only those who may choose the scheduler can set it; from anyone else it is ignored, leaving a new meeting
+  # unassigned and an existing one's scheduler as it was.
   def meeting_params
-    params.expect(meeting: [:date, :meeting_type, :scheduler_id])
+    fields = [:date, :meeting_type]
+    fields << :scheduler_id if policy(::Meeting).change_scheduler?
+    params.expect(meeting: fields)
   end
 
   def meeting_program_member_params

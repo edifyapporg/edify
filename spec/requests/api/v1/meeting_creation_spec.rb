@@ -149,13 +149,16 @@ RSpec.describe "API v1 meeting creation" do
           expect(created_meeting.scheduler).to be_nil
         end
 
-        it "can't be the scheduler" do
-          make_request(scheduler: "me")
-          expect(json["error"]["message"]).to eq(
-            "Only bishopric members find speakers, so the scheduler can't be you. Use \"unassigned\", " \
-            "Second Counselor or Sunny Bishopric User."
-          )
+        it "can't choose a scheduler, creating nothing" do
+          ["me", "unassigned", "Second Counselor"].each do |scheduler|
+            expect { make_request(scheduler: scheduler, dry_run: false) }.not_to change(::Meeting, :count)
+            expect(response).to have_http_status(:forbidden)
+          end
         end
+      end
+
+      context "with a clerk" do
+        let(:user) { users(:sunny_clerk) }
 
         it "may name a bishopric member" do
           make_request(scheduler: "Second Counselor", dry_run: false)

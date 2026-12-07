@@ -24,8 +24,13 @@
           </div>
 
           <div class="col-12 col-md-3">
-            <%= form.label :scheduled_by %>
-            <%= form.select :scheduler_id, select_options_for_meeting_scheduler(meeting), {}, class: "form-select form-control" %>
+            <% if policy(::Meeting).change_scheduler? %>
+              <%= form.label :scheduler_id, "Scheduled by" %>
+              <%= form.select :scheduler_id, select_options_for_meeting_scheduler(meeting), {}, class: "form-select form-control" %>
+            <% else %>
+              <div>Scheduled by</div>
+              <div class="form-control-plaintext"><%= meeting.scheduler&.name || "Unassigned" %></div>
+            <% end %>
           </div>
 
           <div class="col-12 col-md text-md-end">

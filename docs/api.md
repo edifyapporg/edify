@@ -180,7 +180,7 @@ so both front ends always agree.
 | `POST /api/v1/meetings/:date/talks/:position/move` (write) | bishopric, clerk | `speaker` (the current one, required), `new_position` (1 to the number of talks; required unless `new_date` is given), `new_date` (another meeting's date), `dry_run` (`true`) |
 | `DELETE /api/v1/meetings/:date/talks/:position` (write) | bishopric, clerk | `speaker` (the current one, required), `dry_run` (`true`) |
 | `PUT /api/v1/meetings/:date/songs` (write) | bishopric, music | `songs` (required: an object of song type to hymn number, title, a list of them, or `null`), `dry_run` (`true`) |
-| `POST /api/v1/meetings` (write) | bishopric, clerk, music | `date` and `meeting_type` (required, no default), `scheduler` (see below), `dry_run` (`true`) |
+| `POST /api/v1/meetings` (write) | bishopric, clerk, music; bishopric, clerk for `scheduler` | `date` and `meeting_type` (required, no default), `scheduler` (see below), `dry_run` (`true`) |
 | `PATCH /api/v1/meetings/:date` (write) | bishopric, clerk, music; bishopric, clerk for `scheduler` | any of `meeting_type`, `scheduler`, `presider`, `conductor`, `chorister`, `organist`, `opening_prayer`, `closing_prayer` (`null` or `""` clears a contributor), `dry_run` (`true`) |
 | `DELETE /api/v1/meetings/:date` (write) | bishopric, clerk | `dry_run` (`true`) |
 | `GET /api/v1/members` | bishopric, clerk | `q` (2-100 characters; every word must appear in the name), `limit` (1-100, 25) |
@@ -199,7 +199,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `search_members` | `GET /api/v1/members` | bishopric, clerk |
 | `pause_invitations` (write) | `POST /api/v1/members/pause` | bishopric |
 | `list_talks` | `GET /api/v1/talks` | bishopric, clerk |
-| `create_meeting` (write) | `POST /api/v1/meetings` | bishopric, clerk, music |
+| `create_meeting` (write) | `POST /api/v1/meetings` | bishopric, clerk, music; bishopric, clerk for `scheduler` |
 | `update_meeting` (write) | `PATCH /api/v1/meetings/:date` | bishopric, clerk, music; bishopric, clerk for `scheduler` |
 | `delete_meeting` (write, destructive) | `DELETE /api/v1/meetings/:date` | bishopric, clerk |
 | `add_talk` (write) | `POST /api/v1/meetings/:date/talks` | bishopric, clerk |
@@ -272,6 +272,8 @@ the API; music leaders can create one but not delete it.
 `scheduler` takes `"me"`, `"unassigned"`, or a bishopric member's name (exact, ignoring case); a name matching no one,
 or more than one, is refused with the names that would work. Left out, it is the caller when in the bishopric,
 otherwise unassigned, as in the web form. Only the bishopric can be named, since speaker reminders go only to them.
+Only the bishopric and clerks can choose a scheduler (`MeetingPolicy#change_scheduler?`), when creating a meeting as
+when changing one, in the web app as through the API; a music leader's request that gives `scheduler` is `403`.
 
 **Pausing invitations** (`POST /api/v1/members/pause`, `pause_invitations`) does what the Pause Invitations buttons on a
 member's page do: the member is left out of the stale speakers list until the pause ends. The member is named exactly
@@ -283,7 +285,7 @@ in effect (`null` when none): this is the one write that touches member data, an
 **Changing a meeting** (`PATCH /api/v1/meetings/:date`, `update_meeting`) changes only the fields given: its type, its
 scheduler (as above, except that leaving it out keeps the current one), and its contributors by name. `null` or `""`
 clears a contributor. It needs `MeetingPolicy#update?` (bishopric, clerk, music), and changing the scheduler also needs
-`MeetingPolicy#change_scheduler?` (bishopric, clerk), so a music leader can't reassign who finds the speakers; a
-request from one that names a scheduler is `403` and changes nothing. The web app also lets other roles set
+`MeetingPolicy#change_scheduler?` (bishopric, clerk), as above; a music leader's request that names a scheduler changes
+nothing. The web app also lets other roles set
 the contributors, but those roles can't hold a token that writes. The date can't change. A request that changes
 nothing succeeds with an empty `changes`.
