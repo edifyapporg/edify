@@ -88,6 +88,12 @@ class Meeting < ApplicationRecord
     date >= Date.current
   end
 
+  # No one has been chosen to find speakers for a meeting that still needs them before it happens. A type that takes
+  # no talks, such as a conference, never counts as not fully scheduled, so it never needs a scheduler.
+  def needs_scheduler?
+    scheduler_id.nil? && not_yet_occurred? && not_fully_scheduled?
+  end
+
   def status
     case meeting_type.to_sym
     when :sacrament_meeting, :ward_conference

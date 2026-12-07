@@ -1,0 +1,18 @@
+<%# locals: (meeting:) %>
+
+<%# Who finds the meeting's speakers, beside the meeting type. A meeting that needs a scheduler and has none is
+    flagged for everyone, and the flag links to the edit form for those who can choose one. %>
+<% if meeting.scheduler %>
+  <span class="text-muted fw-normal">Scheduler: <%= meeting.scheduler.name %></span>
+<% elsif meeting.needs_scheduler? %>
+  <span class="text-muted fw-normal">
+    Scheduler:
+    <% if policy(meeting).change_scheduler? %>
+      <%= link_to "Unassigned", edit_meeting_path(meeting),
+                  class: "badge text-bg-warning text-decoration-none",
+                  title: "Choose who finds this meeting's speakers" %>
+    <% else %>
+      <span class="badge text-bg-warning">Unassigned</span>
+    <% end %>
+  </span>
+<% end %>

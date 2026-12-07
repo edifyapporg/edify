@@ -16,9 +16,12 @@
                 <% end %>
               </h5>
             </div>
-            <div>
-              <%= status_icon(meeting.status) %>
-              <%= meeting.meeting_type.humanize %>
+            <div class="d-flex flex-wrap align-items-baseline column-gap-3">
+              <span>
+                <%= status_icon(meeting.status) %>
+                <%= meeting.meeting_type.humanize %>
+              </span>
+              <%= render partial: "meetings/scheduler", locals: { meeting: meeting } %>
             </div>
           </div>
           <% if policy(meeting).update? %>

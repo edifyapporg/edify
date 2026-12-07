@@ -6,7 +6,7 @@ module FormatHelper
 
     if meeting.scheduler_id == current_user.id
       "callout callout-primary"
-    elsif meeting.scheduler_id.nil? && meeting.not_fully_scheduled?
+    elsif meeting.needs_scheduler?
       "callout callout-warning"
     end
   end
