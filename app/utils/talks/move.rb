@@ -24,8 +24,7 @@ module Talks
       return answer([]) if new_position == position
 
       before = ::TalkSerializer.call(talk)
-      reorder(talk)
-      commit(talk) unless dry_run
+      dry_run ? preview(talk) : commit(talk)
       answer([::ApiWrite.change("update", "talk", before: before, after: ::TalkSerializer.call(talk))])
     end
 
@@ -40,27 +39,21 @@ module Talks
       refused("new_position must be a whole number from 1 to #{count}, the number of talks in the meeting.")
     end
 
-    # Puts the loaded talks in their new order and numbers them from 1, in memory only, so a preview shows the meeting
-    # as it would be.
-    def reorder(talk)
+    # Shows the meeting as it would be: the loaded talks in their new order, numbered from 1, in memory only.
+    def preview(talk)
       talks = meeting.talks.target
       talks.delete(talk)
       talks.insert(new_position - 1, talk)
       talks.each.with_index(1) { |each_talk, place| each_talk.position = place }
     end
 
-    # Saves the new positions in one transaction. A database built from db/schema.rb checks the unique meeting and
-    # position index on every row, not at commit as the migration's deferred constraint does, so the talks first step
-    # aside to negative positions; acts_as_list's insert_at would collide there. Saving the moved talk last refreshes
-    # open meeting pages, as a change in the web app does.
+    # acts_as_list shifts the talks in between, as when a talk is dragged on the meeting page, and saving refreshes open
+    # meeting pages. The positions pass through a duplicate on the way, which the deferred unique_meeting_id_position
+    # constraint allows until the transaction commits. Reloading shows the new order.
     def commit(talk)
-      ::Talk.transaction do
-        # Only the talks loaded here, so one added meanwhile, at the end, keeps its place.
-        ::Talk.where(id: meeting.talks.map(&:id)).update_all("position = -position")
-        meeting.talks.each { it.update_column(:position, it.position) }
-        talk.touch
-      end
+      ::Talk.transaction { talk.insert_at(new_position) }
       log("update", talk)
+      meeting.talks.reload
     end
   end
 end
