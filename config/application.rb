@@ -31,5 +31,8 @@ module Edify
     # Don't use http basic auth for mission control, because we are using devise
     # and checking user.admin? in config/routes.rb
     config.mission_control.jobs.http_basic_auth_enabled = false
+
+    # A malformed search in a hand-edited link (such as ?q[s][0]=name) is a bad request, not a server error.
+    config.action_dispatch.rescue_responses["Ransack::InvalidSearchError"] = :bad_request
   end
 end
