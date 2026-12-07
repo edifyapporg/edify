@@ -160,7 +160,8 @@ RSpec.describe "OAuth sign-in for MCP clients" do
         checkbox = response.parsed_body.at_css("input[type=checkbox][name=allow_write]")
         expect(checkbox["form"]).to eq("allow_form")
         expect(checkbox["checked"]).to be_nil
-        expect(checkbox.parent.text.squish).to include("Also let it add, change and remove your unit's speakers")
+        expect(checkbox.parent.text.squish).to include("Also let it add, change and remove your unit's meetings, talks and songs, and pause members' " \
+                                                       "speaking invitations")
         expect(response.body).not_to include("It can't change anything")
       end
 

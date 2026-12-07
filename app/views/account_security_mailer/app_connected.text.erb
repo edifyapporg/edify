@@ -1,6 +1,6 @@
 Hello <%= @user.first_name %>!
 
-<%= @application.name %> (<%= @application.client_host %>) was just connected to your Edify account (<%= @user.email %>). It can read what your role can see in Edify for your unit.<% if @write %> It can also add, change and remove your unit's speakers, songs and meetings, as your role allows.<% end %><% if @loopback %> It connected through a program on someone's computer, such as Claude Code, rather than Claude on the web.<% end %>
+<%= @application.name %> (<%= @application.client_host %>) was just connected to your Edify account (<%= @user.email %>). It can read what your role can see in Edify for your unit.<% if @write %> It can also add, change and remove your unit's meetings, talks and songs, and pause members' speaking invitations, as your role allows.<% end %><% if @loopback %> It connected through a program on someone's computer, such as Claude Code, rather than Claude on the web.<% end %>
 
 If you connected it, there's nothing more to do.
 
