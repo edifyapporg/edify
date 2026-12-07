@@ -42,6 +42,24 @@ RSpec.describe "MCP move_talk" do
     expect(::Rails.logger).to have_received(:info).with(a_string_starting_with("[write] via=mcp"))
   end
 
+  it "moves a talk to another meeting in one call" do
+    other = units(:sunny_hills).meetings.create!(date: Date.new(2026, 12, 13), meeting_type: :sacrament_meeting)
+    other.talks.create!(speaker_name: "Delta, Speaker")
+
+    mcp_call("move_talk", date: "2026-12-06", position: 1, speaker: "Alpha, Speaker", new_date: "2026-12-13",
+                          dry_run: false)
+
+    expect(mcp_result["isError"]).to be(false)
+    expect(content["meeting"]["date"]).to eq("2026-12-13")
+    expect(other.talks.reload.map(&:speaker_name)).to eq(["Delta, Speaker", "Alpha, Speaker"])
+    expect(speakers).to eq(["Bravo, Speaker", "Charlie, Speaker"])
+  end
+
+  it "says when new_date isn't a real date" do
+    move_talk(new_date: "2026-02-30")
+    expect(mcp_error_text).to eq("2026-02-30 is not a real date. Use YYYY-MM-DD.")
+  end
+
   it "says when someone else is in that position now" do
     move_talk(speaker: "Bravo, Speaker")
 

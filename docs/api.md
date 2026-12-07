@@ -177,7 +177,7 @@ so both front ends always agree.
 | `GET /api/v1/meetings/:date` | all unit roles | the meeting's date, `YYYY-MM-DD` |
 | `POST /api/v1/meetings/:date/talks` (write) | bishopric, clerk | `speaker` (required), `topic`, `purpose`, `dry_run` (`true`) |
 | `PATCH /api/v1/meetings/:date/talks/:position` (write) | bishopric, clerk | `speaker` (the current one, required), `new_speaker`, `topic`, `purpose`, `dry_run` (`true`) |
-| `POST /api/v1/meetings/:date/talks/:position/move` (write) | bishopric, clerk | `speaker` (the current one, required), `new_position` (required, 1 to the number of talks), `dry_run` (`true`) |
+| `POST /api/v1/meetings/:date/talks/:position/move` (write) | bishopric, clerk | `speaker` (the current one, required), `new_position` (1 to the number of talks; required unless `new_date` is given), `new_date` (another meeting's date), `dry_run` (`true`) |
 | `DELETE /api/v1/meetings/:date/talks/:position` (write) | bishopric, clerk | `speaker` (the current one, required), `dry_run` (`true`) |
 | `PUT /api/v1/meetings/:date/songs` (write) | bishopric, music | `songs` (required: an object of song type to hymn number, title, a list of them, or `null`), `dry_run` (`true`) |
 | `POST /api/v1/meetings` (write) | bishopric, clerk, music | `date` and `meeting_type` (required, no default), `scheduler` (see below), `dry_run` (`true`) |
@@ -223,9 +223,11 @@ and the write is refused with `409 conflict`. A date with no meeting is `404`, s
 - Updating changes only the fields given; `null` (or an empty string) empties a topic or purpose.
 - Moving puts the talk at `new_position`, and the talks in between shift one place to make room, as dragging a talk
   on the meeting page does. The answer's `meeting`, in a preview too, shows the new order. Moving a talk to where it
-  already is changes nothing. A talk moves only within its meeting. To move one to another meeting, add it there
-  (same speaker, topic and purpose), then remove it from the old one, in that order, so stopping partway leaves a
-  duplicate rather than a lost talk. The member link follows, since it comes from the speaker's name.
+  already is changes nothing. With `new_date` the talk moves to that date's meeting, with its speaker, topic and
+  purpose, at `new_position` (from 1 to one past the talks there) or at the end: the old program closes the gap, in
+  the same transaction, so a move is never half done. The meeting must exist (`404` otherwise), and a speaker who
+  already has a talk there is refused. The answer's `meeting` is the one the talk ends up in, and the change's
+  `before` and `after` give the talk's `date`. The member link follows, since it comes from the speaker's name.
 - Removing moves the later talks up one place, and the answer's `meeting` shows the new order. A repeated removal
   finds a different speaker or no talk in that position, so it never removes a second talk.
 - A change that sets a speaker reports `member_match`: whether the name matches `"one"` of the unit's members,
