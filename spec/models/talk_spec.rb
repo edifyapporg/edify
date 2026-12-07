@@ -32,4 +32,21 @@ RSpec.describe ::Talk do
       expect(speakers(described_class.purpose_containing("a"))).not_to include("Odd_Name 100%")
     end
   end
+
+  describe "#insert_at" do
+    let(:program) { units(:sunny_hills).meetings.create!(date: Date.new(2026, 12, 6), meeting_type: :sacrament_meeting) }
+    let!(:talks) { %w[Alpha Bravo Charlie].map { program.talks.create!(speaker_name: it) } }
+
+    # The positions pass through a duplicate while acts_as_list shifts them, which the deferred
+    # unique_meeting_id_position constraint allows until the transaction commits.
+    it "moves a talk earlier, as dragging it on the meeting page does" do
+      talks.last.insert_at(1)
+      expect(program.talks.reload.map(&:speaker_name)).to eq(%w[Charlie Alpha Bravo])
+    end
+
+    it "moves a talk later" do
+      talks.first.insert_at(3)
+      expect(program.talks.reload.map(&:speaker_name)).to eq(%w[Bravo Charlie Alpha])
+    end
+  end
 end
