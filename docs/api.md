@@ -125,8 +125,10 @@ so both front ends always agree.
 
 - **Allowlist only.** Never `as_json`, `to_json` or `attributes` on a model: a new column would leak.
 - **Never** member notes, phone numbers, email addresses, ages, birthdates, member ids or user records (#315).
-  Names, gender, age group (`primary`, `youth`, `adult`) and speaking and music history are allowed. The one user
-  field is a meeting's `scheduler`: the name of the leader responsible for finding its speakers, or `null`.
+  Names, gender, age group (`primary`, `youth`, `adult`), a pause on speaking invitations, and speaking and music
+  history are allowed. The user fields are a meeting's `scheduler`, the leader responsible for finding its speakers,
+  and a member's `paused_by`, the leader who paused the member's invitations: each a name or `null`, never an id or
+  record.
 - The specs in `spec/serializers/` pin each serializer's exact output. Adding a field means changing its
   spec too, deliberately.
 
@@ -280,7 +282,13 @@ member's page do: the member is left out of the stale speakers list until the pa
 as `search_members` gives the name (ignoring case); a name matching no member is `404`, and one matching several is
 refused. `paused_until` is the last day of the pause, or `null` to end it. As in the web app it needs
 `MemberPolicy#update?` (bishopric). The answer's `pause` and each change give only the member's name and the pause date
-in effect (`null` when none): this is the one write that touches member data, and it returns nothing else about them.
+in effect (`null` when none): this is the one write that touches member data, and it returns nothing else about the
+member.
+
+**A member's pause** shows in `search_members` and `GET /api/v1/members`. While a pause is in effect, each member gives
+`paused_until` (its last day), `paused_on` (when it was set) and `paused_by` (the name of the leader who set it, or
+`null` if that account is gone); otherwise all three are `null`, including once a pause has ended. A paused member is
+left out of the stale speakers list.
 
 **Changing a meeting** (`PATCH /api/v1/meetings/:date`, `update_meeting`) changes only the fields given: its type, its
 scheduler (as above, except that leaving it out keeps the current one), and its contributors by name. `null` or `""`

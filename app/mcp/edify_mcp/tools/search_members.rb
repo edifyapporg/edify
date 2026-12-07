@@ -10,8 +10,11 @@ module EdifyMcp
       description <<~DESC.squish
         Finds ward members by name. Every word of the query must appear in the member's name, in any order and
         ignoring case; names are recorded as "Last, First", so "jane smith" finds "Smith, Jane". Each result gives the
-        member's name, gender and age group (primary, youth or adult), and nothing else. Use it to confirm how a
-        member's name is recorded or to tell two similar names apart. It needs a bishopric or clerk role.
+        member's name, gender and age group (primary, youth or adult), and, while the member's speaking invitations are
+        paused, the pause's last day (paused_until), when it was set (paused_on) and the name of the leader who set it
+        (paused_by); all three are null when not paused. A paused member is left out of list_stale_speakers. Nothing
+        else about the member is given. Use it to confirm how a member's name is recorded, to tell two similar names
+        apart, or to see whether and until when someone is paused. It needs a bishopric or clerk role.
       DESC
       input_schema(
         properties: {
@@ -42,6 +45,7 @@ module EdifyMcp
           end
 
           members = user.unit.visible_members_for(user).matching_name(words).alphabetized.limit(limit)
+                        .includes(::MemberSerializer::PRELOAD)
           respond_with(query: words, limit: limit, members: members.map { |member| ::MemberSerializer.call(member) })
         end
       end

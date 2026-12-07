@@ -19,13 +19,14 @@ RSpec.describe "API v1 members" do
   end
 
   before do
-    create_member("Zzsmith, John", gender: :male)
+    create_member("Zzsmith, John", gender: :male, paused_until: Date.current + 30, paused_on: Date.current - 2,
+                                   paused_by: users(:sunny_bishopric).id)
     create_member("Zzsmith, Ann", birthdate: 15.years.ago.to_date)
     create_member("Zzother, Pat")
   end
 
   describe "GET /api/v1/members" do
-    it "finds the unit's members by name, alphabetically, with name, gender and age group only" do
+    it "finds the unit's members by name, alphabetically, with name, gender, age group and any pause only" do
       make_request
 
       expect(response).to have_http_status(:ok)
@@ -33,10 +34,38 @@ RSpec.describe "API v1 members" do
         "query" => "zzsmith",
         "limit" => 25,
         "members" => [
-          { "name" => "Zzsmith, Ann", "gender" => "female", "group" => "youth" },
-          { "name" => "Zzsmith, John", "gender" => "male", "group" => "adult" },
+          { "name" => "Zzsmith, Ann", "gender" => "female", "group" => "youth", "paused_until" => nil,
+            "paused_on" => nil, "paused_by" => nil },
+          { "name" => "Zzsmith, John", "gender" => "male", "group" => "adult",
+            "paused_until" => (Date.current + 30).iso8601, "paused_on" => (Date.current - 2).iso8601,
+            "paused_by" => users(:sunny_bishopric).name },
         ]
       )
+    end
+
+    it "names the leader who set a pause, never that leader's id or email" do
+      make_request
+
+      leader = users(:sunny_bishopric)
+      expect(response.body).not_to include(leader.email, %("paused_by":#{leader.id}))
+    end
+
+    it "loads who set each pause without a query per member" do
+      count_queries = lambda do
+        count = 0
+        callback = ->(*, payload) { count += 1 unless payload[:name] == "SCHEMA" }
+        ::ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { make_request }
+        count
+      end
+      make_request # The first request also runs one-time queries.
+      before = count_queries.call
+
+      3.times do |i|
+        create_member("Zzsmith, Extra#{i}", paused_until: Date.current + 9, paused_by: users(:sunny_clerk).id)
+      end
+
+      expect(count_queries.call).to eq(before)
+      expect(json["members"].size).to eq(5)
     end
 
     it "matches every word in any order" do
