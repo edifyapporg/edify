@@ -46,14 +46,14 @@ describe "A meeting card shows its scheduler" do
       verify_conference_not_flagged
 
       card = page.find("#meeting_#{unassigned.id}")
-      expect(card).to have_text("Scheduled by Unassigned")
+      expect(card).to have_text("Scheduler: Unassigned")
       expect(card).to have_no_link("Unassigned")
     end
   end
 
   def verify_scheduler_named
-    expect(page.find("#meeting_#{assigned.id}")).to have_text("Scheduled by #{bishopric_user.name}")
-    expect(page.find("#meeting_#{unassigned.id}")).to have_text("Scheduled by Unassigned")
+    expect(page.find("#meeting_#{assigned.id}")).to have_text("Scheduler: #{bishopric_user.name}")
+    expect(page.find("#meeting_#{unassigned.id}")).to have_text("Scheduler: Unassigned")
   end
 
   def verify_conference_not_flagged
