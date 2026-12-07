@@ -126,7 +126,7 @@ class MeetingsController < ApplicationController
   def set_meetings_and_pagy
     @q = current_unit.meetings.ransack(params[:q])
     @q.sorts = ["date desc"] if @q.sorts.empty?
-    @pagy, @meetings = pagy(@q.result.includes(:talks, :songs), client_limit: MOST_MEETINGS_PER_PAGE)
+    @pagy, @meetings = pagy(@q.result.includes(:talks, :songs, :scheduler), client_limit: MOST_MEETINGS_PER_PAGE)
   end
 
   # A meeting's page that's open when the meeting is deleted elsewhere refreshes to this action. It stays where it is

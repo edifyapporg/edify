@@ -20,6 +20,7 @@
               <%= status_icon(meeting.status) %>
               <%= meeting.meeting_type.humanize %>
             </div>
+            <%= render partial: "meetings/scheduler", locals: { meeting: meeting } %>
           </div>
           <% if policy(meeting).update? %>
             <div class="col-12 col-md-2 text-md-end">

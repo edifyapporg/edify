@@ -61,6 +61,48 @@ describe ::Meeting do
     end
   end
 
+  describe "#needs_scheduler?" do
+    let(:meeting) do
+      units(:sunny_hills).meetings.create!(date: date, meeting_type: meeting_type, scheduler: scheduler)
+    end
+    let(:date) { 3.days.from_now.to_date }
+    let(:meeting_type) { :sacrament_meeting }
+    let(:scheduler) { nil }
+    let(:result) { meeting.needs_scheduler? }
+
+    context "when a coming sacrament meeting short of speakers has no scheduler" do
+      it { expect(result).to eq(true) }
+    end
+
+    context "when a coming ward conference short of speakers has no scheduler" do
+      let(:meeting_type) { :ward_conference }
+      it { expect(result).to eq(true) }
+    end
+
+    context "when the meeting has a scheduler" do
+      let(:scheduler) { users(:sunny_bishopric) }
+      it { expect(result).to eq(false) }
+    end
+
+    context "when the meeting has already happened" do
+      let(:date) { 3.days.ago.to_date }
+      it { expect(result).to eq(false) }
+    end
+
+    context "when the meeting is a type that takes no talks" do
+      let(:meeting_type) { :stake_conference }
+      it { expect(result).to eq(false) }
+    end
+
+    context "when the meeting is fully scheduled" do
+      before do
+        Meeting::MINIMUM_SPEAKERS.times { |i| meeting.talks.create!(speaker_name: "Example, Speaker #{i}") }
+      end
+
+      it { expect(result).to eq(false) }
+    end
+  end
+
   describe "#status" do
     let(:meeting) { meetings(:meeting_2) }
     let(:result) { meeting.status }
