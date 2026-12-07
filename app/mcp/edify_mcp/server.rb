@@ -7,6 +7,7 @@ module EdifyMcp
       Tools::ListRecentSongs,
       Tools::SearchHymns,
       Tools::GetMeeting,
+      Tools::ListMeetings,
       Tools::SearchMembers,
       Tools::ListTalks,
       Tools::CreateMeeting,

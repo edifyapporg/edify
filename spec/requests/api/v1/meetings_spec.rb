@@ -33,7 +33,7 @@ RSpec.describe "API v1 meetings" do
       get api_v1_meetings_path, params: params, headers: headers
     end
 
-    it "lists the unit's meetings from today through 84 days, with their speakers" do
+    it "lists the unit's meetings from today through 84 days, with their schedulers, speakers and songs" do
       make_request
 
       expect(response).to have_http_status(:ok)
@@ -41,7 +41,10 @@ RSpec.describe "API v1 meetings" do
         "from" => "2026-11-01",
         "to" => "2027-01-24",
         "meetings" => [
-          { "date" => "2026-11-08", "meeting_type" => "sacrament_meeting", "speakers" => ["Smith, Jane", "Jones, Sam"] },
+          { "date" => "2026-11-08", "meeting_type" => "sacrament_meeting", "scheduler" => nil,
+            "speakers" => ["Smith, Jane", "Jones, Sam"],
+            "songs" => [{ "song_type" => "opening_hymn", "title" => "Come, Follow Me #116" },
+                        { "song_type" => "closing_hymn", "title" => "Abide with Me #166" }] },
         ]
       )
     end
