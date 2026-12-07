@@ -95,14 +95,28 @@ describe "Live updates to meeting pages", :js do
     expect(card).to have_no_css("a[title='Visit member page']")
   end
 
-  it "takes a meeting's page to the meetings list when the meeting is deleted elsewhere" do
+  it "keeps a meeting's page in place, saying the meeting no longer exists, when it's deleted elsewhere" do
     visit meeting_path(meeting)
     wait_for_listening
 
     change_elsewhere { meeting.destroy! }
 
-    expect(page).to have_current_path(meetings_path)
-    expect(page).to have_text("That meeting no longer exists.")
+    expect(page).to have_text("This meeting no longer exists.")
+    expect(page).to have_current_path(meeting_path(meeting))
+    expect(page).to have_link("Go to meetings", href: meetings_path)
+  end
+
+  # Notices live in the browser session, which every tab shares, so a notice set by the meeting's own page could show
+  # on a meetings list open in another tab.
+  it "leaves no notice for a meetings list in another tab when an open meeting's page sees it deleted" do
+    visit meeting_path(meeting)
+    wait_for_listening
+    change_elsewhere { meeting.destroy! }
+    expect(page).to have_text("This meeting no longer exists.")
+
+    visit meetings_path
+
+    expect(page).to have_no_css(".alert")
   end
 
   it "removes a meeting deleted elsewhere from the meetings list" do

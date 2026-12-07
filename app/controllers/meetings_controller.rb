@@ -129,15 +129,17 @@ class MeetingsController < ApplicationController
     @pagy, @meetings = pagy(@q.result.includes(:talks, :songs), client_limit: MOST_MEETINGS_PER_PAGE)
   end
 
-  # A meeting's page that's open when the meeting is deleted elsewhere refreshes to this action, so a missing meeting
-  # goes back to the meetings list rather than an error page. Other actions on a missing meeting are still not found.
+  # A meeting's page that's open when the meeting is deleted elsewhere refreshes to this action. It stays where it is
+  # and says the meeting no longer exists, rather than going somewhere the viewer didn't ask to go. It sets no notice:
+  # notices are shared by every tab in the browser, so a meetings list open in another tab could show it. Other actions
+  # on a missing meeting are still not found.
   def set_meeting
     @meeting = current_unit.meetings.find_by(id: params.expect(:id))
     return if @meeting
 
     raise ::ActiveRecord::RecordNotFound unless action_name == "show"
 
-    redirect_to meetings_path, notice: t("controllers.meetings_controller.not_found")
+    render :gone, status: :not_found
   end
 
   def meeting_params

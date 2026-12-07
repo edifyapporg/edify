@@ -35,7 +35,6 @@ en:
       created: "Meeting was successfully created."
       updated: "Meeting was successfully updated."
       destroyed: "Meeting was successfully destroyed."
-      not_found: "That meeting no longer exists."
     members_controller:
       created: "Member was successfully created."
       updated: "Member was successfully updated."
