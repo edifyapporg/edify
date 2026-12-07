@@ -192,6 +192,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `list_recent_songs` | `GET /api/v1/songs/recent` | all unit roles |
 | `search_hymns` | `GET /api/v1/hymns` | all unit roles |
 | `get_meeting` | `GET /api/v1/meetings/:date` | all unit roles |
+| `list_meetings` | `GET /api/v1/meetings` | all unit roles |
 | `search_members` | `GET /api/v1/members` | bishopric, clerk |
 | `list_talks` | `GET /api/v1/talks` | bishopric, clerk |
 | `create_meeting` (write) | `POST /api/v1/meetings` | bishopric, clerk, music |

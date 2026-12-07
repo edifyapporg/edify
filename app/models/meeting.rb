@@ -52,6 +52,24 @@ class Meeting < ApplicationRecord
   scope :occurring_between, ->(from, to) { where(date: from..to) }
   scope :oldest_first, -> { order(date: :asc) }
 
+  # The meetings in a list of them (GET /api/v1/meetings and the list_meetings MCP tool), earliest first, with what
+  # MeetingSummarySerializer reads.
+  # @param from [Date]
+  # @param to [Date]
+  def self.listed_between(from, to)
+    occurring_between(from, to).order(:date).includes(:talks, :songs, :scheduler)
+  end
+
+  # Why a range of dates can't be listed, for the API and the MCP tool alike.
+  # @param from [Date]
+  # @param to [Date]
+  # @return [String, nil]
+  def self.listing_range_error(from, to)
+    return "to must not be before from." if to < from
+
+    "The range may span at most #{MAX_LISTING_DAYS} days." if (to - from) > MAX_LISTING_DAYS
+  end
+
   def self.ransackable_attributes(_auth_object = nil)
     %w[date meeting_type]
   end

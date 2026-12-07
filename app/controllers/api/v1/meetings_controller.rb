@@ -4,8 +4,9 @@ module Api
       before_action :require_write_scope!, only: %i[create destroy]
 
       # GET /api/v1/meetings?from=2026-11-01&to=2027-01-31
-      # The unit's meetings in the range, earliest first, with their speakers. `from` defaults to today and `to` to
-      # Meeting::DEFAULT_LISTING_DAYS after `from`; the range may span at most Meeting::MAX_LISTING_DAYS.
+      # The unit's meetings in the range, earliest first, with their schedulers, speakers and songs. `from` defaults to
+      # today and `to` to Meeting::DEFAULT_LISTING_DAYS after `from`; the range may span at most
+      # Meeting::MAX_LISTING_DAYS.
       def index
         authorize ::Meeting, :index?
 
@@ -13,10 +14,10 @@ module Api
         return invalid_request(date_message(:from)) unless from
 
         to = params.key?(:to) ? parse_date(params[:to]) : from + ::Meeting::DEFAULT_LISTING_DAYS
-        error = to ? range_message(from, to) : date_message(:to)
+        error = to ? ::Meeting.listing_range_error(from, to) : date_message(:to)
         return invalid_request(error) if error
 
-        meetings = current_unit.meetings.occurring_between(from, to).order(:date).includes(:talks)
+        meetings = current_unit.meetings.listed_between(from, to)
 
         render json: {
           from: from,
@@ -68,15 +69,6 @@ module Api
         return render_refusal(result) if result.refused?
 
         render json: result.body
-      end
-
-      private
-
-      # @return [String, nil]
-      def range_message(from, to)
-        return "to must not be before from." if to < from
-
-        "The range may span at most #{::Meeting::MAX_LISTING_DAYS} days." if (to - from) > ::Meeting::MAX_LISTING_DAYS
       end
     end
   end
