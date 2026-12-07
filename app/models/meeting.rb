@@ -7,6 +7,8 @@ class Meeting < ApplicationRecord
     opening_prayer_name: "Opening Prayer",
     closing_prayer_name: "Closing Prayer",
   }.freeze
+  # Each contributor attribute by the name the API and MCP tools give it (presider for presider_name, and so on).
+  CONTRIBUTOR_FIELDS = CONTRIBUTOR_TITLES.keys.index_by { it.to_s.delete_suffix("_name").to_sym }.freeze
   # The fewest talks a sacrament meeting needs to count as fully scheduled. Fewer than this and the meeting's
   # schedulers are notified that it still needs speakers.
   MINIMUM_SPEAKERS = 2
