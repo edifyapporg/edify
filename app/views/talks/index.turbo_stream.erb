@@ -5,4 +5,4 @@
 
 <%= turbo_stream.replace "pager",
                          partial: "shared/pager",
-                         locals: { pagy: @pagy } %>
+                         locals: { pagy: @pagy, track_loaded: true } %>

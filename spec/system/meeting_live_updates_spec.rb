@@ -144,4 +144,28 @@ describe "Live updates to meeting pages", :js do
     expect(page).to have_css("##{ActionView::RecordIdentifier.dom_id(oldest)}")
     expect(page).to have_text("End of List")
   end
+
+  it "shows a hymn chosen elsewhere on the music page" do
+    meeting
+    visit music_meetings_path
+    wait_for_listening
+
+    change_elsewhere { meeting.songs.create!(song_type: :sacrament_hymn, title: "As Now We Take the Sacrament #169") }
+
+    expect(page).to have_css("#meetings tr", text: "As Now We Take the Sacrament #169")
+  end
+
+  it "shows a talk added elsewhere on the talks list, keeping the viewer's search" do
+    meeting
+    visit talks_path(q: { speaker_name_or_purpose_or_topic_cont: "Smith" })
+    wait_for_listening
+
+    change_elsewhere do
+      meeting.talks.create!(speaker_name: "Smith, Jane")
+      meeting.talks.create!(speaker_name: "Lee, Ann")
+    end
+
+    expect(page).to have_css("#talks", text: "Smith, Jane")
+    expect(page).to have_no_css("#talks", text: "Lee, Ann")
+  end
 end
