@@ -40,7 +40,7 @@ curl -s localhost:2019/config/ | jq '[.. | objects | select(.handler? == "revers
 `0` means Caddy has no proxy at all (static-only). Puma itself may be fine — confirm by hitting it directly
 (bypassing Caddy), with the forwarded-proto header so Rails' `force_ssl` doesn't 301 you:
 ```bash
-curl -sI http://127.0.0.1:<port>/ -H 'Host: <site>' -H 'X-Forwarded-Proto: https'   # 200/redirect => app fine, Caddy is the problem
+curl -sI http://127.0.0.1:<port>/up -H 'Host: <site>' -H 'X-Forwarded-Proto: https'   # 200 => app fine, Caddy is the problem
 ```
 Fix by ensuring a web-role process exists, then redeploy so the config regenerates with the proxy.
 
