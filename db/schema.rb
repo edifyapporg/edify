@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -443,9 +443,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
     t.string "speaker_name"
     t.string "topic"
     t.datetime "updated_at", null: false
-    t.index ["meeting_id", "position"], name: "unique_meeting_id_position", unique: true
     t.index ["meeting_id"], name: "index_talks_on_meeting_id"
     t.index ["member_id"], name: "index_talks_on_member_id"
+    t.unique_constraint ["meeting_id", "position"], deferrable: :deferred, name: "unique_meeting_id_position"
   end
 
   create_table "units", force: :cascade do |t|
