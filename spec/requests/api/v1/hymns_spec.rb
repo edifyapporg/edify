@@ -18,13 +18,24 @@ RSpec.describe "API v1 hymns" do
       expect(json).to eq(
         "query" => "firm foundation",
         "limit" => 50,
-        "hymns" => [{ "number" => 85, "title" => "How Firm a Foundation", "song_title" => "How Firm a Foundation #85" }]
+        "hymns" => [{ "number" => 85, "title" => "How Firm a Foundation", "song_title" => "How Firm a Foundation #85",
+                      "last_sung" => nil }]
       )
     end
 
     it "finds a hymn by number" do
-      make_request(q: "#2")
-      expect(json["hymns"]).to eq([{ "number" => 2, "title" => "The Spirit of God", "song_title" => "The Spirit of God #2" }])
+      make_request(q: "#166")
+      expect(json["hymns"]).to eq([{ "number" => 166, "title" => "Abide with Me!", "song_title" => "Abide with Me! #166",
+                                     "last_sung" => nil }])
+    end
+
+    it "gives when the unit last sang each hymn" do
+      meeting = users(:sunny_bishopric).unit.meetings.create!(date: Date.current - 14, meeting_type: :sacrament_meeting)
+      meeting.songs.create!(song_type: :closing_hymn, title: "how firm a  foundation #85")
+
+      make_request(q: "firm foundation")
+
+      expect(json["hymns"].sole["last_sung"]).to eq((Date.current - 14).iso8601)
     end
 
     it "lists hymns in number order up to the limit without q" do

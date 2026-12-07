@@ -5,7 +5,8 @@ module Api
 
       # GET /api/v1/hymns?q=follow&limit=50
       # Hymns from the hymnbook in number order: every hymn without `q`, the hymn numbered `q` when it is digits (with
-      # or without "#"), otherwise those whose title contains every word of `q`. See Edify::Hymns.search.
+      # or without "#"), otherwise those whose title contains every word of `q`. See Edify::Hymns.search. Each gives
+      # when the unit last sang it (Songs::LastSung).
       def index
         authorize :hymn, :index?
 
@@ -18,7 +19,7 @@ module Api
         render json: {
           query: query,
           limit: limit,
-          hymns: Hymns.search(query, limit: limit).map { |hymn| ::HymnSerializer.call(hymn) },
+          hymns: ::HymnSerializer.list(Hymns.search(query, limit: limit), unit: current_unit),
         }
       end
 

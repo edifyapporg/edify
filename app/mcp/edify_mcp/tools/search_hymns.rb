@@ -10,10 +10,12 @@ module EdifyMcp
         Looks up hymns in the hymnbook, in number order. A query of digits (such as 85 or #85) finds the hymn with
         that number; any other query finds hymns whose title contains every word of it, in any order, ignoring case
         and punctuation. A song title as Edify stores it, such as "Come, Follow Me #116" from get_meeting or
-        list_recent_songs, finds that hymn. Leave the query out to list hymns from the start; the limit has no maximum, so a large one lists them all.
-        Each result gives the hymn's number, its title, and song_title, the title as Edify stores it (such as
-        "How Firm a Foundation #85"). Use it to find or confirm a hymn's number before set_songs, since some titles
-        have more than one number, or to choose hymns to suggest.
+        list_recent_songs, finds that hymn. Leave the query out to list hymns from the start; the limit has no maximum,
+        so a large one lists them all. Each result gives the hymn's number, its title, song_title, the title as Edify
+        stores it (such as "How Firm a Foundation #85"), and last_sung, the date of the ward's last meeting up to today
+        that sang it (not as prelude or postlude), or null if Edify has no record of it being sung. Use it to find or
+        confirm a hymn's number before set_songs, since some titles have more than one number, or to choose hymns to
+        suggest, favoring those not sung lately.
       DESC
       input_schema(
         properties: {
@@ -43,7 +45,7 @@ module EdifyMcp
           respond_with(
             query: query,
             limit: limit,
-            hymns: Hymns.search(query, limit: limit).map { |hymn| ::HymnSerializer.call(hymn) }
+            hymns: ::HymnSerializer.list(Hymns.search(query, limit: limit), unit: user.unit)
           )
         end
       end

@@ -9,7 +9,10 @@ RSpec.describe "MCP search_hymns" do
 
   before { host! "localhost" }
 
-  it "answers what GET /api/v1/hymns answers" do
+  it "answers what GET /api/v1/hymns answers, with when the ward last sang each hymn" do
+    meeting = user.unit.meetings.create!(date: Date.new(2026, 11, 29), meeting_type: :sacrament_meeting)
+    meeting.songs.create!(song_type: :sacrament_hymn, title: "An Angel from on High #328")
+
     mcp_call("search_hymns", query: "an angel from on high")
 
     expect(mcp_result["isError"]).to be(false)
@@ -17,8 +20,10 @@ RSpec.describe "MCP search_hymns" do
       "query" => "an angel from on high",
       "limit" => 50,
       "hymns" => [
-        { "number" => 13, "title" => "An Angel from on High", "song_title" => "An Angel from on High #13" },
-        { "number" => 328, "title" => "An Angel from on High", "song_title" => "An Angel from on High #328" },
+        { "number" => 13, "title" => "An Angel from on High", "song_title" => "An Angel from on High #13",
+          "last_sung" => nil },
+        { "number" => 328, "title" => "An Angel from on High", "song_title" => "An Angel from on High #328",
+          "last_sung" => "2026-11-29" },
       ]
     )
   end
