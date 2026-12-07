@@ -15,7 +15,8 @@ RSpec.describe "MCP search_members" do
 
   before do
     host! "localhost"
-    create_member("Zzsmith, John", gender: :male)
+    create_member("Zzsmith, John", gender: :male, paused_until: Date.current + 30, paused_on: Date.current - 2,
+                                   paused_by: users(:sunny_bishopric).id)
     create_member("Zzsmith, Ann", birthdate: 15.years.ago.to_date)
     create_member("Zzsmith, Other Ward", in_unit: units(:pleasant_forest))
   end
@@ -28,8 +29,11 @@ RSpec.describe "MCP search_members" do
       "query" => "zzsmith",
       "limit" => 25,
       "members" => [
-        { "name" => "Zzsmith, Ann", "gender" => "female", "group" => "youth" },
-        { "name" => "Zzsmith, John", "gender" => "male", "group" => "adult" },
+        { "name" => "Zzsmith, Ann", "gender" => "female", "group" => "youth", "paused_until" => nil,
+          "paused_on" => nil, "paused_by" => nil },
+        { "name" => "Zzsmith, John", "gender" => "male", "group" => "adult",
+          "paused_until" => (Date.current + 30).iso8601, "paused_on" => (Date.current - 2).iso8601,
+          "paused_by" => users(:sunny_bishopric).name },
       ]
     )
   end

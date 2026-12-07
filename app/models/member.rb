@@ -18,6 +18,9 @@ class Member < ApplicationRecord
   has_many :household_members, dependent: :nullify, inverse_of: :member
   has_many :households, through: :household_members
   belongs_to :unit
+  # The leader who paused the member's speaking invitations, recorded by the Pause Invitations buttons and the pause
+  # endpoint. Nil when not paused, or when that leader's account is gone.
+  belongs_to :pausing_user, class_name: "User", foreign_key: :paused_by, optional: true, inverse_of: false
 
   enum :gender, { male: 0, female: 1 }
 
