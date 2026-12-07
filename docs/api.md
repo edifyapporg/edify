@@ -223,7 +223,9 @@ and the write is refused with `409 conflict`. A date with no meeting is `404`, s
 - Updating changes only the fields given; `null` (or an empty string) empties a topic or purpose.
 - Moving puts the talk at `new_position`, and the talks in between shift one place to make room, as dragging a talk
   on the meeting page does. The answer's `meeting`, in a preview too, shows the new order. Moving a talk to where it
-  already is changes nothing.
+  already is changes nothing. A talk moves only within its meeting. To move one to another meeting, add it there
+  (same speaker, topic and purpose), then remove it from the old one, in that order, so stopping partway leaves a
+  duplicate rather than a lost talk. The member link follows, since it comes from the speaker's name.
 - Removing moves the later talks up one place, and the answer's `meeting` shows the new order. A repeated removal
   finds a different speaker or no talk in that position, so it never removes a second talk.
 - A change that sets a speaker reports `member_match`: whether the name matches `"one"` of the unit's members,

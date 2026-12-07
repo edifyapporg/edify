@@ -8,7 +8,8 @@ module EdifyMcp
         Deletes one talk from the ward's meeting on a date; the talks after it move up one place. Name the talk by its
         position and its current speaker, both as get_meeting shows them. With dry_run true (the default) nothing is
         deleted: show the leader the preview, and call again with dry_run false only after the leader confirms that
-        this talk should be deleted.
+        this talk should be deleted. When moving a talk to another meeting, add it there with add_talk first, and remove
+        it here only after that is saved.
       DESC
       input_schema(
         properties: {

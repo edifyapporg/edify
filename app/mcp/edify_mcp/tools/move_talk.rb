@@ -9,7 +9,10 @@ module EdifyMcp
         meeting page does; the talks in between shift one place to make room. Use it to reorder talks, such as putting
         a youth speaker first. Name the talk by its position and its current speaker, both as get_meeting shows them,
         and give the position it should move to. With dry_run true (the default) nothing is saved: show the leader the
-        new order, and call again with dry_run false only after the leader confirms.
+        new order, and call again with dry_run false only after the leader confirms. It moves a talk only within its
+        meeting. To move a talk to another meeting, add_talk with the same speaker, topic and purpose on the new date
+        first, then remove_talk from the old one, so a stop partway leaves a duplicate rather than a lost talk; then
+        move_talk on the new date if it shouldn't be last.
       DESC
       input_schema(
         properties: {
