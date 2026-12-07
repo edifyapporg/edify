@@ -42,6 +42,7 @@ module Api
       # Previews, or with dry_run false creates, one meeting. See Meetings::Create and docs/api.md, "Writes".
       def create
         authorize ::Meeting, :create?
+        authorize ::Meeting, :change_scheduler? if params.key?(:scheduler)
         dry_run = dry_run?
 
         date = parse_date(params[:date])

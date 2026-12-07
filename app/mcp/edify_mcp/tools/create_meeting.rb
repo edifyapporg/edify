@@ -9,7 +9,7 @@ module EdifyMcp
         leader which kind of meeting it is (a fast Sunday is a testimony_meeting, and conferences have their own types)
         rather than guessing. The scheduler is the bishopric member responsible for finding its speakers: "me",
         "unassigned", or a bishopric member's name; left out, it is the leader when in the bishopric, otherwise
-        unassigned. With dry_run true (the default) nothing is saved: show the leader the preview, and call again with
+        unassigned. Only a bishopric or clerk role can choose it, so for a music leader leave it out. With dry_run true (the default) nothing is saved: show the leader the preview, and call again with
         dry_run false only after the leader confirms. A date that already has a meeting is refused.
       DESC
       input_schema(
@@ -40,7 +40,9 @@ module EdifyMcp
       class << self
         def call(date:, meeting_type:, server_context:, scheduler: nil, dry_run: true)
           arguments = { date: date, meeting_type: meeting_type, scheduler: scheduler, dry_run: dry_run }
-          write(server_context, arguments, record: ::Meeting, query: :create?) do |context|
+          # change_scheduler? (bishopric, clerk) is narrower than create?, so it covers both.
+          query = scheduler.nil? ? :create? : :change_scheduler?
+          write(server_context, arguments, record: ::Meeting, query: query) do |context|
             ::Meetings::Create.call(**context, meeting_type: meeting_type, scheduler: scheduler, dry_run: dry_run)
           end
         end
