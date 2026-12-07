@@ -180,6 +180,7 @@ so both front ends always agree.
 | `DELETE /api/v1/meetings/:date/talks/:position` (write) | bishopric, clerk | `speaker` (the current one, required), `dry_run` (`true`) |
 | `PUT /api/v1/meetings/:date/songs` (write) | bishopric, music | `songs` (required: an object of song type to hymn number, title, a list of them, or `null`), `dry_run` (`true`) |
 | `POST /api/v1/meetings` (write) | bishopric, clerk, music | `date` and `meeting_type` (required, no default), `scheduler` (see below), `dry_run` (`true`) |
+| `PATCH /api/v1/meetings/:date` (write) | bishopric, clerk, music | any of `meeting_type`, `scheduler`, `presider`, `conductor`, `chorister`, `organist`, `opening_prayer`, `closing_prayer` (`null` or `""` clears a contributor), `dry_run` (`true`) |
 | `DELETE /api/v1/meetings/:date` (write) | bishopric, clerk | `dry_run` (`true`) |
 | `GET /api/v1/members` | bishopric, clerk | `q` (2-100 characters; every word must appear in the name), `limit` (1-100, 25) |
 | `GET /api/v1/talks` | bishopric, clerk | `speaker` (every word in the name), `purpose` (contains), `from`, `to`, `limit` (1-200, 50) |
@@ -196,6 +197,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `search_members` | `GET /api/v1/members` | bishopric, clerk |
 | `list_talks` | `GET /api/v1/talks` | bishopric, clerk |
 | `create_meeting` (write) | `POST /api/v1/meetings` | bishopric, clerk, music |
+| `update_meeting` (write) | `PATCH /api/v1/meetings/:date` | bishopric, clerk, music |
 | `delete_meeting` (write, destructive) | `DELETE /api/v1/meetings/:date` | bishopric, clerk |
 | `add_talk` (write) | `POST /api/v1/meetings/:date/talks` | bishopric, clerk |
 | `update_talk` (write) | `PATCH /api/v1/meetings/:date/talks/:position` | bishopric, clerk |
@@ -256,3 +258,9 @@ the API; music leaders can create one but not delete it.
 `scheduler` takes `"me"`, `"unassigned"`, or a bishopric member's name (exact, ignoring case); a name matching no one,
 or more than one, is refused with the names that would work. Left out, it is the caller when in the bishopric,
 otherwise unassigned, as in the web form. Only the bishopric can be named, since speaker reminders go only to them.
+
+**Changing a meeting** (`PATCH /api/v1/meetings/:date`, `update_meeting`) changes only the fields given: its type, its
+scheduler (as above, except that leaving it out keeps the current one), and its contributors by name. `null` or `""`
+clears a contributor. It needs `MeetingPolicy#update?` (bishopric, clerk, music). The web app also lets other roles set
+the contributors, but those roles can't hold a token that writes. The date can't change. A request that changes
+nothing succeeds with an empty `changes`.

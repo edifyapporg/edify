@@ -22,9 +22,6 @@ class MeetingSerializer
 
   # @return [Hash] presider, conductor, chorister, organist, opening_prayer and closing_prayer, each a name or nil
   def self.contributors(meeting)
-    ::Meeting::CONTRIBUTOR_TITLES.keys.to_h do |attribute|
-      [attribute.to_s.delete_suffix("_name").to_sym, meeting.public_send(attribute)]
-    end
+    ::Meeting::CONTRIBUTOR_FIELDS.to_h { |field, attribute| [field, meeting.public_send(attribute)] }
   end
-  private_class_method :contributors
 end
