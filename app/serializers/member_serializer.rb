@@ -1,5 +1,5 @@
-# A member found by name: their name, gender and age group, and whether their speaking invitations are paused. Never an
-# age, birthdate, contact details, notes or member id (#315). See docs/api.md.
+# A member found by name: the member's name, gender and age group, and whether the member's speaking invitations are
+# paused. Never an age, birthdate, contact details, notes or member id (#315). See docs/api.md.
 class MemberSerializer
   # Load the leader who set each pause with the members, so listing them adds no query per member.
   PRELOAD = [:pausing_user].freeze
