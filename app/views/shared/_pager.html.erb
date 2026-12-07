@@ -1,6 +1,10 @@
-<%# locals: (pagy:) %>
+<%# locals: (pagy:, track_loaded: false) %>
 
-<div id="pager" class="row mt-2">
+<%# With track_loaded, for a page that refreshes itself when something changes, the loaded-pages controller puts how
+    many items "Show More" has loaded in the URL as ?limit=, so a refresh fetches them all instead of only the first
+    page. The page's controller must accept that limit (Pagy's client_limit). %>
+<div id="pager" class="row mt-2"
+     <%= tag.attributes(data: { controller: "loaded-pages", loaded_pages_limit_value: pagy.to }) if track_loaded && pagy.page > 1 %>>
   <div class="col text-center">
     <% if pagy.next %>
       <%= link_to "Show More",

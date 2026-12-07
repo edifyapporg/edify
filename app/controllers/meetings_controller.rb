@@ -1,6 +1,10 @@
 class MeetingsController < ApplicationController
   include ActionView::RecordIdentifier
 
+  # The most meetings one page may hold. "Show More" records how many it has loaded as ?limit=, so a refresh fetches
+  # them all (see shared/_pager).
+  MOST_MEETINGS_PER_PAGE = 1000
+
   before_action :authenticate_user!
   before_action :authorize_user
   before_action :set_meeting, only: %i[show edit update destroy edit_contributors update_contributors]
@@ -122,11 +126,18 @@ class MeetingsController < ApplicationController
   def set_meetings_and_pagy
     @q = current_unit.meetings.ransack(params[:q])
     @q.sorts = ["date desc"] if @q.sorts.empty?
-    @pagy, @meetings = pagy(@q.result.includes(:talks, :songs), items: params[:items])
+    @pagy, @meetings = pagy(@q.result.includes(:talks, :songs), client_limit: MOST_MEETINGS_PER_PAGE)
   end
 
+  # A meeting's page that's open when the meeting is deleted elsewhere refreshes to this action, so a missing meeting
+  # goes back to the meetings list rather than an error page. Other actions on a missing meeting are still not found.
   def set_meeting
-    @meeting = current_unit.meetings.find(params.expect(:id))
+    @meeting = current_unit.meetings.find_by(id: params.expect(:id))
+    return if @meeting
+
+    raise ::ActiveRecord::RecordNotFound unless action_name == "show"
+
+    redirect_to meetings_path, notice: t("controllers.meetings_controller.not_found")
   end
 
   def meeting_params
