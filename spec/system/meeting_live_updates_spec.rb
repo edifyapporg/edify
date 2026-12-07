@@ -56,6 +56,20 @@ describe "Live updates to meeting pages", :js do
     expect(page).to have_field("talk_speaker_name", with: "Lee, Ann")
   end
 
+  it "marks a dragged talk's refresh so the page that moved it skips it" do
+    first = meeting.talks.create!(speaker_name: "Smith, Jane")
+    second = meeting.talks.create!(speaker_name: "Lee, Ann")
+    visit meeting_path(meeting)
+    wait_for_listening
+
+    handle = find("[data-id='#{second.id}'] .handle")
+    expect do
+      handle.drag_to(find("[data-id='#{first.id}'] .handle"))
+      30.times { second.reload.position == 1 ? break : sleep(0.1) }
+      expect(second.reload.position).to eq(1)
+    end.to have_enqueued_job(::Turbo::Streams::BroadcastStreamJob).with(anything, content: a_string_including("request-id="))
+  end
+
   it "keeps the meeting tab the viewer chose" do
     visit meeting_path(meeting)
     wait_for_listening
@@ -67,15 +81,28 @@ describe "Live updates to meeting pages", :js do
     expect(card).to have_css("button.nav-link.active", text: "Music")
   end
 
-  it "sets up the tooltips on a talk added elsewhere" do
-    meeting
+  # Bootstrap moves a tooltip's title into data-bs-original-title when it sets the tooltip up, and reads it from there.
+  it "keeps tooltips working through a refresh, on talks already shown and talks added" do
+    meeting.talks.create!(speaker_name: "Bartell, Randal", member: members(:bartell_randal))
     visit meetings_path
     wait_for_listening
+    expect(card).to have_css("a[data-bs-original-title='Visit member page']", count: 1)
 
-    change_elsewhere { meeting.talks.create!(speaker_name: "Bartell, Randal", member: members(:bartell_randal)) }
+    change_elsewhere { meeting.talks.create!(speaker_name: "Predovic, Mohamed", member: members(:predovic_mohamed)) }
 
-    # Bootstrap moves a tooltip's title into data-bs-original-title when it sets the tooltip up.
-    expect(card).to have_css("a[data-bs-original-title='Visit member page']")
+    expect(card).to have_text("Predovic, Mohamed")
+    expect(card).to have_css("a[data-bs-original-title='Visit member page']", count: 2)
+    expect(card).to have_no_css("a[title='Visit member page']")
+  end
+
+  it "takes a meeting's page to the meetings list when the meeting is deleted elsewhere" do
+    visit meeting_path(meeting)
+    wait_for_listening
+
+    change_elsewhere { meeting.destroy! }
+
+    expect(page).to have_current_path(meetings_path)
+    expect(page).to have_text("That meeting no longer exists.")
   end
 
   it "removes a meeting deleted elsewhere from the meetings list" do

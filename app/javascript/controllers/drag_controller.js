@@ -1,5 +1,5 @@
-import {Controller} from "@hotwired/stimulus"
-import {FetchRequest} from "@rails/request.js";
+import { Controller } from "@hotwired/stimulus"
+import { fetch } from "@hotwired/turbo"
 import Sortable from "sortablejs"
 
 export default class extends Controller {
@@ -13,16 +13,19 @@ export default class extends Controller {
         })
     }
 
+    // Turbo's fetch marks the request with an id, so this page skips the refresh that the move broadcasts. Without it,
+    // a second quick drag could briefly snap back while the page refreshes from the first.
     async end(event) {
-        const id = event.item.dataset.id
-        const patchUrl = this.urlValue.replace(":id", id)
-        const request = new FetchRequest(
-            "patch", patchUrl,
-            {
-                query: { "position": event.newIndex + 1 },
-                contentType: "application/json",
-                responseKind: "json",
-            })
-        await request.perform()
+        const url = new URL(this.urlValue.replace(":id", event.item.dataset.id), window.location.href)
+        url.searchParams.set("position", event.newIndex + 1)
+
+        await fetch(url, {
+            method: "PATCH",
+            credentials: "same-origin",
+            headers: {
+                "Accept": "application/json",
+                "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content,
+            },
+        })
     }
 }
