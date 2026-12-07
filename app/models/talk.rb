@@ -20,6 +20,8 @@ class Talk < ApplicationRecord
   has_one :unit, through: :meeting
   acts_as_list scope: :meeting
 
+  include RefreshesMeetingPages
+
   validates :speaker_name, presence: true
 
   strip_attributes
