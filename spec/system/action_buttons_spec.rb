@@ -15,7 +15,7 @@ describe "Buttons that change data", :js do
 
     it "deletes a member after asking" do
       member = members(:wilderman_kati)
-      visit members_path(q: { name_cont: "Wilderman" })
+      visit members_path(q: { name_i_cont: "Wilderman" })
       delete_within("#member_#{member.id}", confirm: "Delete this member?")
 
       expect(page).to have_no_css("#member_#{member.id}")
@@ -24,7 +24,7 @@ describe "Buttons that change data", :js do
 
     it "keeps the member when the user says no" do
       member = members(:wilderman_kati)
-      visit members_path(q: { name_cont: "Wilderman" })
+      visit members_path(q: { name_i_cont: "Wilderman" })
       dismiss_confirm("Delete this member?") { find("#member_#{member.id}").find(".btn-outline-danger").click }
 
       expect(page).to have_css("#member_#{member.id}")
