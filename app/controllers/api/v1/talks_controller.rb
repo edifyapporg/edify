@@ -7,7 +7,7 @@ module Api
       # Marks a parameter that was given but is not usable, as distinct from one that was left out.
       INVALID = Object.new.freeze
 
-      before_action :require_write_scope!, only: %i[create update destroy]
+      before_action :require_write_scope!, only: %i[create update move destroy]
 
       # GET /api/v1/talks?speaker=smith&purpose=missionary&from=2025-01-01&to=2025-12-31&limit=50
       # The unit's talks, newest first, optionally narrowed by speaker (every word in the name), purpose (contains,
@@ -48,6 +48,18 @@ module Api
         authorize ::Talk, :update?
         fields = %i[new_speaker topic purpose].select { params.key?(it) }.index_with { params[it] }
         write(::Talks::Update, position: position_param, speaker: params[:speaker], **fields)
+      end
+
+      # POST /api/v1/meetings/2026-11-08/talks/2/move with speaker (the current one) and new_position
+      # Moves the talk in that position to new_position; the talks in between shift to make room. See Talks::Move.
+      def move
+        authorize ::Talk, :move?
+        # A JSON body gives a number; a form or query string gives digits.
+        new_position = params[:new_position]
+        new_position = integer_param(:new_position, nil) unless new_position.is_a?(::Integer)
+        raise InvalidRequest, "new_position must be a whole number from 1." unless new_position&.positive?
+
+        write(::Talks::Move, position: position_param, speaker: params[:speaker], new_position: new_position)
       end
 
       # DELETE /api/v1/meetings/2026-11-08/talks/2 with speaker (the current one)

@@ -85,6 +85,7 @@ Rails.application.routes.draw do
       delete "meetings/:date", to: "meetings#destroy"
       post "meetings/:date/talks", to: "talks#create", as: :meeting_talks
       patch "meetings/:date/talks/:position", to: "talks#update", as: :meeting_talk
+      post "meetings/:date/talks/:position/move", to: "talks#move", as: :move_meeting_talk
       delete "meetings/:date/talks/:position", to: "talks#destroy"
       put "meetings/:date/songs", to: "songs#update", as: :meeting_songs
       get "songs/recent", to: "songs#recent"

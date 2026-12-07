@@ -177,6 +177,7 @@ so both front ends always agree.
 | `GET /api/v1/meetings/:date` | all unit roles | the meeting's date, `YYYY-MM-DD` |
 | `POST /api/v1/meetings/:date/talks` (write) | bishopric, clerk | `speaker` (required), `topic`, `purpose`, `dry_run` (`true`) |
 | `PATCH /api/v1/meetings/:date/talks/:position` (write) | bishopric, clerk | `speaker` (the current one, required), `new_speaker`, `topic`, `purpose`, `dry_run` (`true`) |
+| `POST /api/v1/meetings/:date/talks/:position/move` (write) | bishopric, clerk | `speaker` (the current one, required), `new_position` (required, 1 to the number of talks), `dry_run` (`true`) |
 | `DELETE /api/v1/meetings/:date/talks/:position` (write) | bishopric, clerk | `speaker` (the current one, required), `dry_run` (`true`) |
 | `PUT /api/v1/meetings/:date/songs` (write) | bishopric, music | `songs` (required: an object of song type to hymn number, title, a list of them, or `null`), `dry_run` (`true`) |
 | `POST /api/v1/meetings` (write) | bishopric, clerk, music | `date` and `meeting_type` (required, no default), `scheduler` (see below), `dry_run` (`true`) |
@@ -203,6 +204,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `delete_meeting` (write, destructive) | `DELETE /api/v1/meetings/:date` | bishopric, clerk |
 | `add_talk` (write) | `POST /api/v1/meetings/:date/talks` | bishopric, clerk |
 | `update_talk` (write) | `PATCH /api/v1/meetings/:date/talks/:position` | bishopric, clerk |
+| `move_talk` (write) | `POST /api/v1/meetings/:date/talks/:position/move` | bishopric, clerk |
 | `remove_talk` (write, destructive) | `DELETE /api/v1/meetings/:date/talks/:position` | bishopric, clerk |
 | `set_songs` (write, destructive) | `PUT /api/v1/meetings/:date/songs` | bishopric, music |
 
@@ -212,13 +214,16 @@ with `null`, as the API does. `remove_talk`, `set_songs` and `delete_meeting`, w
 destructive so clients can ask before calling them.
 
 **Talks** are found by their position in the program, as `GET /api/v1/meetings/:date` lists them, since the API
-returns no ids. Positions shift when a talk is removed, so changing or removing a talk also needs `speaker`, the name
+returns no ids. Positions shift when a talk is moved or removed, so changing, moving or removing a talk also needs `speaker`, the name
 of its current speaker (ignoring case and extra spaces); a different speaker there means the client's view is stale,
 and the write is refused with `409 conflict`. A date with no meeting is `404`, since a talk can't create a meeting
 (it needs a type), and so is a position with no talk.
 
 - Adding puts the talk at the end of the program. Adding a speaker already on the meeting changes nothing.
 - Updating changes only the fields given; `null` (or an empty string) empties a topic or purpose.
+- Moving puts the talk at `new_position`, and the talks in between shift one place to make room, as dragging a talk
+  on the meeting page does. The answer's `meeting`, in a preview too, shows the new order. Moving a talk to where it
+  already is changes nothing.
 - Removing moves the later talks up one place, and the answer's `meeting` shows the new order. A repeated removal
   finds a different speaker or no talk in that position, so it never removes a second talk.
 - A change that sets a speaker reports `member_match`: whether the name matches `"one"` of the unit's members,

@@ -16,6 +16,7 @@ module EdifyMcp
       Tools::DeleteMeeting,
       Tools::AddTalk,
       Tools::UpdateTalk,
+      Tools::MoveTalk,
       Tools::RemoveTalk,
       Tools::SetSongs,
     ].freeze
