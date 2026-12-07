@@ -1,11 +1,11 @@
 module Talks
-  # The base for Talks::Add, Talks::Update and Talks::Remove, which change a meeting's talks for the API's talk
-  # endpoints and the MCP talk tools (docs/api.md, "Writes"). The caller has already checked the write scope and
+  # The base for Talks::Add, Talks::Update, Talks::Move and Talks::Remove, which change a meeting's talks for the API's
+  # talk endpoints and the MCP talk tools (docs/api.md, "Writes"). The caller has already checked the write scope and
   # TalkPolicy, and parsed the date.
   #
   # The API returns no ids, so a talk is found by its position in the meeting's program. Positions shift when a talk is
-  # removed, so changing or removing one also needs its current speaker's name; a different speaker means the client
-  # is working from a stale view, and the change is refused as a conflict.
+  # removed or moved, so changing, moving or removing one also needs its current speaker's name; a different speaker
+  # means the client is working from a stale view, and the change is refused as a conflict.
   class Write
     # @param user [User] the leader making the change
     # @param date [Date] the meeting's date

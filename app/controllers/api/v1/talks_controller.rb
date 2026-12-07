@@ -7,7 +7,7 @@ module Api
       # Marks a parameter that was given but is not usable, as distinct from one that was left out.
       INVALID = Object.new.freeze
 
-      before_action :require_write_scope!, only: %i[create update destroy]
+      before_action :require_write_scope!, only: %i[create update move destroy]
 
       # GET /api/v1/talks?speaker=smith&purpose=missionary&from=2025-01-01&to=2025-12-31&limit=50
       # The unit's talks, newest first, optionally narrowed by speaker (every word in the name), purpose (contains,
@@ -50,6 +50,15 @@ module Api
         write(::Talks::Update, position: position_param, speaker: params[:speaker], **fields)
       end
 
+      # POST /api/v1/meetings/2026-11-08/talks/2/move with speaker (the current one), and new_position, new_date or both
+      # Moves the talk in that position to new_position, in its meeting or in the meeting on new_date (at the end when
+      # new_position is left out). See Talks::Move.
+      def move
+        authorize ::Talk, :move?
+        write(::Talks::Move, position: position_param, speaker: params[:speaker], new_position: new_position_param,
+                             new_date: new_date_param)
+      end
+
       # DELETE /api/v1/meetings/2026-11-08/talks/2 with speaker (the current one)
       # Removes the talk in that position; the later talks move up. See Talks::Remove.
       def destroy
@@ -80,6 +89,25 @@ module Api
         raise InvalidRequest, "position must be a whole number from 1." unless position&.positive?
 
         position
+      end
+
+      # @return [Integer, nil] nil when left out
+      def new_position_param
+        return unless params.key?(:new_position)
+
+        # A JSON body gives a number; a form or query string gives digits.
+        new_position = params[:new_position]
+        new_position = integer_param(:new_position, nil) unless new_position.is_a?(::Integer)
+        raise InvalidRequest, "new_position must be a whole number from 1." unless new_position&.positive?
+
+        new_position
+      end
+
+      # @return [Date, nil] nil when left out
+      def new_date_param
+        return unless params.key?(:new_date)
+
+        parse_date(params[:new_date]) || raise(InvalidRequest, date_message(:new_date))
       end
 
       # @return [String, nil, INVALID] the squished text, nil when absent, or INVALID
