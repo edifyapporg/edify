@@ -1,4 +1,8 @@
 Rails.application.routes.draw do
+  # 200 once the app has booted, 500 if it raises, with no sign-in: for uptime monitors and for checking Puma directly
+  # (see OPERATIONS.md). Production leaves it out of the logs (config.silence_healthcheck_path).
+  get "up", to: "rails/health#show", as: :rails_health_check
+
   draw :madmin
 
   authenticate :user, ->(u) { u.admin? } do
