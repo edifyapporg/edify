@@ -1,0 +1,14 @@
+<%# A meeting's page whose meeting was deleted, perhaps while the page was open (see MeetingsController#set_meeting). %>
+<div class="row">
+  <div class="col-md">
+    <h2 class="mt-md-4 mt-2"><strong>Meeting not found</strong></h2>
+  </div>
+</div>
+
+<hr/>
+
+<div class="alert alert-secondary" role="status">
+  This meeting no longer exists. Someone may have deleted it elsewhere.
+</div>
+
+<%= link_to "Go to meetings", meetings_path, class: "btn btn-outline-primary" %>

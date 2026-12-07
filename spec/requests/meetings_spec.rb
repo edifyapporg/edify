@@ -37,6 +37,31 @@ RSpec.describe "Meetings" do
   end
 
   # Deleting from the meetings page arrives as a Turbo stream request; these cover the HTML responses.
+  describe "GET /meetings/:id for a meeting that doesn't exist" do
+    let(:missing_id) { ::Meeting.maximum(:id).to_i + 1 }
+
+    it "says the meeting no longer exists, without a notice or a redirect" do
+      get meeting_path(missing_id)
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.body).to include("This meeting no longer exists.")
+      expect(flash).to be_empty
+    end
+
+    it "treats another unit's meeting the same way" do
+      other = units(:pleasant_forest).meetings.create!(date: Date.new(2027, 1, 31), meeting_type: :sacrament_meeting)
+
+      get meeting_path(other)
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.body).not_to include(other.date.to_s)
+    end
+
+    it "is still not found for other actions" do
+      expect { get edit_meeting_path(missing_id) }.to raise_error(::ActiveRecord::RecordNotFound)
+    end
+  end
+
   describe "DELETE /meetings/:id" do
     it "returns to the meetings list after deleting a meeting without talks" do
       delete meeting_path(meetings(:meeting_1))
