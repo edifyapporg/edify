@@ -257,8 +257,8 @@ RSpec.describe "Settings API tokens" do
       end
     end
 
-    context "when the user has since been removed from their unit" do
-      it "still lets them revoke their own token" do
+    context "when the user has since been removed from the unit" do
+      it "still lets the user revoke the token" do
         token = create_token(user)
         user.update!(unit: nil)
         login_as user, scope: :user

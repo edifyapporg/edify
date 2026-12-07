@@ -63,7 +63,7 @@ RSpec.describe "OAuth sign-in for MCP clients" do
       expect(response).to redirect_to(new_user_session_path)
     end
 
-    it "asks a signed-in leader to consent, naming the client and where they'll be sent" do
+    it "asks a signed-in leader to consent, naming the client and where the leader will be sent" do
       login_as user, scope: :user
       get oauth_authorization_path, params: authorize_params
 
@@ -136,7 +136,7 @@ RSpec.describe "OAuth sign-in for MCP clients" do
       expect(response).to have_http_status(:bad_request)
     end
 
-    it "emails the leader once they choose Allow, but not when they deny" do
+    it "emails the leader on choosing Allow, but not on choosing Deny" do
       login_as user, scope: :user
       get oauth_authorization_path, params: authorize_params
 
