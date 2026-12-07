@@ -55,7 +55,7 @@ RSpec.describe "Settings connected apps" do
       get settings_connected_apps_path
 
       guide = response.parsed_body.at_css("#connect_claude")
-      expect(guide.css("#api_capabilities tbody tr").size).to eq(9)
+      expect(guide.css("#api_capabilities tbody tr").size).to eq(12)
       expect(guide.text.squish).to include("Claude can change things only if you tick")
       expect(guide.text).not_to include("can't change anything")
     end

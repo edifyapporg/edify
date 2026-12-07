@@ -67,7 +67,7 @@ en:
   doorkeeper:
     scopes:
       read: "See your unit's members, talks, meetings and songs, as your role allows."
-      write: "Add, change and remove your unit's speakers, songs and meetings, as your role allows."
+      write: "Add, change and remove your unit's meetings, talks and songs, and pause members' speaking invitations, as your role allows."
       offline_access: "Stay connected until you disconnect it, or until it goes unused for 30 days."
   models:
     api_token:
