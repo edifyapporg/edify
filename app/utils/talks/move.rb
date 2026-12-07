@@ -47,11 +47,11 @@ module Talks
       talks.each.with_index(1) { |each_talk, place| each_talk.position = place }
     end
 
-    # acts_as_list shifts the talks in between, as when a talk is dragged on the meeting page, and saving refreshes open
-    # meeting pages. The positions pass through a duplicate on the way, which the deferred unique_meeting_id_position
-    # constraint allows until the transaction commits. Reloading shows the new order.
+    # acts_as_list shifts the talks in between, as when a talk is dragged on the meeting page, in one transaction with
+    # the talk's row locked, and saving refreshes open meeting pages. The bang form raises rather than quietly not
+    # saving, so a failed move is never logged or reported as done. Reloading shows the new order.
     def commit(talk)
-      ::Talk.transaction { talk.insert_at(new_position) }
+      talk.insert_at!(new_position)
       log("update", talk)
       meeting.talks.reload
     end
