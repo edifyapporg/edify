@@ -4,7 +4,11 @@
     <%= render 'shared/head' %>
   </head>
 
-  <body class="d-flex flex-column h-100">
+  <body class="d-flex flex-column h-100"
+        data-controller="bootstrap morph-guard"
+        data-action="turbo:morph@document->bootstrap#setUp
+                     turbo:before-morph-element->morph-guard#keepOpenForm
+                     turbo:before-morph-attribute->morph-guard#keepChosenTab">
     <main class="flex-shrink-0"> 
       <%= render 'shared/navbar' %>
       <%= render 'shared/notices' %>

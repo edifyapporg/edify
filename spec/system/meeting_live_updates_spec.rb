@@ -67,6 +67,17 @@ describe "Live updates to meeting pages", :js do
     expect(card).to have_css("button.nav-link.active", text: "Music")
   end
 
+  it "sets up the tooltips on a talk added elsewhere" do
+    meeting
+    visit meetings_path
+    wait_for_listening
+
+    change_elsewhere { meeting.talks.create!(speaker_name: "Bartell, Randal", member: members(:bartell_randal)) }
+
+    # Bootstrap moves a tooltip's title into data-bs-original-title when it sets the tooltip up.
+    expect(card).to have_css("a[data-bs-original-title='Visit member page']")
+  end
+
   it "removes a meeting deleted elsewhere from the meetings list" do
     meeting
     visit meetings_path
