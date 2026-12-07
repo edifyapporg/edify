@@ -157,7 +157,7 @@ describe "Live updates to meeting pages", :js do
 
   it "shows a talk added elsewhere on the talks list, keeping the viewer's search" do
     meeting
-    visit talks_path(q: { speaker_name_or_purpose_or_topic_cont: "Smith" })
+    visit talks_path(q: { speaker_name_or_purpose_or_topic_i_cont: "Smith" })
     wait_for_listening
 
     change_elsewhere do

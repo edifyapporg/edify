@@ -62,6 +62,21 @@ RSpec.describe "Members" do
     end
   end
 
+  describe "GET /members with a search" do
+    it "searches with a predicate that ignores case" do
+      get members_path
+
+      expect(response.body).to include('name="q[name_i_cont]"')
+    end
+
+    it "ignores case" do
+      get members_path(q: { name_i_cont: "BARTELL, randal" })
+
+      expect(response.body).to include("Bartell, Randal")
+      expect(response.body).not_to include("Predovic, Mohamed")
+    end
+  end
+
   describe "GET /members asking for a turbo stream" do
     let(:turbo_stream) { { "Accept" => "#{Mime[:turbo_stream]}, text/html" } }
 
