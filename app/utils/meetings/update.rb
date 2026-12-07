@@ -1,8 +1,9 @@
 module Meetings
   # Changes an existing meeting's type, scheduler or contributors, for PATCH /api/v1/meetings/:date and the
-  # update_meeting MCP tool. The caller has already checked the write scope and MeetingPolicy#update?, and parsed the
-  # date. (In the web app anyone in the unit may set the contributors, but only roles that can change a meeting can hold
-  # a token that writes, so the API needs no separate check for them.)
+  # update_meeting MCP tool. The caller has already checked the write scope and MeetingPolicy#update?, plus
+  # MeetingPolicy#change_scheduler? when a scheduler is given, and parsed the date. (In the web app anyone in the unit
+  # may set the contributors, but only roles that can change a meeting can hold a token that writes, so the API needs
+  # no separate check for them.)
   #
   # Only the fields given change. A contributor given as nil or blank text is cleared. A request that would change
   # nothing succeeds with no changes. The date can't change here: talks and songs take their date from the meeting, so

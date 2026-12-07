@@ -29,6 +29,12 @@ class MeetingPolicy < ApplicationPolicy
     user.meeting_deleter?
   end
 
+  # Changing an existing meeting's scheduler, the bishopric member who finds its speakers, through the API or MCP:
+  # the bishopric and clerks only, unlike its other details, so a music leader can't reassign speaker planning.
+  def change_scheduler?
+    user.meeting_deleter?
+  end
+
   def music?
     index?
   end

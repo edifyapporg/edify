@@ -137,6 +137,22 @@ RSpec.describe "API v1 meeting updates" do
         make_request(meeting_type: "testimony_meeting", dry_run: false)
         expect(meeting.reload.meeting_type).to eq("testimony_meeting")
       end
+
+      it "can't change the scheduler, so changes nothing in that request" do
+        make_request(scheduler: "unassigned", organist: "Sister Park", dry_run: false)
+
+        expect(response).to have_http_status(:forbidden)
+        expect(meeting.reload).to have_attributes(scheduler: user, organist_name: nil)
+      end
+    end
+
+    context "with a clerk" do
+      let(:user) { users(:sunny_clerk) }
+
+      it "may change the scheduler" do
+        make_request(scheduler: "unassigned", dry_run: false)
+        expect(meeting.reload.scheduler).to be_nil
+      end
     end
   end
 end

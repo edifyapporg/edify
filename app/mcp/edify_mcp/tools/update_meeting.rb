@@ -10,7 +10,8 @@ module EdifyMcp
         Changes the ward's meeting on a date: its type, its scheduler (the bishopric member responsible for finding
         its speakers), or who takes part: who presides and conducts, the chorister, the organist and the prayers. Only
         the fields given change; an empty string clears a contributor. The scheduler is "me", "unassigned", or a
-        bishopric member's name. The meeting's date can't change. It needs a bishopric, clerk or music role. With
+        bishopric member's name. The meeting's date can't change. It needs a bishopric, clerk or music role, and changing the scheduler needs a bishopric
+        or clerk role. With
         dry_run true (the default) nothing is
         saved: show the leader the preview, and call again with dry_run false only after the leader confirms.
       DESC
@@ -43,7 +44,9 @@ module EdifyMcp
         # @param fields [Hash] whichever of Meetings::Update::FIELDS were given; the schema allows no others
         def call(date:, server_context:, dry_run: true, **fields)
           arguments = { date: date, dry_run: dry_run, **fields }
-          write(server_context, arguments, record: ::Meeting, query: :update?) do |context|
+          # change_scheduler? (bishopric, clerk) is narrower than update?, so it covers both.
+          query = fields.key?(:scheduler) ? :change_scheduler? : :update?
+          write(server_context, arguments, record: ::Meeting, query: query) do |context|
             ::Meetings::Update.call(**context, dry_run: dry_run, **fields)
           end
         end

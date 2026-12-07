@@ -78,6 +78,22 @@ RSpec.describe "MCP update_meeting" do
     end
   end
 
+  context "with a music leader" do
+    let(:user) { users(:sunny_music) }
+
+    it "may change the contributors" do
+      update_meeting(organist: "Sister Park", dry_run: false)
+      expect(meeting.reload.organist_name).to eq("Sister Park")
+    end
+
+    it "can't change the scheduler" do
+      update_meeting(scheduler: "unassigned", dry_run: false)
+
+      expect(mcp_result["isError"]).to be(true)
+      expect(meeting.reload.scheduler).to eq(user)
+    end
+  end
+
   context "with a leader from another unit" do
     let(:user) { users(:pleasant_one) }
 

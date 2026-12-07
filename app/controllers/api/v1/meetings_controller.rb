@@ -62,6 +62,7 @@ module Api
       def update
         authorize ::Meeting, :update?
         fields = ::Meetings::Update::FIELDS.select { params.key?(it) }.index_with { params[it] }
+        authorize ::Meeting, :change_scheduler? if fields.key?(:scheduler)
         dry_run = dry_run?
         date = parse_date(params[:date])
         return invalid_request(date_message(:date)) unless date
