@@ -6,14 +6,10 @@ module Meetings
   # meeting already on the date is refused, not updated: a second request, perhaps with another type, is almost
   # certainly a mistake.
   #
-  # The scheduler is the bishopric member who finds speakers and is reminded when the meeting is short of them
-  # (CheckMeetingsAndNotify). Only the bishopric can be named, since speaker reminders go only to the bishopric. Left
-  # out, it follows the web form: the caller when in the bishopric, otherwise unassigned, so a music leader creating a
-  # meeting for its hymns doesn't become responsible for its speakers.
+  # The scheduler is the bishopric member who finds speakers (see Meetings::SchedulerChoice). Left out, it follows the
+  # web form: the caller when in the bishopric, otherwise unassigned, so a music leader creating a meeting for its hymns
+  # doesn't become responsible for its speakers.
   class Create
-    ME = "me".freeze
-    UNASSIGNED = "unassigned".freeze
-
     # @param user [User] the leader creating the meeting
     # @param date [Date]
     # @param meeting_type [Object] a Meeting.meeting_types name; anything else is refused
@@ -76,38 +72,8 @@ module Meetings
     # @return [Array(User, nil), Array(nil, String)] the scheduler, or nil and the message refusing the value
     def resolve_scheduler
       return [user.bishopric? ? user : nil, nil] if scheduler.nil?
-      return [nil, scheduler_message("scheduler must be text.")] unless scheduler.is_a?(::String)
 
-      wanted = scheduler.strip
-      return [nil, nil] if wanted.casecmp?(UNASSIGNED)
-      return me_as_scheduler if wanted.casecmp?(ME)
-
-      named_scheduler(wanted)
-    end
-
-    def me_as_scheduler
-      return [user, nil] if user.bishopric?
-
-      [nil, scheduler_message("Only bishopric members find speakers, so the scheduler can't be you.")]
-    end
-
-    def named_scheduler(wanted)
-      matches = candidates.select { it.name.casecmp?(wanted) }
-      return [matches.first, nil] if matches.one?
-      return [nil, scheduler_message("No bishopric member is named #{wanted}.")] if matches.empty?
-
-      [nil, "More than one bishopric member is named #{wanted}, so a name can't choose between them. Leave the " \
-            "meeting unassigned and choose its scheduler in Edify."]
-    end
-
-    def candidates
-      @candidates ||= unit.users.meeting_schedulers.alphabetical.to_a
-    end
-
-    def scheduler_message(problem)
-      names = candidates.map(&:name)
-      choices = [(%("#{ME}") if user.bishopric?), %("#{UNASSIGNED}"), *names].compact
-      "#{problem} Use #{choices.to_sentence(last_word_connector: ' or ')}."
+      ::Meetings::SchedulerChoice.new(user: user).resolve(scheduler)
     end
 
     def meeting_type_message
