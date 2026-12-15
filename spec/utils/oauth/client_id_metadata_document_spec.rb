@@ -108,6 +108,39 @@ RSpec.describe ::Oauth::ClientIdMetadataDocument do
       expect(application).to be_nil
     end
 
+    describe "#failure" do
+      subject(:resolver) { described_class.new(client_id) }
+
+      it "is nil after a success" do
+        resolver.application
+        expect(resolver.failure).to be_nil
+      end
+
+      it "is :unreachable when the document can't be fetched, so the leader can be asked to retry" do
+        allow(described_class::Fetcher).to receive(:call).and_raise(described_class::Fetcher::Error, "HTTP 503")
+        resolver.application
+        expect(resolver.failure).to eq(:unreachable)
+      end
+
+      it "is :invalid when the document's client_id doesn't match its URL" do
+        document[:client_id] = "https://claude.ai/someone-else"
+        resolver.application
+        expect(resolver.failure).to eq(:invalid)
+      end
+
+      it "is :invalid when the document isn't JSON" do
+        allow(described_class::Fetcher).to receive(:call).and_return("<html>")
+        resolver.application
+        expect(resolver.failure).to eq(:invalid)
+      end
+
+      it "is :invalid when the document's redirect URIs are rejected" do
+        document[:redirect_uris] = ["http://claude.ai/callback"]
+        resolver.application
+        expect(resolver.failure).to eq(:invalid)
+      end
+    end
+
     it "accepts loopback redirects, as Claude Code registers" do
       document[:redirect_uris] = ["http://localhost/callback", "http://127.0.0.1/callback"]
       expect(application.redirect_uris).to eq(["http://localhost/callback", "http://127.0.0.1/callback"])

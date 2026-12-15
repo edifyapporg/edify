@@ -9,7 +9,10 @@ module Oauth
   # - any `resource` other than the MCP endpoint (RFC 8707).
   #
   # Then it resolves the client's Client ID Metadata Document. This signed-in step is the only place Edify fetches
-  # one: the token and revoke endpoints, which anyone can call, only look up clients already resolved here.
+  # one: the token and revoke endpoints, which anyone can call, only look up clients already resolved here. A document
+  # that couldn't be fetched, with no saved copy to fall back on, gets a 503 page asking the leader to try again, since
+  # the client's site is probably having a passing outage. One that was fetched but can't be used is left to Doorkeeper,
+  # which answers invalid_client.
   #
   # The leader, not the client, decides whether a connection can write. A leader whose role can change something sees
   # a checkbox for it, ticked when the client asked for write. On Allow, the scopes granted are the ones requested, with
@@ -90,7 +93,12 @@ module Oauth
       client_id = params[:client_id]
       return unless ::Oauth::ClientIdMetadataDocument.client_id?(client_id)
 
-      ::Oauth::ClientIdMetadataDocument.new(client_id).application
+      document = ::Oauth::ClientIdMetadataDocument.new(client_id)
+      return if document.application || document.failure != :unreachable
+
+      render_unavailable "Couldn't reach #{::URI.parse(client_id).host}",
+                         "Edify couldn't look up the app that's asking to connect. Please try again in a few minutes.",
+                         status: :service_unavailable
     end
 
     def render_unavailable(title, message, status: :forbidden)
