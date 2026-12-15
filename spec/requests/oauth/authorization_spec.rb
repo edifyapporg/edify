@@ -106,6 +106,44 @@ RSpec.describe "OAuth sign-in for MCP clients" do
       expect(::Oauth::ClientIdMetadataDocument::Fetcher).not_to have_received(:call)
     end
 
+    context "when the client's document can't be used" do
+      before { login_as user, scope: :user }
+
+      it "asks the leader to try again when the client's site can't be reached" do
+        allow(::Oauth::ClientIdMetadataDocument::Fetcher).to receive(:call)
+          .and_raise(::Oauth::ClientIdMetadataDocument::Fetcher::Error, "HTTP 503")
+
+        get oauth_authorization_path, params: authorize_params
+
+        expect(response).to have_http_status(:service_unavailable)
+        expect(response.body).to include("Couldn&#39;t reach claude.ai", "try again in a few minutes")
+        expect(::OauthApplication.where(uid: client_id)).not_to exist
+      end
+
+      it "answers invalid_client when the document was fetched but is unusable" do
+        allow(::Oauth::ClientIdMetadataDocument::Fetcher).to receive(:call)
+          .and_return({ client_id: "https://claude.ai/someone-else", client_name: "Claude",
+                        redirect_uris: redirect_uris }.to_json)
+
+        get oauth_authorization_path, params: authorize_params
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(response.body).to include(::I18n.t("doorkeeper.errors.messages.invalid_client"))
+      end
+
+      it "still asks a saved client for consent when its refresh can't be fetched" do
+        authorization_code
+        allow(::Oauth::ClientIdMetadataDocument::Fetcher).to receive(:call)
+          .and_raise(::Oauth::ClientIdMetadataDocument::Fetcher::Error, "timeout")
+
+        travel(25.hours) { get oauth_authorization_path, params: authorize_params }
+
+        expect(::Oauth::ClientIdMetadataDocument::Fetcher).to have_received(:call).twice
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Claude")
+      end
+    end
+
     it "refuses an admin who is impersonating the leader, before fetching anything" do
       admin = users(:admin)
       login_as admin, scope: :user

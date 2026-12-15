@@ -11,6 +11,10 @@ module Oauth
   # checks apply: the document's client_id must equal the URL exactly, and the redirect URIs it lists are the only
   # ones Doorkeeper will accept for that client.
   #
+  # When no client can be produced, #failure says why, as the draft spec separates the two: a document that couldn't
+  # be retrieved is a passing failure worth retrying, and one that was retrieved but can't be used makes an invalid
+  # client.
+  #
   # @see https://datatracker.ietf.org/doc/html/draft-ietf-oauth-client-id-metadata-document-00
   class ClientIdMetadataDocument
     TRUSTED_HOSTS = %w[claude.ai chatgpt.com].freeze
@@ -63,11 +67,15 @@ module Oauth
       false
     end
 
-    attr_reader :client_id
+    # @return [Symbol, nil] why the last fetch produced nothing: :unreachable when the document couldn't be fetched
+    #   (a timeout, a network error, a non-200 response or an oversized body), :invalid when it was fetched but can't
+    #   be used. Nil when nothing was fetched or the fetch succeeded.
+    attr_reader :client_id, :failure
 
     # @param client_id [String] a URL for which .client_id? is true
     def initialize(client_id)
       @client_id = client_id
+      @failure = nil
     end
 
     # @return [OauthApplication, nil] the client, created or refreshed from its document as needed, or nil when it has
@@ -83,6 +91,8 @@ module Oauth
     end
 
     private
+
+    attr_writer :failure
 
     # A client saved before Edify added a scope is refreshed at once, so it may ask for that scope.
     def stale?(application)
@@ -104,6 +114,7 @@ module Oauth
       )
       return application if application.save
 
+      self.failure = :invalid
       log("its redirect URIs were rejected: #{application.errors.full_messages.to_sentence}")
       # The caller falls back to the last good copy, so it must not keep the rejected values.
       application.reload if application.persisted?
@@ -116,9 +127,15 @@ module Oauth
       problem = problem_with(metadata)
       return metadata unless problem
 
+      self.failure = :invalid
       log(problem)
       nil
-    rescue Fetcher::Error, ::JSON::ParserError => e
+    rescue ::JSON::ParserError => e
+      self.failure = :invalid
+      log("it is not JSON: #{e.message}")
+      nil
+    rescue Fetcher::Error => e
+      self.failure = :unreachable
       log("it could not be fetched: #{e.message}")
       nil
     end
