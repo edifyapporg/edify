@@ -51,7 +51,8 @@ RSpec.describe "OAuth sign-in for MCP clients" do
         "token_endpoint_auth_methods_supported" => ["none"],
         "grant_types_supported" => %w[authorization_code refresh_token],
         "scopes_supported" => %w[read offline_access write],
-        "client_id_metadata_document_supported" => true
+        "client_id_metadata_document_supported" => true,
+        "authorization_response_iss_parameter_supported" => true
       )
       expect(response.parsed_body).not_to have_key("registration_endpoint")
     end
@@ -134,6 +135,21 @@ RSpec.describe "OAuth sign-in for MCP clients" do
       get oauth_authorization_path, params: authorize_params(resource: "//www.example.com/mcp")
 
       expect(response).to have_http_status(:bad_request)
+    end
+
+    it "names Edify as the issuer when sending the leader back on Allow or Deny (RFC 9207)" do
+      get oauth_authorization_server_metadata_path
+      issuer = response.parsed_body.fetch("issuer")
+      login_as user, scope: :user
+
+      post oauth_authorization_path, params: authorize_params
+      allowed = ::Rack::Utils.parse_query(::URI.parse(response.location).query)
+      expect(allowed).to include("code" => be_present, "state" => "xyz", "iss" => issuer)
+      expect(response.location).to start_with("#{redirect_uri}?")
+
+      delete oauth_authorization_path, params: authorize_params
+      denied = ::Rack::Utils.parse_query(::URI.parse(response.location).query)
+      expect(denied).to include("error" => "access_denied", "state" => "xyz", "iss" => issuer)
     end
 
     it "emails the leader on choosing Allow, but not on choosing Deny" do

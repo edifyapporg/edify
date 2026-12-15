@@ -15,6 +15,9 @@ module Oauth
   # a checkbox for it, ticked when the client asked for write. On Allow, the scopes granted are the ones requested, with
   # write added or removed to match the checkbox. RFC 6749 lets the token carry scopes other than those requested, and
   # the token response names them. Other leaders are never granted write.
+  #
+  # Every redirect back to the client, Allow or Deny, names Edify as the issuer in an `iss` parameter (RFC 9207), so a
+  # client that talks to several authorization servers can tell which one answered and isn't fooled by a mix-up attack.
   class AuthorizationsController < ::Doorkeeper::AuthorizationsController
     layout "application"
 
@@ -22,6 +25,18 @@ module Oauth
                   :resolve_client_metadata_document, only: [:new, :create]
 
     private
+
+    # Doorkeeper's last step, which either redirects to the client or renders. Only a plain query redirect gets `iss`:
+    # Edify issues codes, never fragment responses, and a form_post response carries its parameters in the form.
+    def redirect_or_render(auth)
+      return super unless auth.redirectable? && !::Doorkeeper.config.api_only && !pre_auth.form_post_response?
+
+      uri = auth.redirect_uri
+      return super if ::URI.parse(uri).fragment
+
+      redirect_to ::Doorkeeper::OAuth::Authorization::URIBuilder.uri_with_query(uri, iss: request.base_url),
+                  allow_other_host: true
+    end
 
     # Doorkeeper's hook after a code is issued. Denials and token refreshes never reach it.
     def after_successful_authorization(context)
