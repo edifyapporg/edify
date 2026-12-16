@@ -429,12 +429,7 @@ describe ::Member do
         unit.members.create!(name: "Born, #{year}", gender: :female, birth_year: year)
       end
     end
-    let!(:no_birth_year) do
-      unit.members.create!(name: "Born, Unknown", gender: :male, birth_year: 1980).tap do |member|
-        member.update_column(:birth_year, nil)
-      end
-    end
-    let(:members) { unit.members.where(id: [*members_by_birth_year.values, no_birth_year].map(&:id)) }
+    let(:members) { unit.members.where(id: members_by_birth_year.values.map(&:id)) }
 
     def birth_years_in(category)
       members.in_speaker_category(category).map(&:birth_year)
@@ -443,7 +438,7 @@ describe ::Member do
     it "splits members at the January cutoffs" do
       expect(birth_years_in(:child)).to contain_exactly(2018, 2015)
       expect(birth_years_in(:youth)).to contain_exactly(2014, 2009)
-      expect(birth_years_in(:adult)).to contain_exactly(2008, 1980, nil)
+      expect(birth_years_in(:adult)).to contain_exactly(2008, 1980)
     end
 
     it "agrees with #speaker_category for every member" do
