@@ -55,14 +55,6 @@ describe ::Members::DuplicateFinder do
     expect(pairs.size).to eq(1)
   end
 
-  it "ignores members with no birth year rather than grouping them together" do
-    a = create_member("Ghost, Sam", birthdate: "1975-05-05")
-    b = create_member("Ghost, Sam Riley", birthdate: "1975-05-05")
-    [a, b].each { |member| member.update_column(:birth_year, nil) }
-
-    expect(pairs).to be_empty
-  end
-
   it "excludes pairs that have been dismissed" do
     a = create_member("Park, Nicole", birthdate: "1988-08-08")
     b = create_member("Park, Nicole Reese", birthdate: "1988-08-08")

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -198,7 +198,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
     t.bigint "unit_id"
     t.datetime "updated_at", null: false
     t.boolean "baptized"
-    t.integer "birth_year"
+    t.integer "birth_year", null: false
     t.index ["unit_id", "name", "birth_year"], name: "index_members_on_unit_id_and_name_and_birth_year", unique: true
     t.index ["unit_id"], name: "index_members_on_unit_id"
   end
