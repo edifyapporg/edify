@@ -1,0 +1,46 @@
+<%# locals: (talk:) %>
+
+<%# The talk's frame and data-id are the ones the talk's edit form and drag to reorder use. %>
+<%= turbo_frame_tag "meeting_#{talk.meeting_id}_talk_#{talk.id}", data: { id: talk.id } do %>
+  <div class="d-flex align-items-center gap-2 py-2 border-bottom">
+    <% if policy(talk).move? %>
+      <span class="handle text-muted px-1" title="Drag to reorder"><%= fa_icon("grip-vertical") %></span>
+    <% end %>
+    <div class="flex-grow-1">
+      <div class="fw-semibold">
+        <% if current_user.access_to_lcr? && talk.member_id? %>
+          <%= link_to fa_icon("person"), member_path(talk.member_id), target: "_top",
+                      data: { "bs-toggle" => "tooltip" }, title: "Visit member page" %>
+        <% end %>
+        <%= talk.speaker_name %>
+        <% if current_user.access_to_lcr? && talk.meeting.not_yet_occurred? %>
+          <%= speaker_reminder_link(talk, class: "ms-1") %>
+        <% end %>
+      </div>
+      <% details = [talk.purpose, (%("#{talk.topic}") if talk.topic?)].compact_blank %>
+      <% if details.any? %>
+        <div class="small text-body-secondary"><%= details.join(" · ") %></div>
+      <% end %>
+    </div>
+    <% if policy(talk).update? || policy(talk).destroy? %>
+      <div class="dropdown">
+        <button type="button" class="btn btn-link text-body-secondary btn-touch" data-bs-toggle="dropdown"
+                aria-expanded="false" aria-label="Talk actions for <%= talk.speaker_name %>">
+          <%= fa_icon("ellipsis-v") %>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <% if policy(talk).update? %>
+            <li><%= link_to "Edit", edit_meeting_talk_path(talk.meeting_id, talk), class: "dropdown-item" %></li>
+          <% end %>
+          <% if policy(talk).destroy? %>
+            <li>
+              <%= button_to "Delete", meeting_talk_path(talk.meeting_id, talk), method: :delete,
+                                                                               class: "dropdown-item text-danger",
+                                                                               form: { data: { turbo_confirm: "Delete this talk?" } } %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+<% end %>

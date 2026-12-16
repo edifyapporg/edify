@@ -1,0 +1,30 @@
+<%# locals: (meeting:) %>
+
+<%# Saving a role replaces this section (see ApplicationController#meeting_page_stream). Each role's frame is the one
+    its inline edit form (meetings/edit_contributors) replaces. %>
+<% progress = meeting.program_progress %>
+<section id="<%= dom_id(meeting, :page_program) %>" class="mb-4" aria-label="Program">
+  <div class="d-flex align-items-center border-bottom pb-2">
+    <%= render "meetings/page/section_heading",
+               meeting: meeting, title: "Program", progress: progress,
+               summary: "#{progress.have} of #{progress.need} assigned" %>
+  </div>
+  <% Meeting::CONTRIBUTOR_TITLES.each do |attribute, title| %>
+    <%= turbo_frame_tag dom_id(meeting, "contributors_#{attribute}") do %>
+      <div class="d-flex align-items-center gap-2 py-2 border-bottom">
+        <div class="text-body-secondary flex-shrink-0 page-row-label"><%= title %></div>
+        <div class="flex-grow-1">
+          <% if (name = meeting.public_send(attribute)).present? %>
+            <%= name %>
+          <% else %>
+            <span class="text-warning-emphasis">Not assigned</span>
+          <% end %>
+        </div>
+        <% if policy(meeting).edit_contributors? %>
+          <%= link_to fa_icon("pencil-alt"), edit_contributors_meeting_path(meeting),
+                      class: "btn btn-link text-body-secondary btn-touch", aria: { label: "Edit #{title}" } %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+</section>

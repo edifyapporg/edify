@@ -1,5 +1,11 @@
 <h1>Edit Meeting</h1>
 
-<%= turbo_frame_tag dom_id(@meeting) do %>
+<%# From the meeting's card on the meetings list, the form opens in the card's frame. From the meeting's page, it opens
+    on this page instead, and saving goes back to the meeting's page (see MeetingsController#update). %>
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag dom_id(@meeting) do %>
+    <%= render 'form', meeting: @meeting %>
+  <% end %>
+<% else %>
   <%= render 'form', meeting: @meeting %>
 <% end %>

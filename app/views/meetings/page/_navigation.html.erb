@@ -1,0 +1,23 @@
+<%# locals: (meeting:) %>
+
+<%# Back to the list, and steps to the unit's meetings either side of this one, so several weeks can be planned
+    without going back to the list. %>
+<% earlier = meeting.previous_meeting %>
+<% later = meeting.next_meeting %>
+<nav aria-label="Meeting navigation" class="d-flex align-items-center gap-2 mt-2">
+  <%= link_to meetings_path, class: "btn btn-link btn-touch ps-0 me-auto text-decoration-none" do %>
+    <%= fa_icon("chevron-left") %> Meetings
+  <% end %>
+  <% if earlier %>
+    <%= link_to meeting_path(earlier), class: "btn btn-outline-primary rounded-pill btn-touch",
+                                       aria: { label: "Earlier meeting, #{l(earlier.date, format: :weekday_and_full_date)}" } do %>
+      <%= fa_icon("chevron-left") %> <%= l(earlier.date, format: :day_and_month) %>
+    <% end %>
+  <% end %>
+  <% if later %>
+    <%= link_to meeting_path(later), class: "btn btn-outline-primary rounded-pill btn-touch",
+                                     aria: { label: "Later meeting, #{l(later.date, format: :weekday_and_full_date)}" } do %>
+      <%= l(later.date, format: :day_and_month) %> <%= fa_icon("chevron-right") %>
+    <% end %>
+  <% end %>
+</nav>

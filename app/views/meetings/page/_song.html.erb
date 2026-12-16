@@ -1,0 +1,29 @@
+<%# locals: (song:) %>
+
+<%# The song's frame is the one its edit form replaces. %>
+<%= turbo_frame_tag "meeting_#{song.meeting_id}_song_#{song.id}", data: { id: song.id } do %>
+  <div class="d-flex align-items-center gap-2 py-2 border-bottom">
+    <div class="text-body-secondary flex-shrink-0 page-row-label"><%= song.song_type.humanize %></div>
+    <div class="flex-grow-1"><%= song.title %></div>
+    <% if policy(song).update? || policy(song).destroy? %>
+      <div class="dropdown">
+        <button type="button" class="btn btn-link text-body-secondary btn-touch" data-bs-toggle="dropdown"
+                aria-expanded="false" aria-label="Song actions for <%= song.song_type.humanize(capitalize: false) %>">
+          <%= fa_icon("ellipsis-v") %>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <% if policy(song).update? %>
+            <li><%= link_to "Edit", edit_meeting_song_path(song.meeting_id, song), class: "dropdown-item" %></li>
+          <% end %>
+          <% if policy(song).destroy? %>
+            <li>
+              <%= button_to "Delete", meeting_song_path(song.meeting_id, song), method: :delete,
+                                                                               class: "dropdown-item text-danger",
+                                                                               form: { data: { turbo_confirm: "Delete this song?" } } %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+<% end %>

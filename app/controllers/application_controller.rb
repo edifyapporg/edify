@@ -16,6 +16,26 @@ class ApplicationController < ActionController::Base
   helper_method :user_assigned_to_unit?
   helper_method :user_needs_onboarding?
 
+  # The parts of a meeting's page (meetings/show) that a change re-renders: the whole page, or only its music list or
+  # program section. Keys are the prefixes of their element ids.
+  MEETING_PAGE_PARTS = {
+    page: "meetings/page",
+    page_music: "meetings/page/music_list",
+    page_program: "meetings/page/program",
+  }.freeze
+
+  # Re-renders part of a meeting's page after a change made on it, so its section statuses stay current. Other pages,
+  # such as the meetings list, have no such element and ignore it. It reads the meeting afresh, since the change may
+  # have loaded or memoized its talks or songs before saving.
+  # @param meeting [Meeting]
+  # @param part [Symbol] a key of MEETING_PAGE_PARTS
+  def meeting_page_stream(meeting, part: :page)
+    meeting = ::Meeting.find(meeting.id)
+    part = :page unless meeting.planned_by_ward? # A conference's page has no sections.
+    turbo_stream.replace(helpers.dom_id(meeting, part), partial: MEETING_PAGE_PARTS.fetch(part),
+                                                        locals: { meeting: meeting })
+  end
+
   def container_class
     @container_class || "container"
   end

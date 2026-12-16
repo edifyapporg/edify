@@ -130,9 +130,16 @@ en:
     home:
       index:
         access_pending: "Your request for access to %{unit_name} is pending. You will receive a notification when access is approved."
+    meetings:
+      page:
+        planned_elsewhere:
+          stake_conference: "The stake plans the talks, music and program for stake conference, so there is nothing to schedule here."
+          general_conference: "The Church plans general conference, so there is nothing to schedule here."
   date:
     formats:
       rfc822: "%d %b %Y"
       american: "%-m/%-d/%Y"
       month_and_day: "%B %-d"
       day_and_date: "%A, %B %-d"
+      day_and_month: "%-d %b"
+      weekday_and_full_date: "%A, %B %-d, %Y"

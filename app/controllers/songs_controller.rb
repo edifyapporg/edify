@@ -56,17 +56,19 @@ class SongsController < ApplicationController
 
     respond_to do |format|
       format.turbo_stream do
-        render turbo_stream: turbo_stream.remove("meeting_#{@song.meeting.id}_song_#{@song.id}")
+        render turbo_stream: [turbo_stream.remove("meeting_#{@song.meeting.id}_song_#{@song.id}"),
+                              meeting_page_stream(@meeting, part: :page_music)]
       end
     end
   end
 
   private
 
-  # Shows the meeting's songs again, so a song just added, or one whose type changed, takes its place in program order.
+  # Shows the meeting's songs again, on its card on the meetings list and on its page, whichever is open, so a song just
+  # added, or one whose type changed, takes its place in program order.
   def songs_in_program_order_stream
-    turbo_stream.update("meeting_#{@meeting.id}_songs",
-                        partial: "songs/song", collection: @meeting.songs.reload)
+    [turbo_stream.update("meeting_#{@meeting.id}_songs", partial: "songs/song", collection: @meeting.songs.reload),
+     meeting_page_stream(@meeting, part: :page_music)]
   end
 
   def set_meeting

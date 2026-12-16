@@ -303,6 +303,29 @@ describe ::Meeting do
     end
   end
 
+  describe "#previous_meeting and #next_meeting" do
+    let(:unit) { units(:sunny_hills) }
+    # Later than any fixture, so the meetings either side are the ones made here.
+    let!(:first) { unit.meetings.create!(date: Date.new(2040, 3, 4), meeting_type: :sacrament_meeting) }
+    let!(:middle) { unit.meetings.create!(date: Date.new(2040, 3, 11), meeting_type: :stake_conference) }
+    let!(:last) { unit.meetings.create!(date: Date.new(2040, 3, 18), meeting_type: :sacrament_meeting) }
+
+    before { units(:pleasant_forest).meetings.create!(date: Date.new(2040, 3, 14), meeting_type: :sacrament_meeting) }
+
+    it "finds the unit's meetings either side by date, whatever their type" do
+      expect(middle.previous_meeting).to eq(first)
+      expect(middle.next_meeting).to eq(last)
+    end
+
+    it "ignores other units' meetings" do
+      expect(last.previous_meeting).to eq(middle)
+    end
+
+    it "is nil past the unit's last meeting" do
+      expect(last.next_meeting).to be_nil
+    end
+  end
+
   describe ".occurring_between" do
     let(:unit) { units(:sunny_hills) }
 

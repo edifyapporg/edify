@@ -1,0 +1,35 @@
+<%# locals: (meeting:) %>
+
+<header class="d-flex align-items-start gap-2 mt-2 mb-3">
+  <div class="flex-grow-1">
+    <h1 class="h3 mb-1"><%= meeting.meeting_type.humanize %></h1>
+    <div class="text-body-secondary"><%= l(meeting.date, format: :weekday_and_full_date) %></div>
+    <% if (progress = meeting.scheduler_progress) %>
+      <div class="mt-1">
+        <% if meeting.scheduler %>
+          <%= progress_cell(progress, "Scheduler: #{meeting.scheduler.name}") %>
+        <% else %>
+          <% unassigned = policy(meeting).change_scheduler? ? link_to("Unassigned", edit_meeting_path(meeting), title: "Choose who finds this meeting's speakers") : "Unassigned" %>
+          <%= progress_cell(progress, "Scheduler", emphasis: unassigned) %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  <% if policy(meeting).update? %>
+    <div class="dropdown">
+      <button type="button" class="btn btn-outline-secondary btn-touch" data-bs-toggle="dropdown" aria-expanded="false"
+              aria-label="Meeting actions">
+        <%= fa_icon("ellipsis-v") %>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><%= link_to "Edit meeting", edit_meeting_path(meeting), class: "dropdown-item" %></li>
+        <% if policy(meeting).destroy? %>
+          <li>
+            <%= button_to "Delete meeting", meeting_path(meeting), method: :delete, class: "dropdown-item text-danger",
+                                                                   form: { data: { turbo_confirm: "Delete this meeting?" } } %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</header>

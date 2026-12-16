@@ -1,0 +1,12 @@
+<%# locals: (meeting:) %>
+
+<section class="mb-4" aria-label="Music">
+  <%= render "meetings/page/music_list", meeting: meeting %>
+  <%# Outside the list, so adding a song doesn't close the form: it clears, ready for the next song. %>
+  <% if policy(::Song).create? %>
+    <%= turbo_frame_tag "new_meeting_#{meeting.id}_song" do %>
+      <%= link_to fa_icon("plus", text: " Add song"), new_meeting_song_path(meeting),
+                  class: "btn btn-outline-primary btn-touch mt-2" %>
+    <% end %>
+  <% end %>
+</section>

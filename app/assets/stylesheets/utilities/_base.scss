@@ -3,3 +3,14 @@
 .w-max-700 {
   max-width: 700px;
 }
+
+// At least 44 px square, so a button is easy to tap on a phone.
+.btn-touch {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+// The label column of a meeting page's song and program rows, wide enough for "Opening prayer".
+.page-row-label {
+  width: 8.5rem;
+}

@@ -1,0 +1,23 @@
+<%# locals: (meeting:) %>
+
+<% progress = meeting.talks_progress %>
+<section class="mb-4" aria-label="Talks">
+  <div class="d-flex align-items-center border-bottom pb-2">
+    <%= render "meetings/page/section_heading",
+               meeting: meeting, title: "Talks", progress: progress,
+               summary: progress.not_applicable? ? pluralize(meeting.talk_count, "speaker") : "#{progress.have} of #{progress.need} speakers" %>
+  </div>
+  <%= turbo_frame_tag "meeting_#{meeting.id}_talks",
+                      data: { controller: :drag, "drag-url-value" => "/meetings/#{meeting.id}/talks/:id/move" } do %>
+    <%= render partial: "meetings/page/talk", collection: meeting.talks, as: :talk %>
+  <% end %>
+  <% if meeting.talks.empty? %>
+    <p class="text-body-secondary py-2 mb-0">No speakers yet</p>
+  <% end %>
+  <% if policy(::Talk).create? %>
+    <%= turbo_frame_tag "new_meeting_#{meeting.id}_talk" do %>
+      <%= link_to fa_icon("plus", text: " Add talk"), new_meeting_talk_path(meeting),
+                  class: "btn btn-outline-primary btn-touch mt-2" %>
+    <% end %>
+  <% end %>
+</section>
