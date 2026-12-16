@@ -9,7 +9,7 @@ module Api
 
       # GET /api/v1/members?q=smith&limit=25
       # Members of the user's unit whose name contains every word of `q`, alphabetically, from the same roster as the
-      # members page. Returns name, gender, age group and any pause in effect (MemberSerializer).
+      # members page. Returns name, gender, age group, band and any pause in effect (MemberSerializer).
       def index
         authorize ::Member, :index?
 

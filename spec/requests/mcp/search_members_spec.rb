@@ -13,6 +13,9 @@ RSpec.describe "MCP search_members" do
                             phone_number: "303-555-0100", email: "member@example.com", **attributes)
   end
 
+  # Pins the bands in the exact responses below: on this date, born 1980 is "40s".
+  around { |example| travel_to(Date.new(2026, 6, 15)) { example.run } }
+
   before do
     host! "localhost"
     create_member("Zzsmith, John", gender: :male, paused_until: Date.current + 30, paused_on: Date.current - 2,
@@ -29,9 +32,9 @@ RSpec.describe "MCP search_members" do
       "query" => "zzsmith",
       "limit" => 25,
       "members" => [
-        { "name" => "Zzsmith, Ann", "gender" => "female", "group" => "youth", "paused_until" => nil,
-          "paused_on" => nil, "paused_by" => nil },
-        { "name" => "Zzsmith, John", "gender" => "male", "group" => "adult",
+        { "name" => "Zzsmith, Ann", "gender" => "female", "group" => "youth", "band" => "messengers_of_hope",
+          "paused_until" => nil, "paused_on" => nil, "paused_by" => nil },
+        { "name" => "Zzsmith, John", "gender" => "male", "group" => "adult", "band" => "40s",
           "paused_until" => (Date.current + 30).iso8601, "paused_on" => (Date.current - 2).iso8601,
           "paused_by" => users(:sunny_bishopric).name },
       ]
