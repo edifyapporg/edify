@@ -11,6 +11,24 @@ class Member < ApplicationRecord
   ADULT_MONTH = 6
   # What the API, MCP tools and leaders call each speaker category: "primary", not "child".
   AGE_GROUPS = { child: "primary", youth: "youth", adult: "adult" }.freeze
+  # Finer groups than AGE_GROUPS: the youth quorums and classes, and young adults. Each is a speaker category, narrowed
+  # to a gender and to the ages members turn this year. Building on the category keeps the June 1 cutoff in one place:
+  # those turning 18 are priests or Gatherers of Light until then. In order, finest first; `young_adults` spans both
+  # young-adult bands, so #band never returns it.
+  BANDS = {
+    "primary" => { category: :child },
+    "deacons" => { category: :youth, gender: :male, ages: 12..13 },
+    "teachers" => { category: :youth, gender: :male, ages: 14..15 },
+    "priests" => { category: :youth, gender: :male, ages: 16.. },
+    "builders_of_faith" => { category: :youth, gender: :female, ages: 12..13 },
+    "messengers_of_hope" => { category: :youth, gender: :female, ages: 14..15 },
+    "gatherers_of_light" => { category: :youth, gender: :female, ages: 16.. },
+    "young_adults_18_24" => { category: :adult, ages: ..24 },
+    "young_adults_25_29" => { category: :adult, ages: 25..29 },
+    "young_adults" => { category: :adult, ages: ..29 },
+  }.freeze
+  # From 30 on, each decade is a band named for it, such as "30s" or "70s".
+  DECADE_BAND = /\A([3-9]|[1-9]\d+)0s\z/
   # Limits on a name search, shared by the API and the MCP tools.
   SEARCH_QUERY_LENGTH = (2..100)
   SEARCH_DEFAULT_LIMIT = 25
@@ -63,6 +81,36 @@ class Member < ApplicationRecord
     else raise ArgumentError, "unknown speaker category: #{category.inspect}"
     end
   }
+
+  # Members in one band (see BANDS and DECADE_BAND), matching #band but filtered in SQL.
+  # @param band [String] such as "deacons", "young_adults" or "70s"
+  scope :in_band, lambda { |band|
+    definition = band_definition(band)
+    members = in_speaker_category(definition[:category])
+    members = members.where(gender: definition[:gender]) if definition[:gender]
+    members = members.where(birth_year: birth_years_turning(definition[:ages])) if definition[:ages]
+    members
+  }
+
+  # The category, gender and ages that make up a band.
+  # @param band [String]
+  # @return [Hash] with :category, and :gender and :ages where the band narrows them
+  def self.band_definition(band)
+    BANDS.fetch(band) do
+      decade = band.to_s[DECADE_BAND, 1]&.to_i&.*(10)
+      raise ArgumentError, "unknown band: #{band.inspect}" unless decade
+
+      { category: :adult, ages: decade..(decade + 9) }
+    end
+  end
+
+  # The birth years of those turning one of these ages this year.
+  # @param ages [Range]
+  # @return [Range]
+  def self.birth_years_turning(ages)
+    year = Date.current.year
+    (ages.end && (year - ages.end))..(ages.begin && (year - ages.begin))
+  end
 
   # Anyone born in or after this year is a child: they join the youth programs in January of the year they turn 12.
   # @return [Integer]
@@ -195,6 +243,16 @@ class Member < ApplicationRecord
     AGE_GROUPS.fetch(speaker_category)
   end
 
+  # The finest band the member belongs to, as .in_band names it: a youth quorum or class, a young-adult band or a
+  # decade. Nil without a birth year, which only an unsaved member can lack.
+  # @return [String, nil] such as "primary", "teachers", "young_adults_25_29" or "70s"
+  def band
+    return if birth_year.nil?
+
+    fine_band = BANDS.except("young_adults").find { |_band, definition| in_band_definition?(definition) }&.first
+    fine_band || "#{age_this_year / 10 * 10}s"
+  end
+
   # Which of the three groups a speaker is invited and prepared as. Each is asked to speak for a different
   # length and gets its own wording.
   # @return [Symbol] :child, :youth or :adult
@@ -222,6 +280,13 @@ class Member < ApplicationRecord
   end
 
   private
+
+  # @param definition [Hash] from .band_definition
+  def in_band_definition?(definition)
+    speaker_category == definition[:category] &&
+      (definition[:gender].nil? || gender.to_sym == definition[:gender]) &&
+      (definition[:ages].nil? || definition[:ages].cover?(age_this_year))
+  end
 
   def match_talks
     talks = unit.talks.where(speaker_name: name, member_id: nil)
