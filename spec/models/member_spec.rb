@@ -413,6 +413,13 @@ describe ::Member do
       expect(Member.new(birthdate: 15.years.ago).speaker_category).to eq(:youth)
     end
 
+    it "calls those turning 18 this year a youth until June 1, and an adult from then" do
+      member = Member.new(birth_year: 2008)
+
+      travel_to(Date.new(2026, 5, 31)) { expect(member.speaker_category).to eq(:youth) }
+      travel_to(Date.new(2026, 6, 1)) { expect(member.speaker_category).to eq(:adult) }
+    end
+
     it "calls everyone else an adult" do
       expect(Member.new(birthdate: 40.years.ago).speaker_category).to eq(:adult)
       expect(Member.new(birthdate: nil).speaker_category).to eq(:adult)
@@ -421,8 +428,7 @@ describe ::Member do
 
   describe ".in_speaker_category" do
     # On 2026-06-15, children were born in 2015 or later, and youth in 2009 through 2014.
-    around { |example| travel_to(Date.new(2026, 6, 15)) { example.run } }
-
+    let(:today) { Date.new(2026, 6, 15) }
     let(:unit) { units(:sunny_hills) }
     let!(:members_by_birth_year) do
       [2018, 2015, 2014, 2009, 2008, 1980].index_with do |year|
@@ -431,14 +437,25 @@ describe ::Member do
     end
     let(:members) { unit.members.where(id: members_by_birth_year.values.map(&:id)) }
 
+    around { |example| travel_to(today) { example.run } }
+
     def birth_years_in(category)
       members.in_speaker_category(category).map(&:birth_year)
     end
 
-    it "splits members at the January cutoffs" do
+    it "splits members at the January and June cutoffs" do
       expect(birth_years_in(:child)).to contain_exactly(2018, 2015)
       expect(birth_years_in(:youth)).to contain_exactly(2014, 2009)
       expect(birth_years_in(:adult)).to contain_exactly(2008, 1980)
+    end
+
+    context "when it is not yet June 1" do
+      let(:today) { Date.new(2026, 5, 31) }
+
+      it "keeps those turning 18 this year in the youth" do
+        expect(birth_years_in(:youth)).to contain_exactly(2014, 2009, 2008)
+        expect(birth_years_in(:adult)).to contain_exactly(1980)
+      end
     end
 
     it "agrees with #speaker_category for every member" do
