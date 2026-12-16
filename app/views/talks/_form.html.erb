@@ -3,9 +3,10 @@
 <div class="d-flex justify-content-center ">
   <div class="card bg-light my-4 w-100 border-primary" style="max-width: 700px;">
     <div class="card-body">
+      <%# The form submits within its own frame, so a speaker left blank is shown there. Saving answers with streams
+          that update the meetings list's card or the meeting's page, whichever is open. %>
       <%= form_with(model: [talk.meeting, talk],
                     data: {
-                      "turbo-frame" => dom_id(talk.meeting),
                       controller: "form escape-cancel",
                     }) do |form| %>
         <% if talk.errors.any? %>

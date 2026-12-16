@@ -1,0 +1,25 @@
+<%# locals: (meeting:) %>
+
+<% progress = meeting.talks_progress %>
+<section class="meeting-page-section" aria-label="Talks">
+  <%# More talks than a meeting needs count as needed: "3 of 3 speakers", not "3 of 2". %>
+  <%= render "meetings/page/section_heading",
+             meeting: meeting, title: "Talks", progress: progress, compact: true,
+             summary: if progress.not_applicable?
+                        pluralize(meeting.talk_count, "speaker")
+                      else
+                        "#{progress.have} of #{pluralize([progress.have, progress.need].max, 'speaker')}"
+                      end %>
+  <%= turbo_frame_tag "meeting_#{meeting.id}_talks",
+                      data: { controller: :drag, "drag-url-value" => "/meetings/#{meeting.id}/talks/:id/move" } do %>
+    <%= render partial: "meetings/page/talk", collection: meeting.talks, as: :talk %>
+  <% end %>
+  <% if meeting.talks.empty? %>
+    <div class="meeting-page-empty">No speakers yet</div>
+  <% end %>
+  <% if policy(::Talk).create? %>
+    <%= turbo_frame_tag "new_meeting_#{meeting.id}_talk" do %>
+      <%= link_to "+ Add talk", new_meeting_talk_path(meeting), class: "meeting-page-text-link fw-medium" %>
+    <% end %>
+  <% end %>
+</section>

@@ -39,7 +39,7 @@ describe "Live updates to meeting pages", :js do
 
     change_elsewhere { meeting.talks.create!(speaker_name: "Smith, Jane", topic: "Gratitude") }
 
-    expect(card).to have_text("Smith, Jane")
+    expect(find("##{ActionView::RecordIdentifier.dom_id(meeting, :page)}")).to have_text("Smith, Jane")
   end
 
   it "shows a talk added elsewhere on the meetings list, keeping a talk form the viewer has open" do
@@ -70,8 +70,9 @@ describe "Live updates to meeting pages", :js do
     end.to have_enqueued_job(::Turbo::Streams::BroadcastStreamJob).with(anything, content: a_string_including("request-id="))
   end
 
-  it "keeps the meeting tab the viewer chose" do
-    visit meeting_path(meeting)
+  it "keeps the meeting tab the viewer chose on the meetings list" do
+    meeting
+    visit meetings_path
     wait_for_listening
 
     within(card) { click_button "Music" }

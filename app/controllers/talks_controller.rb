@@ -39,10 +39,7 @@ class TalksController < ApplicationController
           redirect_to @talk, notice: t("controllers.talks_controller.created")
         end
 
-        format.turbo_stream do
-          render turbo_stream: turbo_stream.replace("meeting_#{@meeting.id}", partial: "meetings/meeting",
-                                                                              locals: { meeting: @meeting })
-        end
+        format.turbo_stream { render turbo_stream: meeting_streams }
       end
     else
       render :new, status: :unprocessable_content
@@ -57,10 +54,7 @@ class TalksController < ApplicationController
           redirect_to @talk, notice: t("controllers.talks_controller.updated")
         end
 
-        format.turbo_stream do
-          render turbo_stream: turbo_stream.replace("meeting_#{@meeting.id}", partial: "meetings/meeting",
-                                                                              locals: { meeting: @meeting })
-        end
+        format.turbo_stream { render turbo_stream: meeting_streams }
       end
     else
       render :edit, status: :unprocessable_content
@@ -77,7 +71,8 @@ class TalksController < ApplicationController
       end
 
       format.turbo_stream do
-        render turbo_stream: turbo_stream.remove("meeting_#{@talk.meeting.id}_talk_#{@talk.id}")
+        render turbo_stream: [turbo_stream.remove("meeting_#{@talk.meeting.id}_talk_#{@talk.id}"),
+                              meeting_page_stream(@meeting)]
       end
     end
   end
@@ -121,6 +116,12 @@ class TalksController < ApplicationController
   end
 
   private
+
+  # The meeting's card on the meetings list and its page, whichever is open.
+  def meeting_streams
+    [turbo_stream.replace("meeting_#{@meeting.id}", partial: "meetings/meeting", locals: { meeting: @meeting }),
+     meeting_page_stream(@meeting)]
+  end
 
   # A whole number, or what was sent, so Talks::Move refuses anything else; nil when none was sent.
   def new_position_param

@@ -14,6 +14,9 @@ class MeetingsController < ApplicationController
   # GET /meetings
   def index
     @meetings_view_object = ::MeetingsViewObject.new(@meetings, view_context, @pagy)
+    # "Show More" asks for the next page as a stream to append. Any other request gets the list itself, including Turbo
+    # following the redirect after a meeting is deleted from its page, which still asks for a stream.
+    render formats: :html unless params[:page]
   end
 
   # GET /meetings/1
@@ -54,10 +57,16 @@ class MeetingsController < ApplicationController
           redirect_to @meeting, notice: t("controllers.meetings_controller.updated")
         end
 
+        # From the meeting's card on the meetings list, the form is in the card's frame. From the meeting's page, it
+        # is on its own page (see meetings/edit), so the page is shown again.
         format.turbo_stream do
-          render turbo_stream: turbo_stream.replace(@meeting,
-                                                    partial: "meetings/meeting",
-                                                    locals: { meeting: @meeting })
+          if turbo_frame_request?
+            render turbo_stream: turbo_stream.replace(@meeting,
+                                                      partial: "meetings/meeting",
+                                                      locals: { meeting: @meeting })
+          else
+            redirect_to @meeting, notice: t("controllers.meetings_controller.updated")
+          end
         end
       end
     else
@@ -75,8 +84,14 @@ class MeetingsController < ApplicationController
         redirect_to meetings_url, notice: t("controllers.meetings_controller.destroyed")
       end
 
+      # The meeting's card on the meetings list deletes it from within the card's frame. Its page has nothing left to
+      # show, so it goes to the list.
       format.turbo_stream do
-        render turbo_stream: turbo_stream.remove(@meeting)
+        if turbo_frame_request?
+          render turbo_stream: turbo_stream.remove(@meeting)
+        else
+          redirect_to meetings_url, notice: t("controllers.meetings_controller.destroyed"), status: :see_other
+        end
       end
     end
   end
@@ -90,9 +105,10 @@ class MeetingsController < ApplicationController
     respond_to do |format|
       format.turbo_stream do
         if @meeting.update(meeting_program_member_params)
-          render turbo_stream: turbo_stream.replace(dom_id(@meeting, :contributors),
-                                                    partial: "meetings/contributors",
-                                                    locals: { meeting: @meeting })
+          render turbo_stream: [turbo_stream.replace(dom_id(@meeting, :contributors),
+                                                     partial: "meetings/contributors",
+                                                     locals: { meeting: @meeting }),
+                                meeting_page_stream(@meeting, part: :page_program)]
         else
           render :edit_contributors, status: :unprocessable_content
         end
@@ -115,10 +131,15 @@ class MeetingsController < ApplicationController
       format.html { redirect_to meetings_url, alert: message }
 
       # Shown just above the meeting's card, where the user clicked. Turbo replaces an earlier copy with the same id.
+      # From the meeting's page, which isn't in a frame, the page is shown again with the message.
       format.turbo_stream do
-        render turbo_stream: turbo_stream.before(@meeting, partial: "meetings/destroy_refused",
-                                                           locals: { meeting: @meeting, message: message }),
-               status: :unprocessable_content
+        if turbo_frame_request?
+          render turbo_stream: turbo_stream.before(@meeting, partial: "meetings/destroy_refused",
+                                                             locals: { meeting: @meeting, message: message }),
+                 status: :unprocessable_content
+        else
+          redirect_to @meeting, alert: message, status: :see_other
+        end
       end
     end
   end

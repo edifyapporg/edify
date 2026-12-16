@@ -1,0 +1,218 @@
+// The meeting page (meetings/_page and meetings/page/*). Its sizes come from the page's design; Bootstrap's grays are
+// the design's colors: $gray-700 #495057 for secondary text, $gray-600 #6c757d for labels, $gray-500 #adb5bd for drag
+// handles, $gray-200 #e9ecef for row dividers and $border-color #dee2e6 for borders.
+
+.meeting-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  line-height: 1.25;
+  // With the page container's 12 px, 16 px at each side.
+  padding: 4px 4px 16px;
+}
+
+.meeting-page-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+}
+
+// A control with no border, at least 44 px tall so it's easy to tap: the back link, "+ Add talk" and section links.
+.meeting-page-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.meeting-page-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid $border-color;
+  border-radius: 22px;
+  background: $white;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.meeting-page-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.meeting-page-date {
+  font-size: 16px;
+  color: $gray-700;
+}
+
+// Who plans a conference, in place of its sections.
+.meeting-page-note {
+  margin: 0;
+  font-size: 15px;
+  color: $gray-700;
+}
+
+.meeting-page-scheduler {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: $gray-700;
+
+  &.needs-attention {
+    color: $body-color;
+  }
+}
+
+// The meeting's ⋯ button, beside its heading.
+.meeting-page-menu-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid $border-color;
+  border-radius: 8px;
+  background: $white;
+  color: $gray-700;
+}
+
+// A row's ⋯ button.
+.meeting-page-icon-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: $gray-700;
+}
+
+.meeting-page-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.meeting-page-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border-bottom: 1px solid $border-color;
+
+  // Talks, whose heading row has no link at its end.
+  &.compact {
+    min-height: 36px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $gray-700;
+  }
+
+  .meeting-page-summary {
+    flex: 1;
+    font-size: 13px;
+    color: $gray-700;
+  }
+
+  .meeting-page-text-link {
+    padding: 0 4px;
+  }
+}
+
+.meeting-page-talk {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+  padding: 4px 0;
+  border-bottom: 1px solid $gray-200;
+}
+
+// The speaker and details, which take the row's free width and wrap within it.
+.meeting-page-talk-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.meeting-page-talk-name {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.meeting-page-talk-detail {
+  font-size: 13px;
+  color: $gray-600;
+}
+
+.meeting-page-handle {
+  flex: none;
+  color: $gray-500;
+  cursor: grab;
+}
+
+// A song or program role: its label, then its value.
+.meeting-page-row {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid $gray-200;
+  font-size: 15px;
+
+  // A row with a button at its end. The button keeps its 44 px tap area but overlaps the row's padding, so the row is
+  // barely taller than one without.
+  &.with-control {
+    grid-template-columns: 128px minmax(0, 1fr) auto;
+    align-items: center;
+
+    .meeting-page-icon-button {
+      margin: -10px 0;
+    }
+  }
+}
+
+.meeting-page-row-label {
+  font-size: 14px;
+  color: $gray-600;
+}
+
+.meeting-page-empty {
+  padding: 12px 0;
+  border-bottom: 1px solid $gray-200;
+  font-size: 15px;
+  color: $gray-600;
+}
+
+// A program role no one has been given yet: dark amber, which reads on white.
+.meeting-page-open-role {
+  font-weight: 600;
+  color: #7a4f00;
+}
+
+.meeting-page-view-only {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: $gray-200;
+  font-size: 12px;
+  font-weight: 600;
+  color: $gray-700;
+}

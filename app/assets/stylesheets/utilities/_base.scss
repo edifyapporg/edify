@@ -3,3 +3,9 @@
 .w-max-700 {
   max-width: 700px;
 }
+
+// At least 44 px square, so a button is easy to tap on a phone.
+.btn-touch {
+  min-width: 44px;
+  min-height: 44px;
+}

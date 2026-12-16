@@ -1,0 +1,223 @@
+require "rails_helper"
+
+# The meeting's page (meetings/show), where its talks, music and program are planned.
+RSpec.describe "Meeting page" do
+  before { login_as user, scope: :user }
+
+  let(:user) { users(:sunny_bishopric) }
+  let(:unit) { units(:sunny_hills) }
+  # Later than any fixture, so the meetings either side are the ones made here.
+  let(:date) { Date.new(2040, 3, 11) }
+  let(:meeting_type) { :sacrament_meeting }
+  let(:meeting) { unit.meetings.create!(date: date, meeting_type: meeting_type) }
+  let(:html) { response.parsed_body }
+  let(:page_element) { html.at_css("##{ActionView::RecordIdentifier.dom_id(meeting, :page)}") }
+
+  def headings
+    page_element.css(".meeting-page-section-heading").map { it.text.squish }
+  end
+
+  def heading_icons
+    page_element.css(".meeting-page-section-heading svg")
+  end
+
+  describe "GET /meetings/:id" do
+    it "shows the type, the full date and the Talks, Music and Program sections with their status" do
+      meeting.talks.create!(speaker_name: "Smith, Jane", purpose: "Youth Speaker", topic: "Gratitude")
+      meeting.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2")
+      meeting.update!(presider_name: "Example, Presider")
+
+      get meeting_path(meeting)
+
+      expect(page_element.at_css("h1").text).to eq("Sacrament meeting")
+      expect(page_element.text).to include("Sunday, 11 March 2040")
+      expect(headings).to eq(["Talks 1 of 2 speakers", "Music 1 song", "Program 1 of 6 assigned"])
+      expect(heading_icons.pluck("aria-label")).to all(eq("Needs attention"))
+      expect(page_element.text).to include('Youth Speaker · "Gratitude"')
+      expect(page_element.css(".meeting-page-open-role").map(&:text)).to all(eq("Not assigned"))
+    end
+
+    it "flags a meeting short of speakers that has no scheduler" do
+      get meeting_path(meeting)
+
+      scheduler = page_element.at_css(".meeting-page-scheduler")
+      expect(scheduler.text.squish).to eq("Scheduler Unassigned")
+      expect(scheduler.at_css("svg")["aria-label"]).to eq("Needs attention")
+    end
+
+    it "counts the songs, and says how many hymns are needed when there are none" do
+      get meeting_path(meeting)
+
+      expect(headings.second).to eq("Music None yet (3 hymns needed)")
+      expect(page_element.text).to include("No songs yet")
+    end
+
+    it "counts more speakers than needed as all needed" do
+      3.times { |i| meeting.talks.create!(speaker_name: "Smith, Speaker #{i}") }
+
+      get meeting_path(meeting)
+
+      expect(headings.first).to eq("Talks 3 of 3 speakers")
+    end
+
+    it "keeps the frames and ids that the inline forms and drag to reorder use" do
+      talk = meeting.talks.create!(speaker_name: "Smith, Jane")
+      song = meeting.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2")
+
+      get meeting_path(meeting)
+
+      expect(page_element.at_css("turbo-frame#meeting_#{meeting.id}_talks[data-controller='drag']")).to be_present
+      expect(page_element.at_css("turbo-frame#meeting_#{meeting.id}_talk_#{talk.id}[data-id='#{talk.id}'] .handle"))
+        .to be_present
+      expect(page_element.at_css("turbo-frame#new_meeting_#{meeting.id}_talk")).to be_present
+      expect(page_element.at_css("turbo-frame#meeting_#{meeting.id}_song_#{song.id}")).to be_present
+      expect(page_element.at_css("turbo-frame#new_meeting_#{meeting.id}_song")).to be_present
+      expect(page_element.at_css("turbo-frame#contributors_presider_name_meeting_#{meeting.id}")).to be_present
+    end
+
+    it "links to the unit's meetings either side of this one" do
+      earlier = unit.meetings.create!(date: date - 7, meeting_type: :testimony_meeting)
+      later = unit.meetings.create!(date: date + 7, meeting_type: :sacrament_meeting)
+
+      get meeting_path(meeting)
+
+      nav = page_element.at_css("nav[aria-label='Meeting navigation']")
+      expect(nav.at_css("a[href='#{meeting_path(earlier)}']").text.squish).to eq("4 Mar")
+      expect(nav.at_css("a[href='#{meeting_path(later)}']").text.squish).to eq("18 Mar")
+    end
+
+    it "leaves out the later button for the unit's last meeting" do
+      get meeting_path(meeting)
+
+      nav = page_element.at_css("nav[aria-label='Meeting navigation']")
+      expect(nav.css("a[aria-label^='Later meeting']")).to be_empty
+      expect(nav.css("a[aria-label^='Earlier meeting']").size).to eq(1)
+    end
+
+    context "when the meeting is a stake conference" do
+      let(:meeting_type) { :stake_conference }
+
+      it "says the stake plans it, with no sections" do
+        get meeting_path(meeting)
+
+        expect(page_element.text).to include("The stake plans the talks, music and program for stake conference")
+        expect(headings).to be_empty
+      end
+    end
+
+    context "when the meeting is a testimony meeting" do
+      let(:meeting_type) { :testimony_meeting }
+
+      it "shows that talks don't apply, with the dash" do
+        get meeting_path(meeting)
+
+        expect(headings.first).to eq("Talks 0 speakers")
+        expect(heading_icons.first["aria-label"]).to eq("Not applicable")
+      end
+    end
+
+    context "when the meeting has already happened" do
+      let(:date) { Date.current - 7 }
+
+      it "shows the sections without status icons" do
+        get meeting_path(meeting)
+
+        expect(headings.first).to eq("Talks 0 of 2 speakers")
+        expect(heading_icons).to be_empty
+      end
+    end
+
+    context "when the user can't change talks, songs or the meeting" do
+      let(:user) { users(:sunny_program) }
+
+      it "shows the same sections without handles, menus or add buttons" do
+        meeting.talks.create!(speaker_name: "Smith, Jane")
+        meeting.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2")
+
+        get meeting_path(meeting)
+
+        expect(headings.size).to eq(3)
+        expect(page_element.css(".handle, [data-bs-toggle='dropdown']")).to be_empty
+        expect(page_element.text).not_to include("Add talk")
+        expect(page_element.text).not_to include("Add song")
+      end
+
+      it "still lets the user fill in the program, as before" do
+        get meeting_path(meeting)
+
+        expect(page_element.css("a[href='#{edit_contributors_meeting_path(meeting)}']").size).to eq(6)
+      end
+    end
+  end
+
+  describe "changes made on the page" do
+    let(:stream_headers) { { "Accept" => "text/vnd.turbo-stream.html" } }
+
+    def stream_targets
+      Nokogiri::HTML.fragment(response.body).css("turbo-stream").map { [it["action"], it["target"]] }
+    end
+
+    it "re-renders the page when a talk is added" do
+      post meeting_talks_path(meeting), params: { talk: { speaker_name: "Smith, Jane" } }, headers: stream_headers
+
+      expect(stream_targets).to include(["replace", "page_meeting_#{meeting.id}"])
+    end
+
+    it "re-renders only the music list when a song is added, so the song form stays open" do
+      post meeting_songs_path(meeting), params: { song: { song_type: "opening_hymn", title: "Hymn #2" } },
+                                        headers: stream_headers
+
+      expect(stream_targets).to include(["replace", "page_music_meeting_#{meeting.id}"])
+      expect(stream_targets).not_to include(["replace", "page_meeting_#{meeting.id}"])
+    end
+
+    it "re-renders the whole page when a song is added to a conference, which has no music section" do
+      meeting.update!(meeting_type: :stake_conference)
+
+      post meeting_songs_path(meeting), params: { song: { song_type: "opening_hymn", title: "Hymn #2" } },
+                                        headers: stream_headers
+
+      expect(stream_targets).to include(["replace", "page_meeting_#{meeting.id}"])
+    end
+
+    it "re-renders the program section when a role is filled" do
+      patch update_contributors_meeting_path(meeting), params: { meeting: { presider_name: "Example, Presider" } },
+                                                       headers: stream_headers
+
+      expect(stream_targets).to include(["replace", "page_program_meeting_#{meeting.id}"])
+    end
+
+    it "goes back to the meeting's page after editing the meeting on its own page" do
+      patch meeting_path(meeting), params: { meeting: { meeting_type: "testimony_meeting" } }, headers: stream_headers
+
+      expect(response).to redirect_to(meeting_path(meeting))
+    end
+
+    it "still updates the card when the meeting is edited from its card on the list" do
+      patch meeting_path(meeting), params: { meeting: { meeting_type: "testimony_meeting" } },
+                                   headers: stream_headers.merge("Turbo-Frame" => "meeting_#{meeting.id}")
+
+      expect(stream_targets).to eq([["replace", "meeting_#{meeting.id}"]])
+    end
+
+    it "goes to the meetings list after deleting the meeting from its page" do
+      delete meeting_path(meeting), headers: stream_headers
+
+      expect(response).to redirect_to(meetings_url)
+      expect(response).to have_http_status(:see_other)
+      expect(Meeting.exists?(meeting.id)).to be(false)
+
+      get meetings_url, headers: stream_headers # as Turbo follows the redirect
+      expect(response.media_type).to eq("text/html")
+    end
+
+    it "stays on the meeting's page, with the reason, when a meeting with talks can't be deleted" do
+      meeting.talks.create!(speaker_name: "Smith, Jane")
+
+      delete meeting_path(meeting), headers: stream_headers
+
+      expect(response).to redirect_to(meeting_path(meeting))
+      expect(flash[:alert]).to eq("This meeting has talks. Delete them before deleting the meeting.")
+    end
+  end
+end
