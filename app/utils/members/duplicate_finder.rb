@@ -28,9 +28,7 @@ module Members
 
     # @return [Array<Members::DuplicatePair>]
     def call
-      # Members without a birth year are excluded: a nil birth year is an absence of
-      # data, not a match, so grouping them together would flag unrelated people.
-      unit.members.where.not(birth_year: nil).to_a
+      unit.members.to_a
           .group_by(&:birth_year)
           .each_value
           .flat_map { |members_sharing_birth_year| pairs_within(members_sharing_birth_year) }

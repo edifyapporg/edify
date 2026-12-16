@@ -50,13 +50,13 @@ class Member < ApplicationRecord
   after_save_commit :match_talks, :match_household_members
 
   # Members in one speaker category, matching #speaker_category but filtered in SQL. Both use the same birth-year
-  # cutoffs, so they cannot drift apart. A member with no birth year counts as an adult, as #speaker_category has it.
+  # cutoffs, so they cannot drift apart.
   # @param category [Symbol] :child, :youth or :adult
   scope :in_speaker_category, lambda { |category|
     case category
     when :child then where(birth_year: earliest_child_birth_year..)
     when :youth then where(birth_year: earliest_youth_birth_year...earliest_child_birth_year)
-    when :adult then where(birth_year: nil).or(where(birth_year: ...earliest_youth_birth_year))
+    when :adult then where(birth_year: ...earliest_youth_birth_year)
     else raise ArgumentError, "unknown speaker category: #{category.inspect}"
     end
   }
