@@ -26,7 +26,10 @@ RSpec.describe "API v1 members" do
   end
 
   describe "GET /api/v1/members" do
-    it "finds the unit's members by name, alphabetically, with name, gender, age group and any pause only" do
+    # Pins the bands in the exact responses below: on this date, born 1980 is "40s".
+    around { |example| travel_to(Date.new(2026, 6, 15)) { example.run } }
+
+    it "finds the unit's members by name, alphabetically, with name, gender, age group, band and any pause only" do
       make_request
 
       expect(response).to have_http_status(:ok)
@@ -34,9 +37,9 @@ RSpec.describe "API v1 members" do
         "query" => "zzsmith",
         "limit" => 25,
         "members" => [
-          { "name" => "Zzsmith, Ann", "gender" => "female", "group" => "youth", "paused_until" => nil,
-            "paused_on" => nil, "paused_by" => nil },
-          { "name" => "Zzsmith, John", "gender" => "male", "group" => "adult",
+          { "name" => "Zzsmith, Ann", "gender" => "female", "group" => "youth", "band" => "messengers_of_hope",
+            "paused_until" => nil, "paused_on" => nil, "paused_by" => nil },
+          { "name" => "Zzsmith, John", "gender" => "male", "group" => "adult", "band" => "40s",
             "paused_until" => (Date.current + 30).iso8601, "paused_on" => (Date.current - 2).iso8601,
             "paused_by" => users(:sunny_bishopric).name },
         ]
