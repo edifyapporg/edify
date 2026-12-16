@@ -130,6 +130,179 @@ describe ::Meeting do
     end
   end
 
+  describe "progress" do
+    let(:meeting) do
+      units(:sunny_hills).meetings.create!(date: date, meeting_type: meeting_type, scheduler: scheduler)
+    end
+    let(:date) { 3.days.from_now.to_date }
+    let(:meeting_type) { :sacrament_meeting }
+    let(:scheduler) { nil }
+
+    def add_talks(count)
+      count.times { |i| meeting.talks.create!(speaker_name: "Example, Speaker #{i}") }
+    end
+
+    describe "#scheduler_progress" do
+      let(:result) { meeting.scheduler_progress }
+
+      context "when the meeting has a scheduler" do
+        let(:scheduler) { users(:sunny_bishopric) }
+        it { expect(result).to be_done }
+      end
+
+      context "when the meeting needs a scheduler and has none" do
+        it { expect(result).to be_needs_attention }
+        it { expect(result.count).to be_nil }
+      end
+
+      context "when the meeting is fully scheduled without a scheduler" do
+        before { add_talks(Meeting::MINIMUM_SPEAKERS) }
+
+        it { expect(result).to be_nil }
+      end
+
+      context "when a meeting with no scheduler has already happened" do
+        let(:date) { 3.days.ago.to_date }
+        it { expect(result).to be_nil }
+      end
+
+      context "when the meeting is a testimony meeting with no scheduler" do
+        let(:meeting_type) { :testimony_meeting }
+        it { expect(result).to be_nil }
+      end
+
+      context "when the stake plans the meeting, even with a scheduler" do
+        let(:meeting_type) { :stake_conference }
+        let(:scheduler) { users(:sunny_bishopric) }
+        it { expect(result).to be_nil }
+      end
+    end
+
+    describe "#talks_progress" do
+      let(:result) { meeting.talks_progress }
+
+      context "when a sacrament meeting is short of speakers" do
+        before { add_talks(Meeting::MINIMUM_SPEAKERS - 1) }
+
+        it "needs attention and counts the speakers against the minimum" do
+          expect(result).to be_needs_attention
+          expect(result.count).to eq("#{Meeting::MINIMUM_SPEAKERS - 1}/#{Meeting::MINIMUM_SPEAKERS}")
+        end
+      end
+
+      context "when a sacrament meeting has more speakers than the minimum" do
+        before { add_talks(Meeting::MINIMUM_SPEAKERS + 1) }
+
+        it { expect(result).to be_done }
+      end
+
+      context "when a ward conference has no speakers" do
+        let(:meeting_type) { :ward_conference }
+        it { expect(result.count).to eq("0/#{Meeting::MINIMUM_SPEAKERS}") }
+      end
+
+      %i[testimony_meeting primary_program musical_testimony].each do |type|
+        context "when the meeting is a #{type}, which takes no talks" do
+          let(:meeting_type) { type }
+          it { expect(result).to be_not_applicable }
+        end
+      end
+
+      context "when the meeting has already happened" do
+        let(:date) { 3.days.ago.to_date }
+        it { expect(result).to be_needs_attention }
+      end
+    end
+
+    describe "#music_progress" do
+      let(:result) { meeting.music_progress }
+
+      context "when the meeting has no songs" do
+        it { expect(result.count).to eq("0/3") }
+      end
+
+      context "when the meeting has an opening and closing hymn and optional songs, but no sacrament hymn" do
+        before do
+          %w[prelude opening_hymn musical_number congregational_hymn closing_hymn postlude].each do |song_type|
+            meeting.songs.create!(song_type: song_type, title: "Example #{song_type}")
+          end
+        end
+
+        it "needs attention and counts only the required hymns" do
+          expect(result).to be_needs_attention
+          expect(result.count).to eq("2/3")
+        end
+      end
+
+      context "when the meeting has the opening, sacrament and closing hymns" do
+        before do
+          Meeting::REQUIRED_SONG_TYPES.each do |song_type|
+            meeting.songs.create!(song_type: song_type, title: "Example #{song_type}")
+          end
+        end
+
+        it { expect(result).to be_done }
+      end
+
+      context "when the meeting is a testimony meeting" do
+        let(:meeting_type) { :testimony_meeting }
+        it { expect(result).to be_needs_attention }
+      end
+    end
+
+    describe "#program_progress" do
+      let(:result) { meeting.program_progress }
+
+      context "when four of the six roles are filled" do
+        before do
+          meeting.update!(Meeting::CONTRIBUTOR_TITLES.keys.first(4).index_with { "Example Name" })
+        end
+
+        it "needs attention and counts the filled roles" do
+          expect(result).to be_needs_attention
+          expect(result.count).to eq("4/6")
+        end
+      end
+
+      context "when all six roles are filled" do
+        before { meeting.update!(Meeting::CONTRIBUTOR_TITLES.keys.index_with { "Example Name" }) }
+
+        it { expect(result).to be_done }
+      end
+    end
+
+    %i[stake_conference general_conference].each do |type|
+      context "when the meeting is a #{type}, which the ward doesn't plan" do
+        let(:meeting_type) { type }
+
+        it "has no talks, music or program progress" do
+          expect(meeting.talks_progress).to be_nil
+          expect(meeting.music_progress).to be_nil
+          expect(meeting.program_progress).to be_nil
+        end
+      end
+    end
+
+    describe "#still_to_plan?" do
+      let(:result) { meeting.still_to_plan? }
+
+      context "when the ward plans a coming meeting" do
+        let(:meeting_type) { :testimony_meeting }
+        it { expect(result).to eq(true) }
+      end
+
+      context "when the meeting has already happened" do
+        let(:date) { 3.days.ago.to_date }
+        it { expect(result).to eq(false) }
+      end
+
+      context "when the stake plans the meeting" do
+        let(:meeting_type) { :stake_conference }
+        it { expect(result).to eq(false) }
+      end
+    end
+  end
+
   describe ".occurring_between" do
     let(:unit) { units(:sunny_hills) }
 
