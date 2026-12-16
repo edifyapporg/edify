@@ -2,14 +2,15 @@
 
 <%# The song's frame is the one its edit form replaces. %>
 <%= turbo_frame_tag "meeting_#{song.meeting_id}_song_#{song.id}", data: { id: song.id } do %>
-  <div class="d-flex align-items-center gap-2 py-2 border-bottom">
-    <div class="text-body-secondary flex-shrink-0 page-row-label"><%= song.song_type.humanize %></div>
-    <div class="flex-grow-1"><%= song.title %></div>
-    <% if policy(song).update? || policy(song).destroy? %>
+  <% editable = policy(song).update? || policy(song).destroy? %>
+  <div class="meeting-page-row <%= 'with-control' if editable %>">
+    <span class="meeting-page-row-label"><%= song.song_type.humanize %></span>
+    <span><%= song.title %></span>
+    <% if editable %>
       <div class="dropdown">
-        <button type="button" class="btn btn-link text-body-secondary btn-touch" data-bs-toggle="dropdown"
-                aria-expanded="false" aria-label="Song actions for <%= song.song_type.humanize(capitalize: false) %>">
-          <%= fa_icon("ellipsis-v") %>
+        <button type="button" class="meeting-page-icon-button" data-bs-toggle="dropdown" aria-expanded="false"
+                aria-label="Song actions for <%= song.song_type.humanize(capitalize: false) %>">
+          <%= dots_icon(size: 16) %>
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
           <% if policy(song).update? %>

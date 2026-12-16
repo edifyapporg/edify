@@ -1,11 +1,11 @@
-<%# locals: (meeting:, title:, progress:, summary:) %>
+<%# locals: (meeting:, title:, progress:, summary:, compact: false) %>
 
-<%# A section's title with its status, such as "Talks · 1 of 2 speakers". The status icon is left off once the meeting
-    is over, since what was missed can no longer be planned. %>
-<h2 class="h5 d-flex align-items-center gap-2 mb-0 flex-grow-1">
+<%# A section's heading row: its status icon, title and summary, such as "Talks 1 of 2 speakers". A compact row is
+    shorter. The status icon is left off once the meeting is over, since what was missed can no longer be planned. %>
+<div class="meeting-page-section-heading <%= 'compact' if compact %>">
   <% if meeting.still_to_plan? %>
     <%= progress_icon(progress.state) %>
   <% end %>
-  <%= title %>
-  <span class="fs-6 fw-normal text-body-secondary">· <%= summary %></span>
-</h2>
+  <h2><%= title %></h2>
+  <span class="meeting-page-summary"><%= summary %></span>
+</div>

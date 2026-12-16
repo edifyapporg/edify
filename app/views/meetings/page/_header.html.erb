@@ -1,25 +1,25 @@
 <%# locals: (meeting:) %>
 
-<header class="d-flex align-items-start gap-2 mt-2 mb-3">
-  <div class="flex-grow-1">
-    <h1 class="h3 mb-1"><%= meeting.meeting_type.humanize %></h1>
-    <div class="text-body-secondary"><%= l(meeting.date, format: :weekday_and_full_date) %></div>
+<header class="d-flex align-items-start gap-2">
+  <div class="d-flex flex-column flex-grow-1 gap-1">
+    <h1 class="meeting-page-title"><%= meeting.meeting_type.humanize %></h1>
+    <div class="meeting-page-date"><%= l(meeting.date, format: :weekday_and_full_date) %></div>
     <% if (progress = meeting.scheduler_progress) %>
-      <div class="mt-1">
+      <div class="meeting-page-scheduler <%= 'needs-attention' if progress.needs_attention? %>">
+        <%= progress_icon(progress.state) %>
         <% if meeting.scheduler %>
-          <%= progress_cell(progress, "Scheduler: #{meeting.scheduler.name}") %>
+          <span>Scheduler: <%= meeting.scheduler.name %></span>
         <% else %>
-          <% unassigned = policy(meeting).change_scheduler? ? link_to("Unassigned", edit_meeting_path(meeting), title: "Choose who finds this meeting's speakers") : "Unassigned" %>
-          <%= progress_cell(progress, "Scheduler", emphasis: unassigned) %>
+          <span>Scheduler <strong>Unassigned</strong></span>
         <% end %>
       </div>
     <% end %>
   </div>
   <% if policy(meeting).update? %>
     <div class="dropdown">
-      <button type="button" class="btn btn-outline-secondary btn-touch" data-bs-toggle="dropdown" aria-expanded="false"
+      <button type="button" class="meeting-page-menu-button" data-bs-toggle="dropdown" aria-expanded="false"
               aria-label="Meeting actions">
-        <%= fa_icon("ellipsis-v") %>
+        <%= dots_icon(size: 18, radius: 1.5) %>
       </button>
       <ul class="dropdown-menu dropdown-menu-end">
         <li><%= link_to "Edit meeting", edit_meeting_path(meeting), class: "dropdown-item" %></li>

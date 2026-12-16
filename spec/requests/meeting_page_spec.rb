@@ -14,7 +14,11 @@ RSpec.describe "Meeting page" do
   let(:page_element) { html.at_css("##{ActionView::RecordIdentifier.dom_id(meeting, :page)}") }
 
   def headings
-    page_element.css("h2").map { it.text.squish }
+    page_element.css(".meeting-page-section-heading").map { it.text.squish }
+  end
+
+  def heading_icons
+    page_element.css(".meeting-page-section-heading svg")
   end
 
   describe "GET /meetings/:id" do
@@ -26,18 +30,34 @@ RSpec.describe "Meeting page" do
       get meeting_path(meeting)
 
       expect(page_element.at_css("h1").text).to eq("Sacrament meeting")
-      expect(page_element.text).to include("Sunday, March 11, 2040")
-      expect(headings).to eq(["Talks · 1 of 2 speakers", "Music · 1 of 3 hymns", "Program · 1 of 6 assigned"])
-      expect(page_element.css("h2 svg").pluck("aria-label")).to all(eq("Needs attention"))
+      expect(page_element.text).to include("Sunday, 11 March 2040")
+      expect(headings).to eq(["Talks 1 of 2 speakers", "Music 1 song", "Program 1 of 6 assigned"])
+      expect(heading_icons.pluck("aria-label")).to all(eq("Needs attention"))
       expect(page_element.text).to include('Youth Speaker · "Gratitude"')
-      expect(page_element.css(".text-warning-emphasis").map(&:text)).to all(eq("Not assigned"))
+      expect(page_element.css(".meeting-page-open-role").map(&:text)).to all(eq("Not assigned"))
     end
 
-    it "flags a meeting short of speakers that has no scheduler, linking to where one is chosen" do
+    it "flags a meeting short of speakers that has no scheduler" do
       get meeting_path(meeting)
 
-      expect(page_element.at_css("header").text.squish).to include("Scheduler Unassigned")
-      expect(page_element.at_css("header a[href='#{edit_meeting_path(meeting)}']").text).to eq("Unassigned")
+      scheduler = page_element.at_css(".meeting-page-scheduler")
+      expect(scheduler.text.squish).to eq("Scheduler Unassigned")
+      expect(scheduler.at_css("svg")["aria-label"]).to eq("Needs attention")
+    end
+
+    it "counts the songs, and says how many hymns are needed when there are none" do
+      get meeting_path(meeting)
+
+      expect(headings.second).to eq("Music None yet (3 hymns needed)")
+      expect(page_element.text).to include("No songs yet")
+    end
+
+    it "counts more speakers than needed as all needed" do
+      3.times { |i| meeting.talks.create!(speaker_name: "Smith, Speaker #{i}") }
+
+      get meeting_path(meeting)
+
+      expect(headings.first).to eq("Talks 3 of 3 speakers")
     end
 
     it "keeps the frames and ids that the inline forms and drag to reorder use" do
@@ -91,8 +111,8 @@ RSpec.describe "Meeting page" do
       it "shows that talks don't apply, with the dash" do
         get meeting_path(meeting)
 
-        expect(headings.first).to eq("Talks · 0 speakers")
-        expect(page_element.at_css("h2 svg")["aria-label"]).to eq("Not applicable")
+        expect(headings.first).to eq("Talks 0 speakers")
+        expect(heading_icons.first["aria-label"]).to eq("Not applicable")
       end
     end
 
@@ -102,8 +122,8 @@ RSpec.describe "Meeting page" do
       it "shows the sections without status icons" do
         get meeting_path(meeting)
 
-        expect(headings.first).to eq("Talks · 0 of 2 speakers")
-        expect(page_element.css("h2 svg")).to be_empty
+        expect(headings.first).to eq("Talks 0 of 2 speakers")
+        expect(heading_icons).to be_empty
       end
     end
 

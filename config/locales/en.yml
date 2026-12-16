@@ -142,4 +142,4 @@ en:
       month_and_day: "%B %-d"
       day_and_date: "%A, %B %-d"
       day_and_month: "%-d %b"
-      weekday_and_full_date: "%A, %B %-d, %Y"
+      weekday_and_full_date: "%A, %-d %B %Y"

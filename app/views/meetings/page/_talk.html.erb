@@ -2,12 +2,12 @@
 
 <%# The talk's frame and data-id are the ones the talk's edit form and drag to reorder use. %>
 <%= turbo_frame_tag "meeting_#{talk.meeting_id}_talk_#{talk.id}", data: { id: talk.id } do %>
-  <div class="d-flex align-items-center gap-2 py-2 border-bottom">
+  <div class="meeting-page-talk">
     <% if policy(talk).move? %>
-      <span class="handle text-muted px-1" title="Drag to reorder"><%= fa_icon("grip-vertical") %></span>
+      <span class="handle meeting-page-handle" title="Drag to reorder"><%= drag_handle_icon %></span>
     <% end %>
-    <div class="flex-grow-1">
-      <div class="fw-semibold">
+    <div class="meeting-page-talk-text">
+      <div class="meeting-page-talk-name">
         <% if current_user.access_to_lcr? && talk.member_id? %>
           <%= link_to fa_icon("person"), member_path(talk.member_id), target: "_top",
                       data: { "bs-toggle" => "tooltip" }, title: "Visit member page" %>
@@ -19,14 +19,14 @@
       </div>
       <% details = [talk.purpose, (%("#{talk.topic}") if talk.topic?)].compact_blank %>
       <% if details.any? %>
-        <div class="small text-body-secondary"><%= details.join(" · ") %></div>
+        <div class="meeting-page-talk-detail"><%= details.join(" · ") %></div>
       <% end %>
     </div>
     <% if policy(talk).update? || policy(talk).destroy? %>
       <div class="dropdown">
-        <button type="button" class="btn btn-link text-body-secondary btn-touch" data-bs-toggle="dropdown"
-                aria-expanded="false" aria-label="Talk actions for <%= talk.speaker_name %>">
-          <%= fa_icon("ellipsis-v") %>
+        <button type="button" class="meeting-page-icon-button" data-bs-toggle="dropdown" aria-expanded="false"
+                aria-label="Talk actions for <%= talk.speaker_name %>">
+          <%= dots_icon(size: 16) %>
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
           <% if policy(talk).update? %>

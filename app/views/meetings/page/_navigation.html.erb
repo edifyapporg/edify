@@ -4,20 +4,20 @@
     without going back to the list. %>
 <% earlier = meeting.previous_meeting %>
 <% later = meeting.next_meeting %>
-<nav aria-label="Meeting navigation" class="d-flex align-items-center gap-2 mt-2">
-  <%= link_to meetings_path, class: "btn btn-link btn-touch ps-0 me-auto text-decoration-none" do %>
-    <%= fa_icon("chevron-left") %> Meetings
+<nav aria-label="Meeting navigation" class="meeting-page-nav">
+  <%= link_to meetings_path, class: "meeting-page-text-link pe-1 me-auto" do %>
+    <%= chevron_icon(:left, size: 14) %>Meetings
   <% end %>
   <% if earlier %>
-    <%= link_to meeting_path(earlier), class: "btn btn-outline-primary rounded-pill btn-touch",
+    <%= link_to meeting_path(earlier), class: "meeting-page-pill",
                                        aria: { label: "Earlier meeting, #{l(earlier.date, format: :weekday_and_full_date)}" } do %>
-      <%= fa_icon("chevron-left") %> <%= l(earlier.date, format: :day_and_month) %>
+      <%= chevron_icon(:left, size: 12, weight: 2) %><%= l(earlier.date, format: :day_and_month) %>
     <% end %>
   <% end %>
   <% if later %>
-    <%= link_to meeting_path(later), class: "btn btn-outline-primary rounded-pill btn-touch",
+    <%= link_to meeting_path(later), class: "meeting-page-pill",
                                      aria: { label: "Later meeting, #{l(later.date, format: :weekday_and_full_date)}" } do %>
-      <%= l(later.date, format: :day_and_month) %> <%= fa_icon("chevron-right") %>
+      <%= l(later.date, format: :day_and_month) %><%= chevron_icon(:right, size: 12, weight: 2) %>
     <% end %>
   <% end %>
 </nav>

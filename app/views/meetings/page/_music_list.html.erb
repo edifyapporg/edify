@@ -3,13 +3,15 @@
 <%# Saving a song replaces this element (see ApplicationController#meeting_page_stream). %>
 <% progress = meeting.music_progress %>
 <div id="<%= dom_id(meeting, :page_music) %>">
-  <div class="d-flex align-items-center border-bottom pb-2">
-    <%= render "meetings/page/section_heading",
-               meeting: meeting, title: "Music", progress: progress,
-               summary: "#{progress.have} of #{progress.need} hymns" %>
-  </div>
+  <%= render "meetings/page/section_heading",
+             meeting: meeting, title: "Music", progress: progress,
+             summary: if meeting.songs.any?
+                        pluralize(meeting.songs.size, "song")
+                      else
+                        "None yet (#{pluralize(progress.need, 'hymn')} needed)"
+                      end %>
   <%= render partial: "meetings/page/song", collection: meeting.songs, as: :song %>
   <% if meeting.songs.empty? %>
-    <p class="text-body-secondary py-2 mb-0">No songs yet</p>
+    <div class="meeting-page-empty">No songs yet</div>
   <% end %>
 </div>
