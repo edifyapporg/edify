@@ -470,6 +470,85 @@ describe ::Member do
     end
   end
 
+  describe "bands" do
+    let(:today) { Date.new(2026, 6, 15) }
+    let(:unit) { units(:sunny_hills) }
+    # Birth year, gender, and the band expected on 2026-06-15.
+    let(:expected_bands) do
+      [
+        [2015, :female, "primary"],
+        [2014, :male, "deacons"],
+        [2013, :male, "deacons"],
+        [2012, :male, "teachers"],
+        [2011, :male, "teachers"],
+        [2010, :male, "priests"],
+        [2009, :male, "priests"],
+        [2008, :male, "young_adults_18_24"],
+        [2014, :female, "builders_of_faith"],
+        [2012, :female, "messengers_of_hope"],
+        [2009, :female, "gatherers_of_light"],
+        [2008, :female, "young_adults_18_24"],
+        [2002, :male, "young_adults_18_24"],
+        [2001, :male, "young_adults_25_29"],
+        [1997, :female, "young_adults_25_29"],
+        [1996, :female, "30s"],
+        [1950, :female, "70s"],
+        [1926, :male, "100s"],
+      ]
+    end
+    let!(:members) do
+      expected_bands.map do |birth_year, gender, _band|
+        unit.members.create!(name: "Born, #{gender} #{birth_year}", gender: gender, birth_year: birth_year)
+      end
+    end
+    let(:all_members) { unit.members.where(id: members.map(&:id)) }
+
+    around { |example| travel_to(today) { example.run } }
+
+    describe "#band" do
+      it "names the finest band for each member" do
+        expect(members.map(&:band)).to eq(expected_bands.map(&:last))
+      end
+
+      context "when it is not yet June 1" do
+        let(:today) { Date.new(2026, 5, 31) }
+
+        it "keeps those turning 18 this year in the priests and Gatherers of Light" do
+          turning_eighteen = members.select { it.birth_year == 2008 }
+
+          expect(turning_eighteen.map(&:band)).to contain_exactly("priests", "gatherers_of_light")
+        end
+      end
+
+      it "is nil without a birth year" do
+        expect(Member.new(gender: :male).band).to be_nil
+      end
+    end
+
+    describe ".in_band" do
+      it "agrees with #band for every band" do
+        (Member::BANDS.keys - ["young_adults"] + %w[30s 70s 100s]).each do |band|
+          expect(all_members.in_band(band).map(&:name)).to match_array(members.select { it.band == band }.map(&:name)), band
+        end
+      end
+
+      it "includes both young-adult bands in young_adults" do
+        expect(all_members.in_band("young_adults").map(&:band).uniq)
+          .to contain_exactly("young_adults_18_24", "young_adults_25_29")
+      end
+
+      it "finds no one in a decade nobody has reached" do
+        expect(all_members.in_band("40s")).to be_empty
+      end
+
+      it "rejects an unknown band" do
+        %w[elders 20s 7s youth].each do |band|
+          expect { all_members.in_band(band) }.to raise_error(ArgumentError, /unknown band/)
+        end
+      end
+    end
+  end
+
   describe "#parents" do
     let(:unit) { units(:sunny_hills) }
     let(:household) { unit.households.create!(name: "Hill, Waylon & Wanda") }
