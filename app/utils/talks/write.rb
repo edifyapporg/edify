@@ -1,7 +1,7 @@
 module Talks
   # The base for Talks::Add, Talks::Update, Talks::Move and Talks::Remove, which change a meeting's talks for the API's
-  # talk endpoints and the MCP talk tools (docs/api.md, "Writes"). The caller has already checked the write scope and
-  # TalkPolicy, and parsed the date.
+  # talk endpoints and the MCP talk tools (docs/api.md, "Writes"); the web moves talks between meetings through
+  # Talks::Move too. The caller has already checked the write scope and TalkPolicy, and parsed the date.
   #
   # The API returns no ids, so a talk is found by its position in the meeting's program. Positions shift when a talk is
   # removed or moved, so changing, moving or removing one also needs its current speaker's name; a different speaker
@@ -10,8 +10,8 @@ module Talks
     # @param user [User] the leader making the change
     # @param date [Date] the meeting's date
     # @param dry_run [Boolean]
-    # @param via [String] "api" or "mcp", for the log
-    # @param client [String] the API token or OAuth app the request came through, for the log
+    # @param via [String] "api", "mcp" or "web", for the log
+    # @param client [String] the API token or OAuth app the request came through, or "web", for the log
     # @return [ApiWrite::Result]
     def self.call(**)
       new(**).call

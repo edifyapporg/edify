@@ -50,6 +50,7 @@ Rails.application.routes.draw do
     end
     resources :talks, except: :index do
       patch :move, on: :member
+      patch :reschedule, on: :member
     end
     resources :songs, except: :index
   end

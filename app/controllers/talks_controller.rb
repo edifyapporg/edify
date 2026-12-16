@@ -6,7 +6,7 @@ class TalksController < ApplicationController
   before_action :authenticate_user!
   before_action :authorize_user
   before_action :set_meeting, except: :index
-  before_action :set_talk, only: %i[show edit update destroy move]
+  before_action :set_talk, only: %i[show edit update destroy move reschedule]
   after_action :verify_authorized
 
   # GET /talks
@@ -99,7 +99,36 @@ class TalksController < ApplicationController
     end
   end
 
+  # PATCH /meetings/1/talks/1/reschedule
+  # Moves the talk to another of the unit's meetings through Talks::Move, so the web follows the same rules and
+  # refusals as the API and MCP. Without new_position the talk goes to the end of that meeting's talks. After a move,
+  # flash[:undo_move] holds the talk's old meeting and position, and Undo sends them back to this action.
+  def reschedule
+    destination = current_unit.meetings.find(params.expect(:new_meeting_id))
+    undo = { "talk_id" => @talk.id, "meeting_id" => @meeting.id, "position" => @talk.position }
+    result = ::Talks::Move.call(user: current_user, date: @meeting.date, dry_run: false, via: "web", client: "web",
+                                position: @talk.position, speaker: @talk.speaker_name, new_date: destination.date,
+                                new_position: new_position_param)
+
+    if result.refused?
+      redirect_back_or_to meeting_path(@meeting), alert: result.error
+    else
+      flash[:undo_move] = undo
+      notice = t("controllers.talks_controller.rescheduled", speaker: @talk.speaker_name,
+                                                             date: l(destination.date, format: :long))
+      redirect_back_or_to meeting_path(@meeting), notice: notice
+    end
+  end
+
   private
+
+  # A whole number, or what was sent, so Talks::Move refuses anything else; nil when none was sent.
+  def new_position_param
+    value = params[:new_position]
+    return if value.blank?
+
+    Integer(value, 10, exception: false) || value
+  end
 
   def set_meeting
     @meeting = current_unit.meetings.find(params.expect(:meeting_id))

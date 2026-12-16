@@ -1,4 +1,6 @@
+<%# Only text is a message to show. Other flash entries carry data, such as the undo for a moved talk. %>
 <% flash.each do |msg_type, message| %>
+  <% next unless message.is_a?(String) %>
   <div class="container mt-4 mx-auto">
     <div class="alert <%= bootstrap_class_for(msg_type) %> alert-dismissible fade show" role="alert">
       <%= message %>
