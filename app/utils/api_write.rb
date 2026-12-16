@@ -43,7 +43,7 @@ module ApiWrite
   end
 
   # Records a committed write: who made it, through which token or app, and the record's id. Never member data.
-  # @param via [String] "api" or "mcp"
+  # @param via [String] "api", "mcp" or "web"
   # @param client [String] the API token ("api_token:12") or OAuth app uid the write came through
   # @param user [User]
   # @param action [String]

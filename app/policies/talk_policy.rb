@@ -23,4 +23,9 @@ class TalkPolicy < ApplicationPolicy
   def move?
     update?
   end
+
+  # Moving a talk to another meeting, or back with Undo.
+  def reschedule?
+    move?
+  end
 end

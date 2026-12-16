@@ -29,4 +29,120 @@ RSpec.describe "Talks" do
       expect(response.body).not_to include("Lee, Ann")
     end
   end
+
+  describe "PATCH /meetings/:meeting_id/talks/:id/reschedule" do
+    let(:unit) { units(:sunny_hills) }
+    let(:from) { unit.meetings.create!(date: Date.new(2027, 1, 3), meeting_type: :sacrament_meeting) }
+    let(:to) { unit.meetings.create!(date: Date.new(2027, 1, 10), meeting_type: :sacrament_meeting) }
+    let!(:first) { from.talks.create!(speaker_name: "Smith, Jane") }
+    let(:params) { { new_meeting_id: to.id } }
+
+    before do
+      from.talks.create!(speaker_name: "Lee, Ann")
+      to.talks.create!(speaker_name: "Jones, Sam")
+    end
+
+    def reschedule(talk = first, meeting: from, **extra)
+      patch reschedule_meeting_talk_path(meeting, talk), params: params.merge(extra),
+                                                         headers: { "HTTP_REFERER" => meeting_url(meeting) }
+    end
+
+    it "moves the talk to the end of the other meeting, closing the gap it leaves" do
+      reschedule
+
+      expect(to.talks.reload.map(&:speaker_name)).to eq(["Jones, Sam", "Smith, Jane"])
+      expect(from.talks.reload.map { [it.speaker_name, it.position] }).to eq([["Lee, Ann", 1]])
+    end
+
+    it "goes back to the page it came from, with a message and what Undo needs" do
+      reschedule
+
+      expect(response).to redirect_to(meeting_url(from))
+      expect(flash[:notice]).to eq("Moved Smith, Jane's talk to January 10, 2027.")
+      expect(flash[:undo_move]).to eq("talk_id" => first.id, "meeting_id" => from.id, "position" => 1)
+    end
+
+    it "puts the talk at new_position when one is given" do
+      reschedule(new_position: "1")
+
+      expect(to.talks.reload.map(&:speaker_name)).to eq(["Smith, Jane", "Jones, Sam"])
+    end
+
+    it "undoes a move, putting the talk back in its old meeting and position" do
+      reschedule
+      undo = flash[:undo_move]
+
+      patch reschedule_meeting_talk_path(to, first), params: { new_meeting_id: undo["meeting_id"],
+                                                               new_position: undo["position"] }
+
+      expect(from.talks.reload.map(&:speaker_name)).to eq(["Smith, Jane", "Lee, Ann"])
+      expect(to.talks.reload.map(&:speaker_name)).to eq(["Jones, Sam"])
+    end
+
+    it "moves a talk to a meeting of any type, since meeting types are informational" do
+      to.update!(meeting_type: :stake_conference)
+
+      reschedule
+
+      expect(first.reload.meeting).to eq(to)
+    end
+
+    it "logs the move as a web write" do
+      allow(Rails.logger).to receive(:info).and_call_original
+
+      reschedule
+
+      expect(Rails.logger).to have_received(:info).with(/\[write\] via=web client=web .*talk_id=#{first.id}/)
+    end
+
+    context "when Talks::Move refuses the move" do
+      it "refuses a speaker who already speaks in that meeting, and moves nothing" do
+        to.talks.create!(speaker_name: "Smith, Jane")
+
+        reschedule
+
+        expect(response).to redirect_to(meeting_url(from))
+        expect(flash[:alert]).to eq("Smith, Jane already has a talk on 2027-01-10, so it isn't moved there.")
+        expect(flash[:undo_move]).to be_nil
+        expect(first.reload.meeting).to eq(from)
+      end
+
+      it "refuses a position past the end of the meeting's talks" do
+        reschedule(new_position: "5")
+
+        expect(flash[:alert]).to start_with("new_position must be a whole number from 1 to 2")
+        expect(first.reload.meeting).to eq(from)
+      end
+
+      it "refuses a position that isn't a whole number" do
+        reschedule(new_position: "first")
+
+        expect(flash[:alert]).to start_with("new_position must be a whole number")
+      end
+    end
+
+    it "can't move a talk to another unit's meeting" do
+      other = units(:pleasant_forest).meetings.create!(date: Date.new(2027, 1, 10), meeting_type: :sacrament_meeting)
+
+      expect { reschedule(new_meeting_id: other.id) }.to raise_error(::ActiveRecord::RecordNotFound)
+      expect(first.reload.meeting).to eq(from)
+    end
+
+    it "lets a clerk move a talk" do
+      login_as users(:sunny_clerk), scope: :user
+
+      reschedule
+
+      expect(first.reload.meeting).to eq(to)
+    end
+
+    it "doesn't let someone who can't edit talks move one" do
+      login_as users(:sunny_music), scope: :user
+
+      reschedule
+
+      expect(flash[:alert]).to eq(I18n.t("controllers.application_controller.not_authorized"))
+      expect(first.reload.meeting).to eq(from)
+    end
+  end
 end

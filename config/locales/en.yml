@@ -68,6 +68,7 @@ en:
       created: "Talk was successfully created."
       updated: "Talk was successfully updated."
       destroyed: "Talk was successfully destroyed."
+      rescheduled: "Moved %{speaker}'s talk to %{date}."
     users_controller:
       updated: "User was successfully updated."
       destroyed: "User was successfully destroyed."
