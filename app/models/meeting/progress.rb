@@ -18,9 +18,9 @@ class Meeting
     def needs_attention? = state == :needs_attention
     def not_applicable? = state == :not_applicable
 
-    # The count as "have/need", such as "2/3", or nil when this part isn't counted.
+    # Progress as the text "have/need", such as "2/3", or nil when this part isn't counted.
     # @return [String, nil]
-    def count
+    def fraction
       "#{have}/#{need}" if need
     end
   end

@@ -152,7 +152,7 @@ describe ::Meeting do
 
       context "when the meeting needs a scheduler and has none" do
         it { expect(result).to be_needs_attention }
-        it { expect(result.count).to be_nil }
+        it { expect(result.fraction).to be_nil }
       end
 
       context "when the meeting is fully scheduled without a scheduler" do
@@ -186,7 +186,7 @@ describe ::Meeting do
 
         it "needs attention and counts the speakers against the minimum" do
           expect(result).to be_needs_attention
-          expect(result.count).to eq("#{Meeting::MINIMUM_SPEAKERS - 1}/#{Meeting::MINIMUM_SPEAKERS}")
+          expect(result.fraction).to eq("#{Meeting::MINIMUM_SPEAKERS - 1}/#{Meeting::MINIMUM_SPEAKERS}")
         end
       end
 
@@ -198,7 +198,7 @@ describe ::Meeting do
 
       context "when a ward conference has no speakers" do
         let(:meeting_type) { :ward_conference }
-        it { expect(result.count).to eq("0/#{Meeting::MINIMUM_SPEAKERS}") }
+        it { expect(result.fraction).to eq("0/#{Meeting::MINIMUM_SPEAKERS}") }
       end
 
       %i[testimony_meeting primary_program musical_testimony].each do |type|
@@ -218,7 +218,7 @@ describe ::Meeting do
       let(:result) { meeting.music_progress }
 
       context "when the meeting has no songs" do
-        it { expect(result.count).to eq("0/3") }
+        it { expect(result.fraction).to eq("0/3") }
       end
 
       context "when the meeting has an opening and closing hymn and optional songs, but no sacrament hymn" do
@@ -230,7 +230,7 @@ describe ::Meeting do
 
         it "needs attention and counts only the required hymns" do
           expect(result).to be_needs_attention
-          expect(result.count).to eq("2/3")
+          expect(result.fraction).to eq("2/3")
         end
       end
 
@@ -260,7 +260,7 @@ describe ::Meeting do
 
         it "needs attention and counts the filled roles" do
           expect(result).to be_needs_attention
-          expect(result.count).to eq("4/6")
+          expect(result.fraction).to eq("4/6")
         end
       end
 

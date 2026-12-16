@@ -16,8 +16,8 @@ module ProgressHelper
   #
   # @param progress [Meeting::Progress, nil]
   # @param label [String]
-  # @param emphasis [String, nil] defaults to the progress's count, such as "2/3"
-  def progress_cell(progress, label, emphasis: progress&.count)
+  # @param emphasis [String, nil] defaults to the progress's fraction, such as "2/3"
+  def progress_cell(progress, label, emphasis: progress&.fraction)
     return if progress.nil?
 
     text_class = progress.needs_attention? ? "text-body" : "text-body-secondary"

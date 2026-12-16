@@ -9,7 +9,7 @@ RSpec.describe ProgressHelper, type: :helper do
     context "when the progress is done" do
       let(:progress) { Meeting::Progress.counted(3, 3) }
 
-      it "shows the done icon and the label in muted text, without the count" do
+      it "shows the done icon and the label in muted text, without the fraction" do
         expect(cell.at_css("svg")["aria-label"]).to eq("Done")
         expect(cell.at_css("span")["class"]).to include("text-body-secondary")
         expect(cell.text).to eq("Music")
@@ -19,7 +19,7 @@ RSpec.describe ProgressHelper, type: :helper do
     context "when the progress needs attention" do
       let(:progress) { Meeting::Progress.counted(2, 3) }
 
-      it "shows the warning icon and the count in bold" do
+      it "shows the warning icon and the fraction in bold" do
         expect(cell.at_css("svg")["aria-label"]).to eq("Needs attention")
         expect(cell.at_css("span")["class"]).to include("text-body")
         expect(cell.at_css("strong").text).to eq("2/3")
@@ -27,7 +27,7 @@ RSpec.describe ProgressHelper, type: :helper do
       end
     end
 
-    context "when the progress needs attention and has no count, like the scheduler" do
+    context "when the progress needs attention and has no fraction, like the scheduler" do
       let(:progress) { Meeting::Progress.needs_attention }
       let(:options) { { emphasis: "Unassigned" } }
 
