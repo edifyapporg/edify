@@ -3,10 +3,10 @@ module Api
     class SpeakersController < BaseController
       StaleSpeakers = ::Members::StaleSpeakers
 
-      # GET /api/v1/speakers/stale?months=12&limit=25&group=youth
+      # GET /api/v1/speakers/stale?months=12&limit=25&group=deacons,gatherers_of_light
       # Members of the user's unit who have not spoken in `months` months, or never have, longest-waiting first,
-      # optionally only one age group. Returns names, gender, age group and last-talk dates only: never exact ages,
-      # birthdates, contact details or notes.
+      # optionally only some age groups or bands. Returns names, gender, age group, band and last-talk dates only: never
+      # exact ages, birthdates, contact details or notes.
       def stale
         authorize :speaker, :stale?
 
@@ -33,11 +33,11 @@ module Api
 
       private
 
-      # @return [String, nil] a message when a group is given but is not one of StaleSpeakers::GROUPS
+      # @return [String, nil] a message when a group is given but names no age group or band
       def group_error(group)
-        return if !params.key?(:group) || StaleSpeakers::GROUPS.key?(group)
+        return if !params.key?(:group) || StaleSpeakers.valid_group?(group)
 
-        "group must be one of #{StaleSpeakers::GROUPS.keys.join(', ')}."
+        "group must be #{StaleSpeakers::GROUP_HELP}."
       end
     end
   end

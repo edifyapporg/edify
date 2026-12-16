@@ -63,7 +63,8 @@ RSpec.describe "MCP endpoint" do
       tool = json.dig("result", "tools").find { it["name"] == "list_stale_speakers" }
       expect(tool["annotations"]).to include("readOnlyHint" => true, "destructiveHint" => false)
       expect(tool.dig("inputSchema", "properties").keys).to contain_exactly("months", "limit", "group")
-      expect(tool.dig("inputSchema", "properties", "group", "enum")).to eq(%w[primary youth adult])
+      expect(tool.dig("inputSchema", "properties", "group")).to include("type" => "string")
+      expect(tool.dig("inputSchema", "properties", "group", "description")).to include("deacons", "70s")
     end
 
     it "does not open streams or sessions" do
@@ -73,16 +74,17 @@ RSpec.describe "MCP endpoint" do
   end
 
   describe "list_stale_speakers" do
-    it "returns the user's unit's stale speakers with name, gender, group and last talk date only" do
+    it "returns the user's unit's stale speakers with name, gender, group, band and last talk date only" do
       freeze_time do
         call_tool(limit: 200)
 
         expect(tool_result["isError"]).to be(false)
         content = tool_result["structuredContent"]
         expect(content).to include("months" => 12, "group" => nil, "spoken_before" => 12.months.ago.to_date.iso8601)
-        expect(content["speakers"].map(&:keys).uniq).to eq([%w[name gender group last_talk_date]])
+        expect(content["speakers"].map(&:keys).uniq).to eq([%w[name gender group band last_talk_date]])
         expect(content["speakers"]).to include(
-          "name" => never_spoke.name, "gender" => "female", "group" => "adult", "last_talk_date" => nil
+          "name" => never_spoke.name, "gender" => "female", "group" => "adult", "band" => never_spoke.band,
+          "last_talk_date" => nil
         )
         expect(JSON.parse(tool_result.dig("content", 0, "text"))).to eq(content)
       end
@@ -100,6 +102,25 @@ RSpec.describe "MCP endpoint" do
       expect(content).to include("months" => 24, "group" => "adult")
       expect(content["speakers"].length).to eq(1)
       expect(content["speakers"].pluck("group")).to eq(["adult"])
+    end
+
+    it "filters by several bands" do
+      travel_to(Date.new(2026, 6, 15)) do
+        deacon = unit.members.create!(name: "Zz, Deacon", gender: :male, birth_year: 2014,
+                                      synced_on: unit.last_synced_on)
+        call_tool(group: "deacons,gatherers_of_light", limit: 200)
+
+        content = tool_result["structuredContent"]
+        expect(content["group"]).to eq("deacons,gatherers_of_light")
+        expect(content["speakers"]).to contain_exactly(include("name" => deacon.name, "band" => "deacons"))
+      end
+    end
+
+    it "rejects an unknown group without running the query" do
+      expect(::Members::StaleSpeakers).not_to receive(:new)
+      call_tool(group: "elders")
+      expect(tool_result).to include("isError" => true)
+      expect(tool_result.dig("content", 0, "text")).to start_with("group must be primary, youth or adult; a band:")
     end
 
     it "rejects arguments outside the allowed ranges without running the query" do

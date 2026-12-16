@@ -10,7 +10,11 @@ module EdifyMcp
         Lists ward members ordered by how long since they last spoke in sacrament meeting: those who have never
         spoken first, then the longest since their last talk. Members already scheduled to speak and members whose
         invitations are paused are left out. Each result gives the member's name, gender, age group (primary, youth
-        or adult) and last talk date (null if never). Use it to suggest who to invite to speak.
+        or adult), band and last talk date (null if never). A band is finer than an age group: a young men's quorum
+        (deacons, teachers, priests), a young women's class (builders_of_faith, messengers_of_hope,
+        gatherers_of_light), young_adults_18_24 or young_adults_25_29, or a decade from 30s up, such as 70s for a
+        member in their seventies. Use it to suggest who to invite to speak, such as "a deacon and a Gatherer who
+        haven't spoken this year" or "a sister in her 70s" (band 70s, then pick by gender).
       DESC
       input_schema(
         properties: {
@@ -23,8 +27,9 @@ module EdifyMcp
             description: "Most members to return. Default #{StaleSpeakers::DEFAULT_LIMIT}."
           },
           group: {
-            type: "string", enum: StaleSpeakers::GROUPS.keys,
-            description: "Only this age group: primary (children 8-11), youth (12-17) or adult. Omit for everyone."
+            type: "string",
+            description: "Only these members: #{StaleSpeakers::GROUP_HELP}. Primary is children 8-11. Youth are 12 " \
+                         "until June 1 of the year they turn 18. Omit for everyone."
           },
         },
         # The ward always comes from the token, so anything else (a unit id, for one) is refused rather than ignored.
@@ -38,6 +43,9 @@ module EdifyMcp
           log_call(server_context, { months: months, limit: limit, group: group })
           user = current_user(server_context)
           return not_authorized unless authorized?(user, :speaker, :stale?)
+          unless group.nil? || StaleSpeakers.valid_group?(group)
+            return respond_with_error("group must be #{StaleSpeakers::GROUP_HELP}.")
+          end
 
           query = StaleSpeakers.new(members: user.unit.visible_members_for(user), months: months, limit: limit,
                                     group: group)
