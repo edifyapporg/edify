@@ -12,6 +12,12 @@ class Meeting < ApplicationRecord
   # The fewest talks a sacrament meeting needs to count as fully scheduled. Fewer than this and the meeting's
   # schedulers are notified that it still needs speakers.
   MINIMUM_SPEAKERS = 2
+  # The types whose speakers the ward plans, and which count as not fully scheduled until they have MINIMUM_SPEAKERS.
+  TYPES_WITH_TALKS = %w[sacrament_meeting ward_conference].freeze
+  # The types the stake or the Church plans. The ward has nothing to plan for them, so they have no progress.
+  TYPES_PLANNED_ELSEWHERE = %w[stake_conference general_conference].freeze
+  # The songs a meeting's music needs. The musical number, congregational hymn, prelude and postlude are optional.
+  REQUIRED_SONG_TYPES = %w[opening_hymn sacrament_hymn closing_hymn].freeze
   # How many days a list of meetings covers when a client gives no end date, and the most one request may cover.
   # Shared by the API and the MCP tools.
   DEFAULT_LISTING_DAYS = 84
@@ -95,12 +101,7 @@ class Meeting < ApplicationRecord
   end
 
   def status
-    case meeting_type.to_sym
-    when :sacrament_meeting, :ward_conference
-      sacrament_status
-    else
-      :ok
-    end
+    takes_talks? ? sacrament_status : :ok
   end
 
   def sacrament_status
@@ -111,6 +112,62 @@ class Meeting < ApplicationRecord
     else
       :ok
     end
+  end
+
+  def takes_talks?
+    meeting_type.in?(TYPES_WITH_TALKS)
+  end
+
+  # False for a conference, which the stake or the Church plans.
+  def planned_by_ward?
+    !meeting_type.in?(TYPES_PLANNED_ELSEWHERE)
+  end
+
+  # Whether the ward still has planning to do: it plans the meeting, and the meeting hasn't happened yet. Progress on a
+  # meeting that is already over is no longer worth flagging.
+  def still_to_plan?
+    planned_by_ward? && not_yet_occurred?
+  end
+
+  # Done when the meeting has a scheduler, and needs attention when it needs one (see #needs_scheduler?). Nil when
+  # there is nothing to show: a conference, or a meeting with no scheduler that doesn't need one.
+  # @return [Meeting::Progress, nil]
+  def scheduler_progress
+    return unless planned_by_ward?
+
+    if scheduler_id
+      Progress.done
+    elsif needs_scheduler?
+      Progress.needs_attention
+    end
+  end
+
+  # The talks counted against MINIMUM_SPEAKERS, the same rule as #status. Not applicable to a type that takes no talks,
+  # and nil for a conference.
+  # @return [Meeting::Progress, nil]
+  def talks_progress
+    return unless planned_by_ward?
+    return Progress.not_applicable unless takes_talks?
+
+    Progress.counted(talk_count, MINIMUM_SPEAKERS)
+  end
+
+  # The REQUIRED_SONG_TYPES the meeting has, out of all of them. Nil for a conference. Reads the loaded songs, so a list
+  # of meetings can preload them.
+  # @return [Meeting::Progress, nil]
+  def music_progress
+    return unless planned_by_ward?
+
+    present_types = songs.map(&:song_type)
+    Progress.counted(REQUIRED_SONG_TYPES.count { it.in?(present_types) }, REQUIRED_SONG_TYPES.size)
+  end
+
+  # The program roles (CONTRIBUTOR_TITLES) that are filled, out of all of them. Nil for a conference.
+  # @return [Meeting::Progress, nil]
+  def program_progress
+    return unless planned_by_ward?
+
+    Progress.counted(CONTRIBUTOR_TITLES.keys.count { self[it].present? }, CONTRIBUTOR_TITLES.size)
   end
 
   def talk_count
