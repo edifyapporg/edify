@@ -124,11 +124,13 @@ hash, listing each field explicitly. API controllers `render json:` the result, 
 so both front ends always agree.
 
 - **Allowlist only.** Never `as_json`, `to_json` or `attributes` on a model: a new column would leak.
-- **Never** member notes, phone numbers, email addresses, ages, birthdates, member ids or user records (#315).
-  Names, gender, age group (`primary`, `youth`, `adult`), a pause on speaking invitations, and speaking and music
-  history are allowed. The user fields are a meeting's `scheduler`, the leader responsible for finding its speakers,
-  and a member's `paused_by`, the leader who paused the member's invitations: each a name or `null`, never an id or
-  record.
+- **Never** member notes, phone numbers, email addresses, ages, birth years, birthdates, member ids or user records
+  (#315). Names, gender, age group (`primary`, `youth`, `adult`), band (`Member#band`: a youth quorum or class,
+  `young_adults_18_24`, `young_adults_25_29`, or a decade from `30s` up), a pause on speaking invitations, and speaking
+  and music history are allowed. A band narrows an adult's age to a decade, which leaders already know of their own
+  ward, and no further (#519). The user fields are a meeting's `scheduler`, the leader responsible for finding its
+  speakers, and a member's `paused_by`, the leader who paused the member's invitations: each a name or `null`, never
+  an id or record.
 - The specs in `spec/serializers/` pin each serializer's exact output. Adding a field means changing its
   spec too, deliberately.
 
@@ -136,7 +138,8 @@ so both front ends always agree.
 
 - Whole numbers are plain digits only (`integer_param`); `"010"` is 10, and `"0x10"` or `"1_2"` are refused.
 - Dates are `YYYY-MM-DD` and must be real dates.
-- Enumerated parameters (`group`, `song_type`) accept the exact values listed in the error message.
+- Enumerated parameters (`group`, `song_type`) accept the exact values listed in the error message. `group` also
+  takes several values separated by commas (`deacons,gatherers_of_light`), and returns members in any of them.
 - Every error has one shape, with a stable `code` and a message written for a person:
 
   ```json
@@ -172,7 +175,7 @@ so both front ends always agree.
 
 | Endpoint | Roles | Parameters |
 |---|---|---|
-| `GET /api/v1/speakers/stale` | bishopric, clerk | `months` (1-120, 12), `limit` (1-200, 25), `group` |
+| `GET /api/v1/speakers/stale` | bishopric, clerk | `months` (1-120, 12), `limit` (1-200, 25), `group` (age groups or bands, comma-separated) |
 | `GET /api/v1/songs/recent` | all unit roles | `weeks` (1-104, 12), `limit` (1-200, 50), `song_type` |
 | `GET /api/v1/hymns` | all unit roles | `q` (1-100 characters; a hymn number, or words that must all appear in the title), `limit` (at least 1, 50, no maximum) |
 | `GET /api/v1/meetings` | all unit roles | `from` (today), `to` (`from` + 84 days, span at most 366) |

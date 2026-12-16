@@ -31,7 +31,7 @@ RSpec.describe "API v1 speakers" do
 
   describe "GET /api/v1/speakers/stale" do
     context "with a valid token for a bishopric member" do
-      it "lists the unit's members who have not spoken in a year, with name, gender, group and date only" do
+      it "lists the unit's members who have not spoken in a year, with name, gender, group, band and date only" do
         freeze_time do
           make_request
 
@@ -39,9 +39,9 @@ RSpec.describe "API v1 speakers" do
           expect(json["months"]).to eq(12)
           expect(json["group"]).to be_nil
           expect(json["spoken_before"]).to eq(12.months.ago.to_date.iso8601)
-          expect(json["speakers"].map(&:keys).uniq).to eq([%w[name gender group last_talk_date]])
+          expect(json["speakers"].map(&:keys).uniq).to eq([%w[name gender group band last_talk_date]])
           expect(json["speakers"]).to include("name" => never_spoke.name, "gender" => "female", "group" => "adult",
-                                              "last_talk_date" => nil)
+                                              "band" => never_spoke.band, "last_talk_date" => nil)
           expect(speaker_names).to include(never_spoke.name)
           expect(speaker_names).not_to include(recent_speaker.name)
         end
@@ -101,12 +101,47 @@ RSpec.describe "API v1 speakers" do
         end
       end
 
-      [{ group: "child" }, { group: "" }, { group: "Youth" }, { group: ["youth"] }].each do |params|
+      context "with members in bands" do
+        # On 2026-06-15: a deacon turning 12, a Gatherer of Light turning 17, and a sister turning 74.
+        let!(:deacon) { create_member("Zz, Deacon", gender: :male, birthdate: "2014-03-01") }
+        let!(:gatherer) { create_member("Zz, Gatherer", birthdate: "2009-03-01") }
+        let!(:sister) { create_member("Zz, Sister", birthdate: "1952-03-01") }
+
+        around { |example| travel_to(Date.new(2026, 6, 15)) { example.run } }
+
+        it "labels each speaker's band" do
+          make_request(limit: 200)
+          bands = json["speakers"].to_h { [it["name"], it["band"]] }
+          expect(bands).to include(deacon.name => "deacons", gatherer.name => "gatherers_of_light",
+                                   sister.name => "70s", never_spoke.name => "40s")
+        end
+
+        it "returns the members of every band asked for" do
+          make_request(group: "deacons,gatherers_of_light", limit: 200)
+          expect(response).to have_http_status(:ok)
+          expect(json["group"]).to eq("deacons,gatherers_of_light")
+          expect(speaker_names).to contain_exactly(deacon.name, gatherer.name)
+        end
+
+        it "returns a decade" do
+          make_request(group: "70s", limit: 200)
+          expect(speaker_names).to include(sister.name)
+          expect(json["speakers"].pluck("band").uniq).to eq(["70s"])
+        end
+
+        it "mixes age groups and bands" do
+          make_request(group: "primary,70s", limit: 200)
+          expect(json["speakers"].pluck("band").uniq).to eq(["70s"])
+        end
+      end
+
+      [{ group: "child" }, { group: "" }, { group: "Youth" }, { group: ["youth"] }, { group: "20s" },
+       { group: "elders" }, { group: "deacons," }, { group: "deacons, teachers" },].each do |params|
         it "rejects the group #{params[:group].inspect}" do
           make_request(params)
           expect(response).to have_http_status(:unprocessable_content)
-          expect(json["error"]).to eq("code" => "invalid_request",
-                                      "message" => "group must be one of primary, youth, adult.")
+          expect(json.dig("error", "code")).to eq("invalid_request")
+          expect(json.dig("error", "message")).to start_with("group must be primary, youth or adult; a band: deacons,")
         end
       end
 

@@ -12,11 +12,17 @@ module Members
     LIMIT_RANGE = (1..200)
     # The age groups clients see, by the Member#speaker_category each stands for. Leaders say "Primary", not "child".
     GROUPS = ::Member::AGE_GROUPS.invert.freeze
+    # Between groups when a client asks for several, as in "deacons,gatherers_of_light".
+    GROUP_SEPARATOR = ",".freeze
+    # What a client may pass as `group`, for the API's error and the MCP tool's description.
+    GROUP_HELP = "primary, youth or adult; a band: #{::Member::BANDS.keys.excluding('primary').join(', ')}; " \
+                 "or a decade from 30s up, such as 70s. Separate several with commas, " \
+                 "such as deacons,gatherers_of_light".freeze
 
     # @param members [ActiveRecord::Relation<Member>] the roster to search, already scoped to what the user may see
     # @param months [Integer]
     # @param limit [Integer]
-    # @param group [String, nil] a key of GROUPS, or nil for everyone
+    # @param group [String, nil] one or more groups (see .valid_group?), separated by commas, or nil for everyone
     # @return [Array<Member>] each answering #name and #last_talk_date (nil if they have never spoken)
     def self.call(members:, months: DEFAULT_MONTHS, limit: DEFAULT_LIMIT, group: nil)
       new(members: members, months: months, limit: limit, group: group).call
@@ -28,10 +34,19 @@ module Members
       member.age_group
     end
 
+    # @param group [String, nil] as a client passed it
+    # @return [Boolean] whether it names one or more groups: age groups (GROUPS) or bands (Member.band?)
+    def self.valid_group?(group)
+      return false unless group.is_a?(String)
+
+      names = group.split(GROUP_SEPARATOR, -1)
+      names.any? && names.all? { GROUPS.key?(it) || ::Member.band?(it) }
+    end
+
     def initialize(members:, months:, limit:, group: nil)
       raise ArgumentError, "months must be within #{MONTHS_RANGE}" unless MONTHS_RANGE.cover?(months)
       raise ArgumentError, "limit must be within #{LIMIT_RANGE}" unless LIMIT_RANGE.cover?(limit)
-      raise ArgumentError, "group must be one of #{GROUPS.keys.join(', ')}" unless group.nil? || GROUPS.key?(group)
+      raise ArgumentError, "group must be #{GROUP_HELP}" unless group.nil? || self.class.valid_group?(group)
 
       @members = members
       @months = months
@@ -59,8 +74,16 @@ module Members
 
     attr_reader :members, :months, :limit, :group
 
+    # Members in any of the groups asked for.
     def roster
-      group ? members.in_speaker_category(GROUPS.fetch(group)) : members
+      return members if group.nil?
+
+      group.split(GROUP_SEPARATOR).map { |name| members_in(name) }.reduce(:or)
+    end
+
+    # @param name [String] an age group or a band
+    def members_in(name)
+      GROUPS.key?(name) ? members.in_speaker_category(GROUPS.fetch(name)) : members.in_band(name)
     end
   end
 end

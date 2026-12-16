@@ -92,6 +92,12 @@ class Member < ApplicationRecord
     members
   }
 
+  # @param band [String]
+  # @return [Boolean] whether .in_band knows this band
+  def self.band?(band)
+    BANDS.key?(band) || DECADE_BAND.match?(band.to_s)
+  end
+
   # The category, gender and ages that make up a band.
   # @param band [String]
   # @return [Hash] with :category, and :gender and :ages where the band narrows them

@@ -94,7 +94,38 @@ RSpec.describe ::Members::StaleSpeakers do
     end
 
     it "rejects an unknown group" do
-      expect { result(group: "child") }.to raise_error(ArgumentError, /group must be one of primary, youth, adult/)
+      ["child", "20s", "elders", "deacons,"].each do |group|
+        expect { result(group: group) }.to raise_error(ArgumentError, /group must be primary, youth or adult; a band/)
+      end
+    end
+  end
+
+  describe "filtering by band" do
+    # On 2026-06-15: a deacon turning 12, a Gatherer of Light turning 17, and a sister turning 74.
+    let!(:deacon) { member("Deacon, Young", gender: :male, birthdate: "2014-03-01") }
+    let!(:gatherer) { member("Gatherer, Young", birthdate: "2009-03-01") }
+    let!(:sister) { member("Sister, Older", birthdate: "1952-03-01") }
+    let(:roster) { unit.members.where(id: [never_spoke, deacon, gatherer, sister].map(&:id)) }
+
+    around { |example| travel_to(Date.new(2026, 6, 15)) { example.run } }
+
+    it "returns only the band asked for" do
+      expect(result(group: "deacons").map(&:name)).to eq(["Deacon, Young"])
+      expect(result(group: "70s").map(&:name)).to eq(["Sister, Older"])
+    end
+
+    it "returns anyone in any of several groups" do
+      expect(result(group: "deacons,gatherers_of_light").map(&:name)).to contain_exactly("Deacon, Young",
+                                                                                         "Gatherer, Young")
+      expect(result(group: "youth,70s").map(&:name)).to contain_exactly("Deacon, Young", "Gatherer, Young",
+                                                                        "Sister, Older")
+    end
+
+    it "accepts a list made only of valid groups" do
+      expect(described_class.valid_group?("deacons,70s,adult")).to be(true)
+      expect(described_class.valid_group?("deacons,,70s")).to be(false)
+      expect(described_class.valid_group?("")).to be(false)
+      expect(described_class.valid_group?(["deacons"])).to be(false)
     end
   end
 end
