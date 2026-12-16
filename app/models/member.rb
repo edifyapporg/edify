@@ -4,8 +4,11 @@ class Member < ApplicationRecord
   MINIMUM_SPEAKER_AGE = 8
   # The age at which a child joins the youth programs: January of the year they turn twelve.
   YOUTH_AGE = 12
-  # The age at which someone is spoken to as an adult rather than a youth.
+  # The age at which someone is spoken to as an adult rather than a youth: June 1 of the year they turn eighteen.
   ADULT_AGE = 18
+  # The month a youth becomes an adult in the year they turn ADULT_AGE. Edify doesn't record high school graduation, and
+  # June 1 is when most have graduated.
+  ADULT_MONTH = 6
   # What the API, MCP tools and leaders call each speaker category: "primary", not "child".
   AGE_GROUPS = { child: "primary", youth: "youth", adult: "adult" }.freeze
   # Limits on a name search, shared by the API and the MCP tools.
@@ -67,11 +70,12 @@ class Member < ApplicationRecord
     Date.current.year - (YOUTH_AGE - 1)
   end
 
-  # Anyone born in or after this year, and not a child, is a youth: they are spoken to as an adult from January of the
-  # year they turn 18.
+  # Anyone born in or after this year, and not a child, is a youth: they are spoken to as an adult from June 1 of the
+  # year they turn 18. Until then, those turning 18 this year are still youth.
   # @return [Integer]
   def self.earliest_youth_birth_year
-    Date.current.year - (ADULT_AGE - 1)
+    today = Date.current
+    today.month >= ADULT_MONTH ? today.year - (ADULT_AGE - 1) : today.year - ADULT_AGE
   end
 
   # The year of a birthdate given as text or a Date, cast the way the birthdate attribute casts it.
