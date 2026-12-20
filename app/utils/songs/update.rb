@@ -2,19 +2,13 @@ module Songs
   # Sets or clears a meeting's songs by type, for PUT /api/v1/meetings/:date/songs and the set_songs MCP tool (see
   # docs/api.md, "Writes"). The caller has already checked the write scope and SongPolicy, and parsed the date.
   #
-  # Each type named takes a hymn number (looked up in Edify::Hymns and stored as the song form stores it), a title, a
-  # list of them in program order for a type with several songs, such as preludes, or nil (or an empty list) to remove
-  # that type's songs. In a congregational type (Song::CONGREGATIONAL_TYPES), a title that is the whole title of exactly
-  # one hymn is stored as the song form stores that hymn ("How Firm a Foundation #85"), and each song created or
-  # retitled there reports its hymn_match: "one", "none" or "several". Any other title, and every title of a musical
-  # number, prelude or postlude, is stored as given, since those are often arrangements or not hymns at all.
+  # Each type named takes a hymn number, a title, a list of them in program order, or nil (or an empty list) to remove
+  # that type's songs; Songs::Titles turns them into the titles to store. Each song created or retitled in a
+  # congregational type (Song::CONGREGATIONAL_TYPES) reports its hymn_match: "one", "none" or "several".
   #
   # A value replaces every song of its type; types left out stay as they are. Setting what is already there changes
   # nothing. A commit makes every change or none.
   class Update
-    # A hymn number written as text, with or without a leading "#" and surrounding spaces: "85", "#85" or " #85 ".
-    HYMN_NUMBER_PATTERN = /\A\s*#?(\d+)\s*\z/
-
     # @param user [User] the leader making the change
     # @param date [Date] the meeting's date
     # @param songs [Object] a Hash of song type to hymn number, title, a list of them, or nil; anything else is refused
@@ -33,84 +27,26 @@ module Songs
       @dry_run = dry_run
       @via = via
       @client = client
-      @hymn_matches = {}
     end
 
     def call
-      error = songs_error
+      error = ::Songs::Titles.shape_error(songs)
       return refused(error) if error
 
       meeting = user.unit.meetings.includes(:talks, :songs, :scheduler).find_by(date: date)
       return missing_meeting unless meeting
 
-      titles = {}
-      songs.each do |song_type, value|
-        type_titles, error = titles_for(song_type, value)
-        return refused(error) if error
+      resolved = ::Songs::Titles.new(songs)
+      return refused(resolved.error) if resolved.error
 
-        titles[song_type.to_s] = type_titles
-      end
-
-      plan = Plan.new(meeting, titles, hymn_matches)
+      plan = Plan.new(meeting, resolved.titles, resolved.hymn_matches)
       dry_run ? plan.preview : commit(plan)
       ::ApiWrite::Result.answered(dry_run: dry_run, changes: plan.changes, meeting: meeting)
     end
 
     private
 
-    attr_reader :user, :date, :songs, :dry_run, :via, :client, :hymn_matches
-
-    def songs_error
-      types = ::Song.song_types.keys
-      return "songs must name at least one of #{types.join(', ')}." unless songs.is_a?(::Hash) && songs.any?
-
-      unknown = songs.keys.map(&:to_s) - types
-      "songs can't include #{unknown.join(', ')}. Use #{types.join(', ')}." if unknown.any?
-    end
-
-    # @return [Array(Array<String>, nil), Array(nil, String)] the titles to store (none to remove), or nil and a message
-    def titles_for(song_type, value)
-      items = value.is_a?(::Array) ? value : [value].compact
-      titles = items.map do |item|
-        title, error = title_for(song_type, item)
-        return [nil, error] if error
-
-        title
-      end
-      [titles, nil]
-    end
-
-    # @return [Array(String, nil), Array(nil, String)] the title to store, or nil and a message
-    def title_for(song_type, item)
-      case item
-      when ::Integer then hymn_title(song_type, item)
-      when HYMN_NUMBER_PATTERN then hymn_title(song_type, item[HYMN_NUMBER_PATTERN, 1].to_i)
-      when ::String
-        title = item.squish
-        return [nil, "#{song_type} can't include an empty title. Use null to remove its songs."] if title.empty?
-
-        ::Song::CONGREGATIONAL_TYPES.include?(song_type.to_s) ? [matched_title(title), nil] : [title, nil]
-      else
-        [nil, "#{song_type} must be a hymn number, a title, a list of them, or null to remove its songs."]
-      end
-    end
-
-    def hymn_title(song_type, number)
-      title = ::Edify::Hymns.song_title(number)
-      return [nil, "#{song_type}: #{number} isn't a hymn number. Give the song's title instead."] unless title
-
-      hymn_matches[title] = "one"
-      [title, nil]
-    end
-
-    # @return [String] the hymn's title as the song form stores it when the title names exactly one hymn, otherwise the
-    #   title as given. Notes which it was in hymn_matches.
-    def matched_title(title)
-      hymns = ::Edify::Hymns.titled(title)
-      stored = hymns.one? ? hymns.first.song_title : title
-      hymn_matches[stored] = { 0 => "none", 1 => "one" }.fetch(hymns.size, "several")
-      stored
-    end
+    attr_reader :user, :date, :songs, :dry_run, :via, :client
 
     def commit(plan)
       ::Song.transaction { plan.commit }
