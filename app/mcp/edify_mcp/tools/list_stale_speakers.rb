@@ -14,7 +14,7 @@ module EdifyMcp
         (deacons, teachers, priests), a young women's class (builders_of_faith, messengers_of_hope,
         gatherers_of_light), young_adults_18_24 or young_adults_25_29, or a decade from 30s up, such as 70s for a
         member in their seventies. Use it to suggest who to invite to speak, such as "a deacon and a Gatherer who
-        haven't spoken this year" or "a sister in her 70s" (band 70s, then pick by gender).
+        haven't spoken this year" or "a sister in her 70s" (group 70s, gender female).
       DESC
       input_schema(
         properties: {
@@ -31,6 +31,10 @@ module EdifyMcp
             description: "Only these members: #{StaleSpeakers::GROUP_HELP}. Primary is children 8-11. Youth are 12 " \
                          "until June 1 of the year they turn 18. Omit for everyone."
           },
+          gender: {
+            type: "string", enum: StaleSpeakers::GENDERS,
+            description: "Only members of this gender, combined with group. Omit for both."
+          },
         },
         # The ward always comes from the token, so anything else (a unit id, for one) is refused rather than ignored.
         additionalProperties: false
@@ -39,8 +43,8 @@ module EdifyMcp
 
       class << self
         def call(server_context:, months: StaleSpeakers::DEFAULT_MONTHS, limit: StaleSpeakers::DEFAULT_LIMIT,
-                 group: nil)
-          log_call(server_context, { months: months, limit: limit, group: group })
+                 group: nil, gender: nil)
+          log_call(server_context, { months: months, limit: limit, group: group, gender: gender })
           user = current_user(server_context)
           return not_authorized unless authorized?(user, :speaker, :stale?)
           unless group.nil? || StaleSpeakers.valid_group?(group)
@@ -48,10 +52,11 @@ module EdifyMcp
           end
 
           query = StaleSpeakers.new(members: user.unit.visible_members_for(user), months: months, limit: limit,
-                                    group: group)
+                                    group: group, gender: gender)
           respond_with(
             months: months,
             group: group,
+            gender: gender,
             spoken_before: query.spoken_before,
             speakers: query.call.map { |member| ::StaleSpeakerSerializer.call(member) }
           )

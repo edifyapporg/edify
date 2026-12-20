@@ -128,4 +128,45 @@ RSpec.describe ::Members::StaleSpeakers do
       expect(described_class.valid_group?(["deacons"])).to be(false)
     end
   end
+
+  describe "filtering by gender" do
+    # On 2026-06-15: a deacon turning 12, a Gatherer of Light turning 17, and a brother and a sister turning 74.
+    let!(:deacon) { member("Deacon, Young", gender: :male, birthdate: "2014-03-01") }
+    let!(:gatherer) { member("Gatherer, Young", birthdate: "2009-03-01") }
+    let!(:brother) { member("Brother, Older", gender: :male, birthdate: "1952-03-01") }
+    let!(:sister) { member("Sister, Older", birthdate: "1952-03-01") }
+    let(:roster) { unit.members.where(id: [never_spoke, deacon, gatherer, brother, sister].map(&:id)) }
+
+    around { |example| travel_to(Date.new(2026, 6, 15)) { example.run } }
+
+    it "returns only the gender asked for" do
+      expect(result(gender: "male").map(&:name)).to contain_exactly("Deacon, Young", "Brother, Older")
+      expect(result(gender: "female").map(&:name)).to contain_exactly("Never, Spoke", "Gatherer, Young",
+                                                                      "Sister, Older")
+    end
+
+    it "narrows the groups asked for" do
+      expect(result(group: "70s", gender: "female").map(&:name)).to eq(["Sister, Older"])
+      expect(result(group: "deacons,70s", gender: "male").map(&:name)).to contain_exactly("Deacon, Young",
+                                                                                          "Brother, Older")
+    end
+
+    it "returns nobody when the gender rules out every group asked for" do
+      expect(result(group: "deacons", gender: "female")).to be_empty
+    end
+
+    it "applies the limit after the gender" do
+      talk(brother, on: 3.years.ago.to_date)
+      talk(sister, on: 2.years.ago.to_date)
+
+      expect(result(group: "70s", limit: 1).map(&:name)).to eq(["Brother, Older"])
+      expect(result(group: "70s", gender: "female", limit: 1).map(&:name)).to eq(["Sister, Older"])
+    end
+
+    it "rejects an unknown gender" do
+      ["Female", "f", ""].each do |gender|
+        expect { result(gender: gender) }.to raise_error(ArgumentError, "gender must be male or female")
+      end
+    end
+  end
 end

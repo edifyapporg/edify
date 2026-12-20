@@ -38,6 +38,7 @@ RSpec.describe "API v1 speakers" do
           expect(response).to have_http_status(:ok)
           expect(json["months"]).to eq(12)
           expect(json["group"]).to be_nil
+          expect(json["gender"]).to be_nil
           expect(json["spoken_before"]).to eq(12.months.ago.to_date.iso8601)
           expect(json["speakers"].map(&:keys).uniq).to eq([%w[name gender group band last_talk_date]])
           expect(json["speakers"]).to include("name" => never_spoke.name, "gender" => "female", "group" => "adult",
@@ -132,6 +133,31 @@ RSpec.describe "API v1 speakers" do
         it "mixes age groups and bands" do
           make_request(group: "primary,70s", limit: 200)
           expect(json["speakers"].pluck("band").uniq).to eq(["70s"])
+        end
+
+        it "narrows a band to one gender" do
+          brother = create_member("Zz, Brother", gender: :male, birthdate: "1952-03-01")
+          make_request(group: "70s", gender: "male", limit: 200)
+          expect(response).to have_http_status(:ok)
+          expect(json["gender"]).to eq("male")
+          expect(speaker_names).to include(brother.name)
+          expect(speaker_names).not_to include(sister.name)
+          expect(json["speakers"].pluck("gender").uniq).to eq(["male"])
+        end
+
+        it "returns nobody when the gender rules out the band" do
+          make_request(group: "deacons", gender: "female")
+          expect(response).to have_http_status(:ok)
+          expect(json["speakers"]).to be_empty
+        end
+      end
+
+      [{ gender: "Female" }, { gender: "" }, { gender: "other" }, { gender: ["female"] }].each do |params|
+        it "rejects the gender #{params[:gender].inspect}" do
+          make_request(params)
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(json.dig("error", "code")).to eq("invalid_request")
+          expect(json.dig("error", "message")).to eq("gender must be male or female.")
         end
       end
 

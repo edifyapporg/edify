@@ -62,7 +62,8 @@ RSpec.describe "MCP endpoint" do
 
       tool = json.dig("result", "tools").find { it["name"] == "list_stale_speakers" }
       expect(tool["annotations"]).to include("readOnlyHint" => true, "destructiveHint" => false)
-      expect(tool.dig("inputSchema", "properties").keys).to contain_exactly("months", "limit", "group")
+      expect(tool.dig("inputSchema", "properties").keys).to contain_exactly("months", "limit", "group", "gender")
+      expect(tool.dig("inputSchema", "properties", "gender")).to include("enum" => %w[male female])
       expect(tool.dig("inputSchema", "properties", "group")).to include("type" => "string")
       expect(tool.dig("inputSchema", "properties", "group", "description")).to include("deacons", "70s")
     end
@@ -80,7 +81,8 @@ RSpec.describe "MCP endpoint" do
 
         expect(tool_result["isError"]).to be(false)
         content = tool_result["structuredContent"]
-        expect(content).to include("months" => 12, "group" => nil, "spoken_before" => 12.months.ago.to_date.iso8601)
+        expect(content).to include("months" => 12, "group" => nil, "gender" => nil,
+                                   "spoken_before" => 12.months.ago.to_date.iso8601)
         expect(content["speakers"].map(&:keys).uniq).to eq([%w[name gender group band last_talk_date]])
         expect(content["speakers"]).to include(
           "name" => never_spoke.name, "gender" => "female", "group" => "adult", "band" => never_spoke.band,
@@ -114,6 +116,26 @@ RSpec.describe "MCP endpoint" do
         expect(content["group"]).to eq("deacons,gatherers_of_light")
         expect(content["speakers"]).to contain_exactly(include("name" => deacon.name, "band" => "deacons"))
       end
+    end
+
+    it "narrows a band to one gender" do
+      travel_to(Date.new(2026, 6, 15)) do
+        brother = unit.members.create!(name: "Zz, Brother", gender: :male, birth_year: 1952,
+                                       synced_on: unit.last_synced_on)
+        call_tool(group: "70s", gender: "male", limit: 200)
+
+        content = tool_result["structuredContent"]
+        expect(content).to include("group" => "70s", "gender" => "male")
+        expect(content["speakers"].pluck("name")).to include(brother.name)
+        expect(content["speakers"].pluck("gender").uniq).to eq(["male"])
+      end
+    end
+
+    it "rejects an unknown gender without running the query" do
+      expect(::Members::StaleSpeakers).not_to receive(:new)
+      call_tool(gender: "Female")
+      expect(tool_result).to include("isError" => true)
+      expect(tool_result.dig("content", 0, "text")).to include("/gender")
     end
 
     it "rejects an unknown group without running the query" do

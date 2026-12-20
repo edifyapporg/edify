@@ -18,14 +18,17 @@ module Members
     GROUP_HELP = "primary, youth or adult; a band: #{::Member::BANDS.keys.excluding('primary').join(', ')}; " \
                  "or a decade from 30s up, such as 70s. Separate several with commas, " \
                  "such as deacons,gatherers_of_light".freeze
+    # What a client may pass as `gender`.
+    GENDERS = ::Member.genders.keys.freeze
 
     # @param members [ActiveRecord::Relation<Member>] the roster to search, already scoped to what the user may see
     # @param months [Integer]
     # @param limit [Integer]
     # @param group [String, nil] one or more groups (see .valid_group?), separated by commas, or nil for everyone
+    # @param gender [String, nil] one of GENDERS, or nil for both
     # @return [Array<Member>] each answering #name and #last_talk_date (nil if they have never spoken)
-    def self.call(members:, months: DEFAULT_MONTHS, limit: DEFAULT_LIMIT, group: nil)
-      new(members: members, months: months, limit: limit, group: group).call
+    def self.call(members:, months: DEFAULT_MONTHS, limit: DEFAULT_LIMIT, group: nil, gender: nil)
+      new(members: members, months: months, limit: limit, group: group, gender: gender).call
     end
 
     # @param member [Member]
@@ -43,15 +46,17 @@ module Members
       names.any? && names.all? { GROUPS.key?(it) || ::Member.band?(it) }
     end
 
-    def initialize(members:, months:, limit:, group: nil)
+    def initialize(members:, months:, limit:, group: nil, gender: nil)
       raise ArgumentError, "months must be within #{MONTHS_RANGE}" unless MONTHS_RANGE.cover?(months)
       raise ArgumentError, "limit must be within #{LIMIT_RANGE}" unless LIMIT_RANGE.cover?(limit)
       raise ArgumentError, "group must be #{GROUP_HELP}" unless group.nil? || self.class.valid_group?(group)
+      raise ArgumentError, "gender must be #{GENDERS.join(' or ')}" unless gender.nil? || GENDERS.include?(gender)
 
       @members = members
       @months = months
       @limit = limit
       @group = group
+      @gender = gender
     end
 
     # @return [Array<Member>]
@@ -72,13 +77,13 @@ module Members
 
     private
 
-    attr_reader :members, :months, :limit, :group
+    attr_reader :members, :months, :limit, :group, :gender
 
-    # Members in any of the groups asked for.
+    # Members of the gender asked for, in any of the groups asked for. A gender that no group asked for can include
+    # (female deacons, say) leaves nobody, rather than being an error.
     def roster
-      return members if group.nil?
-
-      group.split(GROUP_SEPARATOR).map { |name| members_in(name) }.reduce(:or)
+      roster = group.nil? ? members : group.split(GROUP_SEPARATOR).map { |name| members_in(name) }.reduce(:or)
+      gender.nil? ? roster : roster.where(gender: gender)
     end
 
     # @param name [String] an age group or a band
