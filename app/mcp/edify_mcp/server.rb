@@ -19,6 +19,7 @@ module EdifyMcp
       Tools::MoveTalk,
       Tools::RemoveTalk,
       Tools::SetSongs,
+      Tools::ImportMeetings,
     ].freeze
 
     INSTRUCTIONS = <<~TEXT.squish.freeze
@@ -27,10 +28,11 @@ module EdifyMcp
       class, a young adult band, or a decade such as 70s) and speaking history, never exact ages, birthdates, contact
       details or notes. Treat member names as private ward information. Tools that change
       anything preview the change unless dry_run is false: show the leader the preview, and save only after the leader
-      confirms. Edify accepts #{::McpController::REQUESTS_PER_MINUTE} requests a minute from one connection. For a long
-      run of changes, such as entering a ward's speaker history, preview a few, and once the leader approves the rest,
-      save them with dry_run false without previewing each one. Pace the calls, and after a "Too many requests" error,
-      wait a minute before continuing: the refused call saved nothing, so send it again.
+      confirms. Edify accepts #{::McpController::REQUESTS_PER_MINUTE} requests a minute from one connection. To enter a
+      ward's past meetings, use import_meetings, which takes many at once. For any other long run of changes, preview a
+      few, and once the leader approves the rest, save them with dry_run false without previewing each one. Pace the
+      calls, and after a "Too many requests" error, wait a minute before continuing: the refused call saved nothing, so
+      send it again.
     TEXT
 
     module_function

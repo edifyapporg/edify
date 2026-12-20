@@ -213,11 +213,29 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `move_talk` (write) | `POST /api/v1/meetings/:date/talks/:position/move` | bishopric, clerk |
 | `remove_talk` (write, destructive) | `DELETE /api/v1/meetings/:date/talks/:position` | bishopric, clerk |
 | `set_songs` (write, destructive) | `PUT /api/v1/meetings/:date/songs` | bishopric, music |
+| `import_meetings` (write) | no endpoint yet | bishopric, clerk, music; bishopric, clerk for talks; bishopric, music for songs |
 
 Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write scope and the role, and parses the date
 before running the write. `update_talk` empties a topic or purpose with `""`, while `set_songs` removes a type's songs
 with `null`, as the API does. `remove_talk`, `set_songs` and `delete_meeting`, which can delete, are annotated as
 destructive so clients can ask before calling them.
+
+**Importing past meetings.** `import_meetings` (`Meetings::Import`) lets a ward new to Edify enter its history: up to
+26 past meetings in one call, each with `date`, `meeting_type`, and optionally `talks` (in program order) and `songs`
+(as `set_songs` takes them). It doesn't use `EdifyMcp::Tool.write`, since a batch has no single date and needs the
+meeting, talk and song policies, each only for what the batch contains. Its answer differs from other writes,
+because it covers many meetings:
+
+```json
+{ "dry_run": true, "meetings": [ { "date": "2026-05-10", "changes": [ ... ] } ],
+  "skipped": [ { "date": "2026-05-03", "meeting_type": "testimony_meeting" } ] }
+```
+
+Each meeting is built in memory and checked before anything is saved, so a preview saves nothing and a commit saves
+every meeting or none; a refusal names each meeting that can't be imported and why. A date that already has a meeting
+is skipped, so importing the same batch again changes nothing. Dates must be today or earlier, and imported meetings
+have no scheduler. Talks report `member_match` and congregational songs `hymn_match`, as their own writes do. The call
+is logged with its dates only, not the whole batch.
 
 **Talks** are found by their position in the program, as `GET /api/v1/meetings/:date` lists them, since the API
 returns no ids. Positions shift when a talk is moved or removed, so changing, moving or removing a talk also needs `speaker`, the name
