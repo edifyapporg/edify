@@ -74,7 +74,7 @@ claude.ai and ChatGPT can't send a pasted token, so Edify is also an OAuth autho
 - **Plain JSON, not JSON:API.** Most answers are computed (stale speakers, song tallies), not resources with ids,
   and the clients are the CLI and AI assistants, which read compact JSON best.
 - **The top level echoes the parameters used**, defaults included, next to a named collection:
-  `{ "months": 12, "group": null, "spoken_before": "2025-11-23", "speakers": [ ... ] }`. A single record is returned
+  `{ "months": 12, "group": null, "gender": null, "spoken_before": "2025-11-23", "speakers": [ ... ] }`. A single record is returned
   as its object (`GET /api/v1/meetings/2026-11-08`).
 - **snake_case keys, ISO 8601 dates** (`"2026-11-08"`), enum values as their Rails names (`"sacrament_hymn"`).
 - **`null`, not a missing key**, when a value is absent, so every object of a kind has the same keys.
@@ -138,8 +138,9 @@ so both front ends always agree.
 
 - Whole numbers are plain digits only (`integer_param`); `"010"` is 10, and `"0x10"` or `"1_2"` are refused.
 - Dates are `YYYY-MM-DD` and must be real dates.
-- Enumerated parameters (`group`, `song_type`) accept the exact values listed in the error message. `group` also
-  takes several values separated by commas (`deacons,gatherers_of_light`), and returns members in any of them.
+- Enumerated parameters (`group`, `gender`, `song_type`) accept the exact values listed in the error message. `group`
+  also takes several values separated by commas (`deacons,gatherers_of_light`), and returns members in any of them.
+  `gender` narrows whatever `group` returns, before `limit` applies.
 - Every error has one shape, with a stable `code` and a message written for a person:
 
   ```json
@@ -175,7 +176,7 @@ so both front ends always agree.
 
 | Endpoint | Roles | Parameters |
 |---|---|---|
-| `GET /api/v1/speakers/stale` | bishopric, clerk | `months` (1-120, 12), `limit` (1-200, 25), `group` (age groups or bands, comma-separated) |
+| `GET /api/v1/speakers/stale` | bishopric, clerk | `months` (1-120, 12), `limit` (1-200, 25), `group` (age groups or bands, comma-separated), `gender` (`male` or `female`) |
 | `GET /api/v1/songs/recent` | all unit roles | `weeks` (1-104, 12), `limit` (1-200, 50), `song_type` |
 | `GET /api/v1/hymns` | all unit roles | `q` (1-100 characters; a hymn number, or words that must all appear in the title), `limit` (at least 1, 50, no maximum) |
 | `GET /api/v1/meetings` | all unit roles | `from` (today), `to` (`from` + 84 days, span at most 366) |
