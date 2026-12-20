@@ -34,7 +34,7 @@ RSpec.describe "MCP endpoint" do
       expect(response).to have_http_status(:ok)
       expect(response.headers["Mcp-Session-Id"]).to be_nil
       expect(json.dig("result", "serverInfo", "name")).to eq("edify")
-      expect(json.dig("result", "instructions")).to include("own ward only", "never ages, birthdates, contact details")
+      expect(json.dig("result", "instructions")).to include("own ward only", "band", "never exact ages, birthdates, contact details")
       expect(json.dig("result", "instructions")).to include("accepts 60 requests a minute", "wait a minute")
     end
 

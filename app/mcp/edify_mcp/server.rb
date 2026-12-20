@@ -23,8 +23,9 @@ module EdifyMcp
 
     INSTRUCTIONS = <<~TEXT.squish.freeze
       Edify helps a ward's bishopric and clerks plan sacrament meeting speakers and music. Every tool answers for the
-      signed-in leader's own ward only. Results include members' names, gender, age group and speaking history, never
-      ages, birthdates, contact details or notes. Treat member names as private ward information. Tools that change
+      signed-in leader's own ward only. Results include members' names, gender, age group, band (a youth quorum or
+      class, a young adult band, or a decade such as 70s) and speaking history, never exact ages, birthdates, contact
+      details or notes. Treat member names as private ward information. Tools that change
       anything preview the change unless dry_run is false: show the leader the preview, and save only after the leader
       confirms. Edify accepts #{::McpController::REQUESTS_PER_MINUTE} requests a minute from one connection. For a long
       run of changes, such as entering a ward's speaker history, preview a few, and once the leader approves the rest,
