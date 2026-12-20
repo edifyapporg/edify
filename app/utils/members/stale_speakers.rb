@@ -1,7 +1,7 @@
 module Members
   # Members who have not spoken in sacrament meeting for at least `months` months, or never have, with whoever has
-  # waited longest first (those who have never spoken, then the oldest last talk). Shared by the API and, later, the
-  # MCP tools (#315), so they give the same answer.
+  # waited longest first (those who have never spoken, then the oldest last talk). Shared by the API and the MCP
+  # tool, so they give the same answer.
   #
   # A talk on a future meeting counts as the member's last talk, so someone already scheduled is not stale. Members
   # whose invitations are paused are left out, since they have asked not to be invited for now.
