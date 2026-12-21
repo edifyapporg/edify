@@ -12,6 +12,8 @@
                       end %>
   <%= render partial: "meetings/page/song", collection: meeting.songs, as: :song %>
   <% if meeting.songs.empty? %>
-    <div class="meeting-page-empty">No songs yet</div>
+    <div class="border-bottom border-light-subtle text-secondary meeting-page-empty meeting-page-text-15">
+      No songs yet
+    </div>
   <% end %>
 </div>

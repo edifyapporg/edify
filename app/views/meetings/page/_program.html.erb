@@ -4,23 +4,25 @@
     its inline edit form (meetings/edit_contributors) replaces. %>
 <% progress = meeting.program_progress %>
 <% editable = policy(meeting).edit_contributors? %>
-<section id="<%= dom_id(meeting, :page_program) %>" class="meeting-page-section" aria-label="Program">
+<section id="<%= dom_id(meeting, :page_program) %>" class="d-flex flex-column" aria-label="Program">
   <%= render "meetings/page/section_heading",
              meeting: meeting, title: "Program", progress: progress,
              summary: "#{progress.have} of #{progress.need} assigned" %>
   <% Meeting::CONTRIBUTOR_TITLES.each do |attribute, title| %>
     <% label = title.humanize %>
     <%= turbo_frame_tag dom_id(meeting, "contributors_#{attribute}") do %>
-      <div class="meeting-page-row <%= 'with-control' if editable %>">
-        <span class="meeting-page-row-label"><%= label %></span>
+      <div class="d-grid gap-2 py-2 border-bottom border-light-subtle meeting-page-row
+                  <%= 'with-control' if editable %>">
+        <span class="small text-secondary"><%= label %></span>
         <% if (name = meeting.public_send(attribute)).present? %>
-          <span><%= name %></span>
+          <span class="meeting-page-text-15"><%= name %></span>
         <% else %>
-          <span class="meeting-page-open-role">Not assigned</span>
+          <span class="fw-semibold meeting-page-text-15 meeting-page-open-role">Not assigned</span>
         <% end %>
         <% if editable %>
           <%= link_to fa_icon("pencil-alt"), edit_contributors_meeting_path(meeting),
-                      class: "meeting-page-icon-button", aria: { label: "Edit #{label.downcase}" } %>
+                      class: "btn d-flex align-items-center justify-content-center meeting-page-icon-button",
+                      aria: { label: "Edit #{label.downcase}" } %>
         <% end %>
       </div>
     <% end %>

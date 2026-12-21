@@ -2,10 +2,11 @@
 
 <header class="d-flex align-items-start gap-2">
   <div class="d-flex flex-column flex-grow-1 gap-1">
-    <h1 class="meeting-page-title"><%= meeting.meeting_type.humanize %></h1>
-    <div class="meeting-page-date"><%= l(meeting.date, format: :weekday_and_full_date) %></div>
+    <h1 class="m-0 fw-semibold meeting-page-title"><%= meeting.meeting_type.humanize %></h1>
+    <div class="fs-6 meeting-page-text-gray"><%= l(meeting.date, format: :weekday_and_full_date) %></div>
     <% if (progress = meeting.scheduler_progress) %>
-      <div class="meeting-page-scheduler <%= 'needs-attention' if progress.needs_attention? %>">
+      <% color = progress.needs_attention? ? "text-body" : "meeting-page-text-gray" %>
+      <div class="d-flex align-items-center meeting-page-gap-6 small <%= color %>">
         <%= progress_icon(progress.state) %>
         <% if meeting.scheduler %>
           <span>Scheduler: <%= meeting.scheduler.name %></span>
@@ -17,8 +18,8 @@
   </div>
   <% if policy(meeting).update? %>
     <div class="dropdown">
-      <button type="button" class="meeting-page-menu-button" data-bs-toggle="dropdown" aria-expanded="false"
-              aria-label="Meeting actions">
+      <button type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Meeting actions"
+              class="btn border rounded-3 d-flex align-items-center justify-content-center meeting-page-icon-button">
         <%= dots_icon(size: 18, radius: 1.5) %>
       </button>
       <ul class="dropdown-menu dropdown-menu-end">

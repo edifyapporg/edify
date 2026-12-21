@@ -40,8 +40,8 @@ RSpec.describe "Meeting page" do
     it "flags a meeting short of speakers that has no scheduler" do
       get meeting_path(meeting)
 
-      scheduler = page_element.at_css(".meeting-page-scheduler")
-      expect(scheduler.text.squish).to eq("Scheduler Unassigned")
+      scheduler = page_element.css("header div").find { it.text.squish == "Scheduler Unassigned" }
+      expect(scheduler).to be_present
       expect(scheduler.at_css("svg")["aria-label"]).to eq("Needs attention")
     end
 
