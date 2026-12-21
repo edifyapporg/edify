@@ -36,6 +36,7 @@ RSpec.describe "MCP endpoint" do
       expect(json.dig("result", "serverInfo", "name")).to eq("edify")
       expect(json.dig("result", "instructions")).to include("own ward only", "band", "never exact ages, birthdates, contact details")
       expect(json.dig("result", "instructions")).to include("accepts 60 requests a minute", "wait a minute")
+      expect(json.dig("result", "instructions")).to include("take only what it uses from the leader's programs")
     end
 
     it "lists every tool, closed to unknown arguments, marking which only read" do
@@ -67,6 +68,17 @@ RSpec.describe "MCP endpoint" do
       expect(tool.dig("inputSchema", "properties", "gender")).to include("enum" => %w[male female])
       expect(tool.dig("inputSchema", "properties", "group")).to include("type" => "string")
       expect(tool.dig("inputSchema", "properties", "group", "description")).to include("deacons", "70s")
+    end
+
+    it "lists import_meetings, telling the assistant to keep only what the import uses from its sources" do
+      rpc("tools/list")
+
+      description = json.dig("result", "tools").find { it["name"] == "import_meetings" }["description"]
+      expect(description).to include(
+        "Take only what the import uses from those sources",
+        "Leave everything else in them out of tool calls and out of replies to the leader",
+        "Give a talk a purpose only when the program states one."
+      )
     end
 
     it "does not open streams or sessions" do

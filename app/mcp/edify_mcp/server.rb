@@ -29,10 +29,10 @@ module EdifyMcp
       details or notes. Treat member names as private ward information. Tools that change
       anything preview the change unless dry_run is false: show the leader the preview, and save only after the leader
       confirms. Edify accepts #{::McpController::REQUESTS_PER_MINUTE} requests a minute from one connection. To enter a
-      ward's past meetings, use import_meetings, which takes many at once. For any other long run of changes, preview a
-      few, and once the leader approves the rest, save them with dry_run false without previewing each one. Pace the
-      calls, and after a "Too many requests" error, wait a minute before continuing: the refused call saved nothing, so
-      send it again.
+      ward's past meetings, use import_meetings, which takes many at once, and take only what it uses from the leader's
+      programs or spreadsheets. For any other long run of changes, preview a few, and once the leader approves the
+      rest, save them with dry_run false without previewing each one. Pace the calls, and after a "Too many requests"
+      error, wait a minute before continuing: the refused call saved nothing, so send it again.
     TEXT
 
     module_function
