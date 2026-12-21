@@ -109,6 +109,11 @@
   }
 }
 
+// A form's label in a row reads like the row it edits, not like the app's other form labels (see _forms.scss).
+.meeting-page-row label {
+  text-transform: none;
+}
+
 // "No speakers yet" and "No songs yet", with 12 px above and below.
 .meeting-page-empty {
   padding: 12px 0;

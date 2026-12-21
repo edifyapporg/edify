@@ -19,9 +19,9 @@ describe "A meeting's page", :js do
     find("button[aria-label='#{label}']").click
   end
 
-  # The section's heading row, whose title the browser shows in capitals.
+  # The section's heading row, whose title the browser shows in capitals, and its Edit or Add link if it has one.
   def have_section_heading(title, summary)
-    have_css(".meeting-page-section-heading", text: /\A#{title}\s+#{summary}\z/i)
+    have_css(".meeting-page-section-heading", text: /\A#{title}\s+#{summary}(\s+(Edit|Add))?\z/i)
   end
 
   it "adds a talk, closing the form and counting the speaker in the heading" do
@@ -84,13 +84,26 @@ describe "A meeting's page", :js do
     expect(page).to have_section_heading("Music", "2 songs")
   end
 
-  it "fills a program role, counting it in the heading" do
-    find("a[aria-label='Edit presiding']").click
-    fill_in "meeting_presider_name", with: "Example, Presider"
-    submit_form
+  it "fills the program's roles in one form, counting them in the heading" do
+    find("a[aria-label='Add program']").click
+    fill_in "Presiding", with: "Example, Presider"
+    fill_in "Organist", with: "Example, Organist"
+    click_button "Save"
 
-    expect(page).to have_section_heading("Program", "1 of 6 assigned")
+    expect(page).to have_section_heading("Program", "2 of 6 assigned")
+    expect(page).to have_no_field("Presiding")
     expect(find(page_id)).to have_text("Example, Presider")
+    expect(find(page_id)).to have_text("Example, Organist")
+  end
+
+  it "closes the program's form without saving on Cancel" do
+    find("a[aria-label='Add program']").click
+    fill_in "Presiding", with: "Example, Presider"
+    click_link "Cancel"
+
+    expect(page).to have_no_field("Presiding")
+    expect(page).to have_section_heading("Program", "0 of 6 assigned")
+    expect(meeting.reload.presider_name).to be_nil
   end
 
   it "edits the meeting from its menu and comes back to its page" do

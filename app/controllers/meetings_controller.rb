@@ -94,6 +94,7 @@ class MeetingsController < ApplicationController
 
   # GET /meetings/1/edit_contributors
   def edit_contributors
+    render :edit_program if program_section_request?
   end
 
   # PATCH/PUT /meetings/1/update_contributors
@@ -103,7 +104,7 @@ class MeetingsController < ApplicationController
         if @meeting.update(meeting_program_member_params)
           render
         else
-          render :edit_contributors, status: :unprocessable_content
+          render program_section_request? ? :edit_program : :edit_contributors, status: :unprocessable_content
         end
       end
     end
@@ -160,6 +161,12 @@ class MeetingsController < ApplicationController
     fields = [:date, :meeting_type]
     fields << :scheduler_id if policy(::Meeting).change_scheduler?
     params.expect(meeting: fields)
+  end
+
+  # Whether the form is for the meeting page's program section, which edits every role in one form, rather than for one
+  # role on the meetings list.
+  def program_section_request?
+    turbo_frame_request_id == helpers.dom_id(@meeting, :page_program)
   end
 
   def meeting_program_member_params
