@@ -1,26 +1,34 @@
 <%# locals: (meeting:) %>
 
 <%# Back to the list, and steps to the unit's meetings either side of this one, so several weeks can be planned
-    without going back to the list. %>
+    without going back to the list. At either end of the range the step is shown disabled rather than left out, so
+    each button stays where it was: clicking "later" repeatedly never lands on "earlier". %>
 <% earlier = meeting.previous_meeting %>
 <% later = meeting.next_meeting %>
+<% pill = "btn rounded-pill d-inline-flex align-items-center justify-content-center gap-1 meeting-page-pill" %>
 <nav aria-label="Meeting navigation" class="d-flex align-items-center meeting-page-gap-6 meeting-page-row-52">
   <%= link_to meetings_path, class: %w[d-inline-flex align-items-center gap-1 pe-1 me-auto text-decoration-none
                                         meeting-page-tap meeting-page-text-15] do %>
     <%= chevron_icon(:left, size: 14) %>Meetings
   <% end %>
   <% if earlier %>
-    <%= link_to meeting_path(earlier),
-                class: "btn rounded-pill d-inline-flex align-items-center gap-1 meeting-page-pill",
-                aria: { label: "Earlier meeting, #{l(earlier.date, format: :weekday_and_full_date)}" } do %>
+    <% label = "Earlier meeting, #{l(earlier.date, format: :weekday_and_full_date)}" %>
+    <%= link_to meeting_path(earlier), class: pill, aria: { label: label } do %>
       <%= chevron_icon(:left, size: 12, weight: 2) %><%= l(earlier.date, format: :day_and_month) %>
+    <% end %>
+  <% else %>
+    <%= tag.span class: "#{pill} disabled", aria: { disabled: true, label: "No earlier meeting" } do %>
+      <%= chevron_icon(:left, size: 12, weight: 2) %>Earlier
     <% end %>
   <% end %>
   <% if later %>
-    <%= link_to meeting_path(later),
-                class: "btn rounded-pill d-inline-flex align-items-center gap-1 meeting-page-pill",
-                aria: { label: "Later meeting, #{l(later.date, format: :weekday_and_full_date)}" } do %>
+    <% label = "Later meeting, #{l(later.date, format: :weekday_and_full_date)}" %>
+    <%= link_to meeting_path(later), class: pill, aria: { label: label } do %>
       <%= l(later.date, format: :day_and_month) %><%= chevron_icon(:right, size: 12, weight: 2) %>
+    <% end %>
+  <% else %>
+    <%= tag.span class: "#{pill} disabled", aria: { disabled: true, label: "No later meeting" } do %>
+      Later<%= chevron_icon(:right, size: 12, weight: 2) %>
     <% end %>
   <% end %>
 </nav>

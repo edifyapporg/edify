@@ -43,7 +43,11 @@
 }
 
 // The earlier and later buttons: Bootstrap's button, with the design's gray border, blue text and narrower padding.
+// A minimum width wide enough for the longest date ("‹ 28 Sep") keeps each button in the same place from meeting to
+// meeting, so the next click lands on the same button. At the end of the range the button shows disabled.
 .meeting-page-pill {
+  --bs-btn-disabled-color: #{$gray-600};
+  --bs-btn-disabled-border-color: var(--bs-border-color);
   --bs-btn-padding-x: 10px;
   --bs-btn-padding-y: 0;
   --bs-btn-font-size: #{$font-size-sm};
@@ -55,6 +59,7 @@
   --bs-btn-active-color: var(--bs-link-hover-color);
   --bs-btn-active-bg: var(--bs-secondary-bg);
   --bs-btn-active-border-color: var(--bs-border-color);
+  min-width: 88px;
   min-height: 44px;
 }
 

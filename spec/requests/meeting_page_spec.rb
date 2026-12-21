@@ -86,12 +86,27 @@ RSpec.describe "Meeting page" do
       expect(nav.at_css("a[href='#{meeting_path(later)}']").text.squish).to eq("18 Mar")
     end
 
-    it "leaves out the later button for the unit's last meeting" do
+    it "shows the later button disabled on the unit's last meeting, keeping its place" do
       get meeting_path(meeting)
 
       nav = page_element.at_css("nav[aria-label='Meeting navigation']")
       expect(nav.css("a[aria-label^='Later meeting']")).to be_empty
       expect(nav.css("a[aria-label^='Earlier meeting']").size).to eq(1)
+      placeholder = nav.css("a, span").last
+      expect(placeholder.name).to eq("span")
+      expect(placeholder["aria-label"]).to eq("No later meeting")
+      expect(placeholder["aria-disabled"]).to eq("true")
+      expect(placeholder["class"]).to include("disabled")
+    end
+
+    it "shows the earlier button disabled on the unit's first meeting" do
+      first = unit.meetings.create!(date: unit.meetings.minimum(:date) - 7, meeting_type: :sacrament_meeting)
+
+      get meeting_path(first)
+
+      nav = html.at_css("nav[aria-label='Meeting navigation']")
+      expect(nav.css("a[aria-label^='Earlier meeting']")).to be_empty
+      expect(nav.at_css("span[aria-label='No earlier meeting'][aria-disabled='true']")).to be_present
     end
 
     context "when the meeting is a stake conference" do
