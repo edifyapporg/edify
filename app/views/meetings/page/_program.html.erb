@@ -20,7 +20,7 @@
           <span class="fw-semibold meeting-page-text-15 meeting-page-open-role">Not assigned</span>
         <% end %>
         <% if editable %>
-          <%= link_to fa_icon("pencil-alt"), edit_contributors_meeting_path(meeting),
+          <%= link_to tag.i(class: "bi bi-pencil", aria: { hidden: true }), edit_contributors_meeting_path(meeting),
                       class: "btn d-flex align-items-center justify-content-center meeting-page-icon-button",
                       aria: { label: "Edit #{label.downcase}" } %>
         <% end %>

@@ -4,7 +4,7 @@
 <%= turbo_frame_tag "meeting_#{talk.meeting_id}_talk_#{talk.id}", data: { id: talk.id } do %>
   <div class="d-flex align-items-center py-1 border-bottom border-light-subtle meeting-page-gap-6 meeting-page-row-52">
     <% if policy(talk).move? %>
-      <span class="handle flex-shrink-0 meeting-page-handle" title="Drag to reorder"><%= drag_handle_icon %></span>
+      <span class="handle flex-shrink-0 meeting-page-handle" title="Drag to reorder"><i class="bi bi-grip-vertical" aria-hidden="true"></i></span>
     <% end %>
     <div class="flex-grow-1 text-break">
       <div class="fw-medium meeting-page-text-15">
@@ -27,7 +27,7 @@
         <button type="button" data-bs-toggle="dropdown" aria-expanded="false"
                 aria-label="Talk actions for <%= talk.speaker_name %>"
                 class="btn d-flex align-items-center justify-content-center meeting-page-icon-button">
-          <%= dots_icon(size: 16) %>
+          <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
           <% if policy(talk).update? %>

@@ -18,7 +18,7 @@ RSpec.describe "Meeting page" do
   end
 
   def heading_icons
-    page_element.css(".meeting-page-section-heading svg")
+    page_element.css(".meeting-page-section-heading [role=img]")
   end
 
   describe "GET /meetings/:id" do
@@ -42,7 +42,7 @@ RSpec.describe "Meeting page" do
 
       scheduler = page_element.css("header div").find { it.text.squish == "Scheduler Unassigned" }
       expect(scheduler).to be_present
-      expect(scheduler.at_css("svg")["aria-label"]).to eq("Needs attention")
+      expect(scheduler.at_css("[role=img]")["aria-label"]).to eq("Needs attention")
     end
 
     it "counts the songs, and says how many hymns are needed when there are none" do
