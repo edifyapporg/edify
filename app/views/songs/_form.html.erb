@@ -57,7 +57,7 @@
             <% end %>
 
             <%= link_to fa_icon("times-circle"),
-                        meeting_path(song.meeting),
+                        cancel_path(meeting_path(song.meeting)),
                         class: "btn btn-outline-secondary",
                         data: { "escape-cancel-target" => "link" } %>
           </div>
