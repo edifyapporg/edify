@@ -1,0 +1,3 @@
+<%# The meeting's card on the meetings list and its page, whichever is open. %>
+<%= turbo_stream.replace "meeting_#{@meeting.id}", partial: "meetings/meeting", locals: { meeting: @meeting } %>
+<%= render "meetings/page_stream", meeting: @meeting %>

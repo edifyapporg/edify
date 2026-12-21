@@ -1,0 +1,47 @@
+<%# locals: (talk:) %>
+
+<%# The talk's frame and data-id are the ones the talk's edit form and drag to reorder use. %>
+<%= turbo_frame_tag "meeting_#{talk.meeting_id}_talk_#{talk.id}", data: { id: talk.id } do %>
+  <div class="d-flex align-items-center py-1 border-bottom border-light-subtle meeting-page-gap-6 meeting-page-row-52">
+    <% if policy(talk).move? %>
+      <span class="handle flex-shrink-0 meeting-page-handle" title="Drag to reorder"><i class="bi bi-grip-vertical" aria-hidden="true"></i></span>
+    <% end %>
+    <div class="flex-grow-1 text-break">
+      <div class="fw-medium meeting-page-text-15">
+        <% if current_user.access_to_lcr? && talk.member_id? %>
+          <%= link_to fa_icon("person"), member_path(talk.member_id), target: "_top",
+                      data: { "bs-toggle" => "tooltip" }, title: "Visit member page" %>
+        <% end %>
+        <%= talk.speaker_name %>
+        <% if current_user.access_to_lcr? && talk.meeting.not_yet_occurred? %>
+          <%= speaker_reminder_link(talk, class: "ms-1") %>
+        <% end %>
+      </div>
+      <% details = [talk.purpose, (%("#{talk.topic}") if talk.topic?)].compact_blank %>
+      <% if details.any? %>
+        <div class="text-secondary meeting-page-text-13"><%= details.join(" · ") %></div>
+      <% end %>
+    </div>
+    <% if policy(talk).update? || policy(talk).destroy? %>
+      <div class="dropdown">
+        <button type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                aria-label="Talk actions for <%= talk.speaker_name %>"
+                class="btn d-flex align-items-center justify-content-center meeting-page-icon-button">
+          <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <% if policy(talk).update? %>
+            <li><%= link_to "Edit", edit_meeting_talk_path(talk.meeting_id, talk), class: "dropdown-item" %></li>
+          <% end %>
+          <% if policy(talk).destroy? %>
+            <li>
+              <%= button_to "Delete", meeting_talk_path(talk.meeting_id, talk), method: :delete,
+                                                                               class: "dropdown-item text-danger",
+                                                                               form: { data: { turbo_confirm: "Delete this talk?" } } %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+<% end %>

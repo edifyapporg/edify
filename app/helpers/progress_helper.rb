@@ -1,6 +1,6 @@
 # Draws a meeting's planning progress (see Meeting::Progress) the same way wherever it appears: the meetings list and
 # the meeting page's section headings. Done and needs attention differ in shape as well as color, so they can be told
-# apart without color, and each icon names its state for screen readers.
+# apart without color, and each icon names its state for screen readers. The icons are Bootstrap Icons.
 module ProgressHelper
   PROGRESS_ICON_LABELS = {
     done: "Done",
@@ -27,34 +27,29 @@ module ProgressHelper
     tag.span(safe_join(parts), class: "d-inline-flex align-items-center gap-1 text-nowrap #{text_class}")
   end
 
+  # A Bootstrap Icons glyph, 16 px whatever the text around it, named for screen readers.
+  #   done: a green outlined check
+  #   needs attention: a dark "!" on a filled amber circle, two glyphs stacked, since Bootstrap's filled "!" icon would
+  #     show the "!" in white, which is hard to read on amber
+  #   not applicable: a gray dash, which keeps a row of cells aligned
   # @param state [Symbol] :done, :needs_attention or :not_applicable
   def progress_icon(state)
     label = PROGRESS_ICON_LABELS.fetch(state) { raise ArgumentError, "Unknown progress state: #{state}" }
-    tag.svg(progress_icon_shapes(state), width: 16, height: 16, viewBox: "0 0 16 16", role: "img",
-                                         aria: { label: label }, class: "flex-shrink-0")
+    glyphs = case state
+             when :done then bootstrap_icon("check-circle", "text-success")
+             when :needs_attention
+               safe_join([bootstrap_icon("circle-fill", "text-warning"),
+                          bootstrap_icon("exclamation",
+                                         "text-dark position-absolute top-50 start-50 translate-middle")])
+             when :not_applicable then bootstrap_icon("dash", "text-secondary")
+             end
+    tag.span(glyphs, role: "img", aria: { label: label },
+                     class: "position-relative d-inline-flex flex-shrink-0 fs-6 lh-1")
   end
 
   private
 
-  def progress_icon_shapes(state)
-    case state
-    when :done # A green outlined circle with a check.
-      safe_join([
-                  tag.circle(cx: 8, cy: 8, r: 7, fill: "none", stroke: "currentColor", "stroke-width": 1.5,
-                             class: "text-success"),
-                  tag.path(d: "M5 8.2l2 2 4-4.2", fill: "none", stroke: "currentColor", "stroke-width": 1.5,
-                           class: "text-success"),
-                ])
-    when :needs_attention # A filled amber circle with a dark "!".
-      safe_join([
-                  tag.circle(cx: 8, cy: 8, r: 7.5, fill: "currentColor", class: "text-warning"),
-                  tag.path(d: "M8 4.3v4.4", fill: "none", stroke: "currentColor", "stroke-width": 1.8,
-                           "stroke-linecap": "round", class: "text-dark"),
-                  tag.circle(cx: 8, cy: 11.3, r: 1.1, fill: "currentColor", class: "text-dark"),
-                ])
-    when :not_applicable # A gray dash, which keeps a row of cells aligned.
-      tag.path(d: "M4 8h8", fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round",
-               class: "text-secondary")
-    end
+  def bootstrap_icon(name, classes)
+    tag.i(class: "bi bi-#{name} #{classes}", aria: { hidden: true })
   end
 end

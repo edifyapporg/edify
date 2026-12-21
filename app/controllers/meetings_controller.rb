@@ -1,6 +1,4 @@
 class MeetingsController < ApplicationController
-  include ActionView::RecordIdentifier
-
   # The most meetings one page may hold. "Show More" records how many it has loaded as ?limit=, so a refresh fetches
   # them all (see shared/_pager).
   MOST_MEETINGS_PER_PAGE = 1000
@@ -14,6 +12,9 @@ class MeetingsController < ApplicationController
   # GET /meetings
   def index
     @meetings_view_object = ::MeetingsViewObject.new(@meetings, view_context, @pagy)
+    # "Show More" asks for the next page as a stream to append. Any other request gets the list itself, including Turbo
+    # following the redirect after a meeting is deleted from its page, which still asks for a stream.
+    render formats: :html unless params[:page]
   end
 
   # GET /meetings/1
@@ -54,10 +55,14 @@ class MeetingsController < ApplicationController
           redirect_to @meeting, notice: t("controllers.meetings_controller.updated")
         end
 
+        # From the meeting's card on the meetings list, the form is in the card's frame, which the stream updates.
+        # From the meeting's page, the form is on its own page (see meetings/edit), so the page is shown again.
         format.turbo_stream do
-          render turbo_stream: turbo_stream.replace(@meeting,
-                                                    partial: "meetings/meeting",
-                                                    locals: { meeting: @meeting })
+          if turbo_frame_request?
+            render
+          else
+            redirect_to @meeting, notice: t("controllers.meetings_controller.updated")
+          end
         end
       end
     else
@@ -75,8 +80,14 @@ class MeetingsController < ApplicationController
         redirect_to meetings_url, notice: t("controllers.meetings_controller.destroyed")
       end
 
+      # The meeting's card on the meetings list deletes it from within the card's frame, which the stream removes.
+      # Its page has nothing left to show, so it goes to the list.
       format.turbo_stream do
-        render turbo_stream: turbo_stream.remove(@meeting)
+        if turbo_frame_request?
+          render
+        else
+          redirect_to meetings_url, notice: t("controllers.meetings_controller.destroyed"), status: :see_other
+        end
       end
     end
   end
@@ -90,9 +101,7 @@ class MeetingsController < ApplicationController
     respond_to do |format|
       format.turbo_stream do
         if @meeting.update(meeting_program_member_params)
-          render turbo_stream: turbo_stream.replace(dom_id(@meeting, :contributors),
-                                                    partial: "meetings/contributors",
-                                                    locals: { meeting: @meeting })
+          render
         else
           render :edit_contributors, status: :unprocessable_content
         end
@@ -109,16 +118,19 @@ class MeetingsController < ApplicationController
   private
 
   def refuse_destroy
-    message = @meeting.errors.full_messages.to_sentence
+    @message = @meeting.errors.full_messages.to_sentence
 
     respond_to do |format|
-      format.html { redirect_to meetings_url, alert: message }
+      format.html { redirect_to meetings_url, alert: @message }
 
-      # Shown just above the meeting's card, where the user clicked. Turbo replaces an earlier copy with the same id.
+      # From the meeting's card on the meetings list, the message is shown above the card (meetings/destroy_refused).
+      # From the meeting's page, which isn't in a frame, the page is shown again with the message.
       format.turbo_stream do
-        render turbo_stream: turbo_stream.before(@meeting, partial: "meetings/destroy_refused",
-                                                           locals: { meeting: @meeting, message: message }),
-               status: :unprocessable_content
+        if turbo_frame_request?
+          render :destroy_refused, status: :unprocessable_content
+        else
+          redirect_to @meeting, alert: @message, status: :see_other
+        end
       end
     end
   end

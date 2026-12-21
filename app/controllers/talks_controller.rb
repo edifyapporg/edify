@@ -39,10 +39,7 @@ class TalksController < ApplicationController
           redirect_to @talk, notice: t("controllers.talks_controller.created")
         end
 
-        format.turbo_stream do
-          render turbo_stream: turbo_stream.replace("meeting_#{@meeting.id}", partial: "meetings/meeting",
-                                                                              locals: { meeting: @meeting })
-        end
+        format.turbo_stream
       end
     else
       render :new, status: :unprocessable_content
@@ -57,10 +54,7 @@ class TalksController < ApplicationController
           redirect_to @talk, notice: t("controllers.talks_controller.updated")
         end
 
-        format.turbo_stream do
-          render turbo_stream: turbo_stream.replace("meeting_#{@meeting.id}", partial: "meetings/meeting",
-                                                                              locals: { meeting: @meeting })
-        end
+        format.turbo_stream
       end
     else
       render :edit, status: :unprocessable_content
@@ -76,9 +70,7 @@ class TalksController < ApplicationController
         redirect_to talks_url, notice: t("controllers.talks_controller.destroyed")
       end
 
-      format.turbo_stream do
-        render turbo_stream: turbo_stream.remove("meeting_#{@talk.meeting.id}_talk_#{@talk.id}")
-      end
+      format.turbo_stream
     end
   end
 

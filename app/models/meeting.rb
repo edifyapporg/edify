@@ -170,6 +170,18 @@ class Meeting < ApplicationRecord
     Progress.counted(CONTRIBUTOR_TITLES.keys.count { self[it].present? }, CONTRIBUTOR_TITLES.size)
   end
 
+  # The unit's meeting just before this one by date, or nil when this is its first.
+  # @return [Meeting, nil]
+  def previous_meeting
+    unit.meetings.where(date: ...date).order(date: :desc).first
+  end
+
+  # The unit's meeting just after this one by date, or nil when this is its last.
+  # @return [Meeting, nil]
+  def next_meeting
+    unit.meetings.occurring_after(date).order(:date).first
+  end
+
   def talk_count
     @talk_count ||= talks.size
   end

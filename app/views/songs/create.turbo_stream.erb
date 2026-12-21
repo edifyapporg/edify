@@ -1,0 +1,4 @@
+<%# The meeting's songs on its card on the meetings list and on its page, whichever is open, so a song just added, or
+    one whose type changed, takes its place in program order. %>
+<%= turbo_stream.update "meeting_#{@meeting.id}_songs", partial: "songs/song", collection: @meeting.songs.reload %>
+<%= render "meetings/page_stream", meeting: @meeting, part: :page_music %>
