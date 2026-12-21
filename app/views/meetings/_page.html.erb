@@ -1,7 +1,7 @@
 <%# locals: (meeting:) %>
 
 <%# A meeting's page, where its talks, music and program are planned. Saving a talk, song or program role here replaces
-    this element (see ApplicationController#meeting_page_stream), so the section statuses stay current. The frames
+    this element (see meetings/_page_stream), so the section statuses stay current. The frames
     inside keep the ids of the meetings list's card, which the inline forms and drag to reorder rely on. With the
     page container's 12 px, px-1 gives 16 px at each side. %>
 <div id="<%= dom_id(meeting, :page) %>" class="meeting-page d-flex flex-column mx-auto w-max-700 px-1 pt-1 pb-3 lh-sm">

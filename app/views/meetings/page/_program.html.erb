@@ -1,6 +1,6 @@
 <%# locals: (meeting:) %>
 
-<%# Saving a role replaces this section (see ApplicationController#meeting_page_stream). Each role's frame is the one
+<%# Saving a role replaces this section (see meetings/_page_stream). Each role's frame is the one
     its inline edit form (meetings/edit_contributors) replaces. %>
 <% progress = meeting.program_progress %>
 <% editable = policy(meeting).edit_contributors? %>

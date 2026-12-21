@@ -1,6 +1,6 @@
 <%# locals: (meeting:) %>
 
-<%# Saving a song replaces this element (see ApplicationController#meeting_page_stream). %>
+<%# Saving a song replaces this element (see meetings/_page_stream). %>
 <% progress = meeting.music_progress %>
 <div id="<%= dom_id(meeting, :page_music) %>">
   <%= render "meetings/page/section_heading",
