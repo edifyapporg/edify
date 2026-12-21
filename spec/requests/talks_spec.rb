@@ -30,6 +30,35 @@ RSpec.describe "Talks" do
     end
   end
 
+  describe "GET /meetings/:meeting_id/talks/:id/edit, its Cancel link" do
+    let(:meeting) { units(:sunny_hills).meetings.create!(date: Date.new(2027, 1, 31), meeting_type: :sacrament_meeting) }
+    let(:talk) { meeting.talks.create!(speaker_name: "Smith, Jane") }
+
+    def cancel_href
+      response.parsed_body.at_css("[data-escape-cancel-target=link]")["href"]
+    end
+
+    it "goes back to the page the frame was opened from" do
+      get edit_meeting_talk_path(meeting, talk),
+          headers: { "Turbo-Frame" => "talk_frame", "Referer" => "http://www.example.com/meetings?limit=20" }
+
+      expect(cancel_href).to eq("http://www.example.com/meetings?limit=20")
+    end
+
+    it "goes to the meeting's page when the frame was opened from another site" do
+      get edit_meeting_talk_path(meeting, talk),
+          headers: { "Turbo-Frame" => "talk_frame", "Referer" => "https://elsewhere.example/meetings" }
+
+      expect(cancel_href).to eq(meeting_path(meeting))
+    end
+
+    it "goes to the meeting's page when the form is opened on its own" do
+      get edit_meeting_talk_path(meeting, talk), headers: { "Referer" => "http://www.example.com/meetings" }
+
+      expect(cancel_href).to eq(meeting_path(meeting))
+    end
+  end
+
   describe "PATCH /meetings/:meeting_id/talks/:id/reschedule" do
     let(:unit) { units(:sunny_hills) }
     let(:from) { unit.meetings.create!(date: Date.new(2027, 1, 3), meeting_type: :sacrament_meeting) }

@@ -40,7 +40,7 @@
             <% end %>
 
             <% if meeting.persisted? %>
-              <%= link_to fa_icon("times-circle"), meeting, class: "btn btn-outline-secondary", data: { "escape-cancel-target" => "link" } %>
+              <%= link_to fa_icon("times-circle"), cancel_path(meeting_path(meeting)), class: "btn btn-outline-secondary", data: { "escape-cancel-target" => "link" } %>
             <% else %>
               <%= link_to fa_icon("times-circle"), meetings_path, target: "_top", class: "btn btn-outline-secondary", data: { "escape-cancel-target" => "link" } %>
             <% end %>

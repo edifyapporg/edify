@@ -67,7 +67,7 @@
             <% end %>
 
             <%= link_to fa_icon("times-circle"),
-                        meeting_path(talk.meeting),
+                        cancel_path(meeting_path(talk.meeting)),
                         class: "btn btn-outline-secondary",
                         data: { "escape-cancel-target" => "link" } %>
           </div>
