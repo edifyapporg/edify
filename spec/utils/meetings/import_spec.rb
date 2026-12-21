@@ -13,6 +13,9 @@ RSpec.describe ::Meetings::Import do
     }
   end
   let(:meetings) { [sacrament_meeting, fast_sunday] }
+  let(:no_contributors) do
+    { presider: nil, conductor: nil, chorister: nil, organist: nil, opening_prayer: nil, closing_prayer: nil }
+  end
 
   around { |example| travel_to(Date.new(2026, 6, 15)) { example.run } }
 
@@ -30,7 +33,8 @@ RSpec.describe ::Meetings::Import do
     fast, sacrament = result.body[:meetings]
     expect(fast).to eq(date: Date.new(2026, 5, 3), changes: [
                          { action: "create", record: "meeting", before: nil,
-                           after: { date: Date.new(2026, 5, 3), meeting_type: "testimony_meeting", scheduler: nil } },
+                           after: { date: Date.new(2026, 5, 3), meeting_type: "testimony_meeting", scheduler: nil,
+                                    contributors: no_contributors } },
                        ])
     expect(sacrament[:changes].map { it.values_at(:record, :action) }).to eq(
       [%w[meeting create], %w[talk create], %w[talk create], %w[song create], %w[song create], %w[song create]]
@@ -94,6 +98,24 @@ RSpec.describe ::Meetings::Import do
     end
   end
 
+  context "with contributors" do
+    let(:fast_sunday) do
+      { date: "2026-05-03", meeting_type: "testimony_meeting", conductor: " Bishop  Hill ",
+        opening_prayer: "Doe, Jane", closing_prayer: "", organist: nil }
+    end
+    let(:dry_run) { false }
+
+    it "previews and saves them, as Meetings::Update does, leaving blank ones empty" do
+      changes = import([fast_sunday]).body[:meetings].sole[:changes]
+
+      expect(changes.sole[:after][:contributors])
+        .to eq(no_contributors.merge(conductor: "Bishop Hill", opening_prayer: "Doe, Jane"))
+      expect(unit.meetings.find_by!(date: Date.new(2026, 5, 3)))
+        .to have_attributes(conductor_name: "Bishop Hill", opening_prayer_name: "Doe, Jane", closing_prayer_name: nil,
+                            presider_name: nil)
+    end
+  end
+
   it "skips a date the ward already has a meeting on, and builds the rest" do
     result = import([fast_sunday, { date: "2022-04-10", meeting_type: "testimony_meeting" }])
 
@@ -111,7 +133,10 @@ RSpec.describe ::Meetings::Import do
   {
     "a meeting that isn't an object" => ["2026-05-03", "Each meeting must be an object with date and meeting_type."],
     "an unknown key" => [{ date: "2026-05-03", meeting_type: "testimony_meeting", unit_id: 2 },
-                         "A meeting can't include unit_id. Use date, meeting_type, talks, songs."],
+                         "A meeting can't include unit_id. Use date, meeting_type, talks, songs, presider, " \
+                         "conductor, chorister, organist, opening_prayer, closing_prayer."],
+    "a contributor that isn't text" => [{ date: "2026-05-03", meeting_type: "testimony_meeting", organist: 5 },
+                                        "organist must be a name, or null to leave it empty."],
     "a date that isn't real" => [{ date: "2026-02-30", meeting_type: "testimony_meeting" },
                                  "date must be a real date, as YYYY-MM-DD."],
     "a future date" => [{ date: "2026-06-21", meeting_type: "sacrament_meeting" },

@@ -7,12 +7,15 @@ module Meetings
   # the whole batch without saving, and a commit saves every meeting or none. A date that already has a meeting is
   # skipped, not refused, so importing the same batch again changes nothing.
   #
+  # Each meeting may also name its contributors (presider, conductor, chorister, organist and the prayers), as free text
+  # by the names Meetings::Update takes.
+  #
   # Only past meetings (up to today) are imported, with no scheduler: the scheduler is the leader who finds a meeting's
   # speakers, which matters only while it is being planned.
   class Import
     # The most meetings one import takes, so a leader can read the whole preview: half a year of Sundays.
     MAX_MEETINGS = 26
-    MEETING_KEYS = %w[date meeting_type talks songs].freeze
+    MEETING_KEYS = ["date", "meeting_type", "talks", "songs", *::Meeting::CONTRIBUTOR_FIELDS.keys.map(&:to_s)].freeze
     TALK_KEYS = %w[speaker topic purpose].freeze
     ISO_DATE_PATTERN = /\A\d{4}-\d{2}-\d{2}\z/
 
@@ -118,13 +121,31 @@ module Meetings
     # @return [Planned] the meeting built with its talks and songs, or why it can't be
     def build(entry, label, date)
       meeting = ::Meeting.new(unit: unit, date: date, meeting_type: entry["meeting_type"])
-      changes = [::ApiWrite.change("create", "meeting", before: nil, after: ::MeetingSerializer.attributes(meeting))]
+      error = assign_contributors(meeting, entry)
+      return Planned.refused(label, error) if error
 
+      changes = [::ApiWrite.change("create", "meeting", before: nil, after: details(meeting))]
       error = build_talks(meeting, entry["talks"], changes) || build_songs(meeting, entry["songs"], changes) ||
               invalid_records(meeting)
       return Planned.refused(label, error) if error
 
       Planned.new(label: label, date: date, meeting: meeting, existing: nil, changes: changes, error: nil)
+    end
+
+    # @return [String, nil] why a contributor can't be imported
+    def assign_contributors(meeting, entry)
+      ::Meeting::CONTRIBUTOR_FIELDS.each do |field, attribute|
+        value = entry[field.to_s]
+        return "#{field} must be a name, or null to leave it empty." unless value.nil? || value.is_a?(::String)
+
+        meeting.public_send(:"#{attribute}=", value&.squish.presence)
+      end
+      nil
+    end
+
+    # The meeting's own fields and contributors, without its program, as Meetings::Update shows them.
+    def details(meeting)
+      ::MeetingSerializer.attributes(meeting).merge(contributors: ::MeetingSerializer.contributors(meeting))
     end
 
     # @return [String, nil] why the talks can't be imported
