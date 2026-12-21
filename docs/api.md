@@ -241,7 +241,9 @@ is skipped, so importing the same batch again changes nothing. Dates must be tod
 have no scheduler. Talks report `member_match` and congregational songs `hymn_match`, as their own writes do. The call
 is logged with its dates only, not the whole batch. Old programs hold much more than the import needs, so the tool's
 description and the server instructions tell the assistant to take only dates, types, talks and songs from them, and
-to leave the rest out of tool calls and replies.
+to leave out what Edify doesn't store, such as ward business, ordinances and contact details. Prayers and other
+contributors are stored, but `import_meetings` doesn't take them yet, so the assistant sets them with `update_meeting`
+if the leader wants them.
 
 **Talks** are found by their position in the program, as `GET /api/v1/meetings/:date` lists them, since the API
 returns no ids. Positions shift when a talk is moved or removed, so changing, moving or removing a talk also needs `speaker`, the name

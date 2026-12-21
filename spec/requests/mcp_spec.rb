@@ -77,6 +77,7 @@ RSpec.describe "MCP endpoint" do
       expect(description).to include(
         "Take only what the import uses from those sources",
         "Leave everything else in them out of tool calls and out of replies to the leader",
+        "if the leader wants them, set them afterward with update_meeting",
         "Give a talk a purpose only when the program states one."
       )
     end
