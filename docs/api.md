@@ -112,6 +112,10 @@ Write endpoints and MCP write tools (#324) all work the same way:
   certainly a mistake. Deleting a meeting is the other: a repeat finds no meeting and is not found, deleting nothing.
 - **Committed writes are logged** with the user, the token or OAuth client, the action and the records changed (by
   id), never member data beyond the names in the request.
+- **What each log line carries.** A `[write]` line has the user, the client, the action and the record's id. An `[mcp]`
+  line has the tool, the user, the client and the tool's arguments (`import_meetings` logs only its dates). Rails' own
+  "Parameters:" line for `/mcp` shows the JSON-RPC method and the tool's name, with `params.arguments` filtered, and
+  `McpController` turns off parameter wrapping so the body isn't logged a second time under `mcp`.
 - **Shared pieces:** `ApiWrite::Result` carries a write's answer or refusal (with its code: `invalid_request`,
   `not_found` or `conflict`), `ApiWrite.change` builds each entry in `changes`, `ApiWrite.log` writes the log line,
   and API controllers answer a refusal with `render_refusal`. The write itself lives in one object under `app/utils/` (such as
