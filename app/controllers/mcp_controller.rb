@@ -6,6 +6,10 @@ class McpController < ActionController::API
   # EdifyMcp::Server::INSTRUCTIONS and in docs/api.md; update those along with it.
   WINDOW = 1.minute
 
+  # The transport reads the raw request body, so Rails' copy of the JSON-RPC body under an "mcp" key is never used,
+  # and it would put the tool arguments in the request log a second time, past the filter on params.arguments.
+  wrap_parameters false
+
   # Counted per token (hashed), so one assistant's burst does not slow another leader's.
   rate_limit to: REQUESTS_PER_MINUTE,
              within: WINDOW,
