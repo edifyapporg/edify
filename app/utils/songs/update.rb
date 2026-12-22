@@ -13,7 +13,7 @@ module Songs
     # @param date [Date] the meeting's date
     # @param songs [Object] a Hash of song type to hymn number, title, a list of them, or nil; anything else is refused
     # @param dry_run [Boolean]
-    # @param via [String] "api" or "mcp", for the log
+    # @param via [String] "api", "mcp" or "web", for the log
     # @param client [String] the API token or OAuth app the request came through, for the log
     # @return [ApiWrite::Result]
     def self.call(**)

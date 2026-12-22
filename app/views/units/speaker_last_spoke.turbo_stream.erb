@@ -1,0 +1,3 @@
+<%# The talk form's message saying when the speaker typed last spoke. %>
+<%= turbo_stream.replace "last_spoke_message", partial: "talks/last_spoke",
+                                               locals: { name: @name, duration: @duration } %>

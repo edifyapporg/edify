@@ -71,7 +71,8 @@ RSpec.describe "Units" do
 
   describe "GET /unit/song_last_sung" do
     def make_request(params = {})
-      get song_last_sung_unit_path, params: { title: song_title, date: date }.merge(params), headers: turbo_stream
+      get song_last_sung_unit_path, params: { title: song_title, date: date, message_id: "last_sung_message" }.merge(params),
+                                    headers: turbo_stream
     end
 
     context "when the user is a music editor in the unit where the song was sung" do
@@ -81,6 +82,14 @@ RSpec.describe "Units" do
         make_request
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Previously sung about 1 month before this meeting")
+      end
+
+      it "replaces the message the field names, as each field on the meeting page's Music form does" do
+        make_request(message_id: "last_sung_opening_hymn_1")
+
+        stream = Nokogiri::HTML.fragment(response.body).at_css("turbo-stream")
+        expect(stream["target"]).to eq("last_sung_opening_hymn_1")
+        expect(stream.at_css("template > div")["id"]).to eq("last_sung_opening_hymn_1")
       end
     end
 

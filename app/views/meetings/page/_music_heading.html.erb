@@ -1,0 +1,11 @@
+<%# locals: (meeting:, action: nil) %>
+
+<%# The Music section's heading, on the section and on its form: how many songs, or how many hymns are still needed. %>
+<% progress = meeting.music_progress %>
+<%= render "meetings/page/section_heading",
+           meeting: meeting, title: "Music", progress: progress, action: action,
+           summary: if meeting.songs.any?
+                      pluralize(meeting.songs.size, "song")
+                    else
+                      "None yet (#{pluralize(progress.need, 'hymn')} needed)"
+                    end %>

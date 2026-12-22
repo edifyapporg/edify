@@ -1,13 +1,28 @@
 <%# locals: (meeting:) %>
 
-<section class="d-flex flex-column" aria-label="Music">
-  <%= render "meetings/page/music_list", meeting: meeting %>
-  <%# Outside the list, so adding a song doesn't close the form: it clears, ready for the next song. %>
-  <% if policy(::Song).create? %>
-    <%= turbo_frame_tag "new_meeting_#{meeting.id}_song" do %>
-      <%= link_to "+ Add song", new_meeting_song_path(meeting),
-                  class: %w[d-inline-flex align-items-center fw-medium text-decoration-none
-                            meeting-page-tap meeting-page-text-15] %>
+<%# The Edit link opens every song's form (meetings/edit_music) in this frame. Saving it, or a song saved on the
+    meetings list or the music page, replaces the frame (see meetings/_page_stream). %>
+<% action = meeting.songs.any? ? "Edit" : "Add" %>
+<%= turbo_frame_tag dom_id(meeting, :page_music) do %>
+  <section class="d-flex flex-column" aria-label="Music">
+    <%= render "meetings/page/music_heading",
+               meeting: meeting,
+               action: if policy(meeting).edit_music?
+                         link_to action, edit_music_meeting_path(meeting),
+                                 class: "d-inline-flex align-items-center px-1 text-decoration-none
+                                         meeting-page-tap meeting-page-text-15",
+                                 aria: { label: "#{action} music" }
+                       end %>
+    <% meeting.songs.each do |song| %>
+      <div class="d-grid gap-2 py-2 border-bottom border-light-subtle meeting-page-row">
+        <span class="small text-secondary"><%= song.song_type.humanize %></span>
+        <span class="meeting-page-text-15"><%= song.title %></span>
+      </div>
     <% end %>
-  <% end %>
-</section>
+    <% if meeting.songs.empty? %>
+      <div class="border-bottom border-light-subtle text-secondary meeting-page-empty meeting-page-text-15">
+        No songs yet
+      </div>
+    <% end %>
+  </section>
+<% end %>

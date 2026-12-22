@@ -1,6 +1,6 @@
-<%# locals: (title:, duration:) -%>
+<%# locals: (title:, duration:, id: "last_sung_message") -%>
 
-<div id="last_sung_message" data-form-target="clear">
+<div id="<%= id %>" data-form-target="clear">
   <% if title.present? %>
     <label class="mt-1">
       <% if duration.blank? %>

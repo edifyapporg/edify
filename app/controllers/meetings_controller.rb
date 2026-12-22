@@ -5,7 +5,9 @@ class MeetingsController < ApplicationController
 
   before_action :authenticate_user!
   before_action :authorize_user
-  before_action :set_meeting, only: %i[show edit update destroy edit_contributors update_contributors]
+  before_action :set_meeting, only: %i[
+    show edit update destroy edit_contributors update_contributors edit_music update_music
+  ]
   before_action :set_meetings_and_pagy, only: %i[index music]
   after_action :verify_authorized
 
@@ -110,6 +112,26 @@ class MeetingsController < ApplicationController
     end
   end
 
+  # GET /meetings/1/edit_music
+  def edit_music
+    @titles = @meeting.songs.group_by(&:song_type).transform_values { |songs| songs.map(&:title) }
+  end
+
+  # PATCH /meetings/1/update_music
+  # Saves every song type's titles through Songs::Update, as the API and MCP do, so hymn numbers are looked up and
+  # titles matched to the hymnbook the same way.
+  def update_music
+    @titles = music_params
+    result = ::Songs::Update.call(user: current_user, date: @meeting.date, songs: @titles, dry_run: false,
+                                  via: "web", client: "web")
+    if result.refused?
+      @error = result.error
+      render :edit_music, status: :unprocessable_content
+    else
+      render
+    end
+  end
+
   # GET /meetings/music
   def music
     use_fluid_container
@@ -167,6 +189,13 @@ class MeetingsController < ApplicationController
   # role on the meetings list.
   def program_section_request?
     turbo_frame_request_id == helpers.dom_id(@meeting, :page_program)
+  end
+
+  # @return [Hash{String => Array<String>}] each song type's titles from the Music form, without its empty fields. A
+  #   type with none left has its songs removed.
+  def music_params
+    songs = params.permit(songs: ::Song.song_types.keys.index_with { [] }).fetch(:songs, {})
+    ::Song.song_types.keys.index_with { |song_type| Array(songs[song_type]).compact_blank }
   end
 
   def meeting_program_member_params

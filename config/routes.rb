@@ -44,6 +44,8 @@ Rails.application.routes.draw do
     member do
       get :edit_contributors
       patch :update_contributors
+      get :edit_music
+      patch :update_music
     end
     collection do
       get :music

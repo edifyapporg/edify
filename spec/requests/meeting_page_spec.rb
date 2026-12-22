@@ -67,7 +67,6 @@ RSpec.describe "Meeting page" do
 
     it "keeps the frames and ids that the inline forms and drag to reorder use" do
       talk = meeting.talks.create!(speaker_name: "Smith, Jane")
-      song = meeting.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2")
 
       get meeting_path(meeting)
 
@@ -75,8 +74,7 @@ RSpec.describe "Meeting page" do
       expect(page_element.at_css("turbo-frame#meeting_#{meeting.id}_talk_#{talk.id}[data-id='#{talk.id}'] .handle"))
         .to be_present
       expect(page_element.at_css("turbo-frame#new_meeting_#{meeting.id}_talk")).to be_present
-      expect(page_element.at_css("turbo-frame#meeting_#{meeting.id}_song_#{song.id}")).to be_present
-      expect(page_element.at_css("turbo-frame#new_meeting_#{meeting.id}_song")).to be_present
+      expect(page_element.at_css("turbo-frame#page_music_meeting_#{meeting.id}")).to be_present
       expect(page_element.at_css("turbo-frame#page_program_meeting_#{meeting.id}")).to be_present
     end
 
@@ -85,6 +83,20 @@ RSpec.describe "Meeting page" do
 
       expect(section_action("Program").text).to eq("Add")
       expect(page_element.css("a[href='#{edit_contributors_meeting_path(meeting)}']").size).to eq(1)
+    end
+
+    it "edits every song from one link in the music's heading, with no menu on each song" do
+      get meeting_path(meeting)
+
+      expect(section_action("Music").text).to eq("Add")
+      expect(section_action("Music")["href"]).to eq(edit_music_meeting_path(meeting))
+
+      meeting.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2")
+      get meeting_path(meeting)
+
+      expect(response.parsed_body.at_css("section[aria-label='Music'] .meeting-page-section-heading a").text)
+        .to eq("Edit")
+      expect(response.parsed_body.css("section[aria-label='Music'] [data-bs-toggle='dropdown']")).to be_empty
     end
 
     it "says Edit in the program's heading once a role is filled" do
@@ -175,7 +187,7 @@ RSpec.describe "Meeting page" do
         expect(headings.size).to eq(3)
         expect(page_element.css(".handle, [data-bs-toggle='dropdown']")).to be_empty
         expect(page_element.text).not_to include("Add talk")
-        expect(page_element.text).not_to include("Add song")
+        expect(section_action("Music")).to be_nil
       end
 
       it "still lets the user fill in the program, as before" do
@@ -199,7 +211,7 @@ RSpec.describe "Meeting page" do
       expect(stream_targets).to include(["replace", "page_meeting_#{meeting.id}"])
     end
 
-    it "re-renders only the music list when a song is added, so the song form stays open" do
+    it "re-renders only the music section when a song is added, as on the meetings list" do
       post meeting_songs_path(meeting), params: { song: { song_type: "opening_hymn", title: "Hymn #2" } },
                                         headers: stream_headers
 
@@ -247,6 +259,76 @@ RSpec.describe "Meeting page" do
         expect(meeting.reload.slice(:presider_name, :organist_name).values)
           .to eq(["Example, Presider", "Example, Organist"])
         expect(stream_targets).to include(["replace", "page_program_meeting_#{meeting.id}"])
+      end
+    end
+
+    describe "the music's form" do
+      # The fields shown, without the one in each row's template for "+ Another".
+      def fields(type)
+        html.css("input[name='songs[#{type}][]']:not([id$='NEW_FIELD'])")
+      end
+
+      it "has a row for each song type in program order, with a field for each song or one empty field" do
+        meeting.songs.create!(song_type: :prelude, title: "Prelude one")
+        meeting.songs.create!(song_type: :prelude, title: "Prelude two")
+        meeting.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2")
+
+        get edit_music_meeting_path(meeting), headers: { "Turbo-Frame" => "page_music_meeting_#{meeting.id}" }
+
+        expect(html.css("form label[for]").map(&:text)).to eq(Song::PROGRAM_ORDER.map(&:humanize))
+        expect(fields(:prelude).pluck("value")).to eq(["Prelude one", "Prelude two"])
+        expect(fields(:sacrament_hymn).map { it["value"].to_s }).to eq([""])
+        expect(html.at_css("input[autofocus]")["id"]).to eq("songs_sacrament_hymn_0")
+        expect(html.css("[data-action='reveal-rows#show']").map { it.text.squish })
+          .to eq(["+ Congregational hymn", "+ Musical number", "+ Postlude"])
+        expect(html.at_css("template #songs_musical_number_NEW_FIELD")).to be_present
+        expect(html.css("button[aria-label^='Another']").pluck("aria-label"))
+          .to eq(["Another prelude", "Another congregational hymn", "Another musical number", "Another postlude"])
+      end
+
+      it "hides the empty rows of the song types a meeting often leaves out, behind a link for each" do
+        meeting.songs.create!(song_type: :musical_number, title: "Solo one")
+
+        get edit_music_meeting_path(meeting), headers: { "Turbo-Frame" => "page_music_meeting_#{meeting.id}" }
+
+        rows = html.css("form .meeting-page-row")
+        expect(rows.reject { it.classes.include?("d-none") }.pluck("data-song-type"))
+          .to eq(%w[opening_hymn sacrament_hymn musical_number closing_hymn])
+        expect(html.css("[data-action='reveal-rows#show']").map { it.text.squish })
+          .to eq(["+ Prelude", "+ Congregational hymn", "+ Postlude"])
+      end
+
+      it "saves every song type at once, looking up hymn numbers and removing cleared songs" do
+        meeting.songs.create!(song_type: :prelude, title: "Prelude one")
+
+        patch update_music_meeting_path(meeting),
+              params: { songs: { prelude: [""], opening_hymn: ["2"], musical_number: ["Solo one", "Solo two"] } },
+              headers: stream_headers
+
+        expect(meeting.songs.reload.map { [it.song_type, it.title] })
+          .to eq([%w[opening_hymn The\ Spirit\ of\ God\ #2], ["musical_number", "Solo one"],
+                  ["musical_number", "Solo two"]])
+        expect(stream_targets).to include(["replace", "page_music_meeting_#{meeting.id}"])
+      end
+
+      it "shows why it can't save, keeping what was typed" do
+        patch update_music_meeting_path(meeting), params: { songs: { opening_hymn: ["9999"] } },
+                                                  headers: { "Turbo-Frame" => "page_music_meeting_#{meeting.id}" }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(html.at_css("[role=alert]").text).to include("9999 isn't a hymn number")
+        expect(fields(:opening_hymn).pluck("value")).to eq(["9999"])
+        expect(meeting.songs.reload).to be_empty
+      end
+
+      context "when the user can't change songs" do
+        let(:user) { users(:sunny_program) }
+
+        it "saves nothing" do
+          patch update_music_meeting_path(meeting), params: { songs: { opening_hymn: ["2"] } }
+
+          expect(meeting.songs.reload).to be_empty
+        end
       end
     end
 
