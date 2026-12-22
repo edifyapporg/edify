@@ -266,7 +266,8 @@ because it covers many meetings:
 
 Each meeting is built in memory and checked before anything is saved, so a preview saves nothing and a commit saves
 every meeting or none; a refusal names each meeting that can't be imported and why. A date that already has a meeting
-is skipped, so importing the same batch again changes nothing. Dates must be today or earlier, and imported meetings
+is skipped, so importing the same batch again changes nothing; the description points the assistant at `add_talk`,
+`set_songs` and `update_meeting` to fill in a meeting that already exists. Dates must be today or earlier, and imported meetings
 have no scheduler. Talks report `member_match` and congregational songs `hymn_match`, as their own writes do. The call
 is logged with its dates only, not the whole batch. Old programs hold much more than the import needs, so the tool's
 description and the server instructions tell the assistant to take only dates, types, contributors, talks and songs
