@@ -221,11 +221,20 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `import_meetings` (write) | no endpoint yet | bishopric, clerk, music; bishopric, clerk for talks; bishopric, music for songs |
 | `rename_speaker` (write) | no endpoint yet | bishopric, clerk |
 | `get_setup_status` | no endpoint yet | bishopric, clerk |
+| `plan_meetings` (write) | no endpoint yet | bishopric, clerk, music |
 
 Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write scope and the role, and parses the date
 before running the write. `update_talk` empties a topic or purpose with `""`, while `set_songs` removes a type's songs
 with `null`, as the API does. `remove_talk`, `set_songs` and `delete_meeting`, which can delete, are annotated as
 destructive so clients can ask before calling them.
+
+**Planning the coming Sundays.** `plan_meetings` (`Meetings::Plan`) creates a meeting on every Sunday from `from` to
+`to` that has none yet, up to 26 Sundays, each of `meeting_type` unless `exceptions` gives that Sunday its own. Edify
+infers no types, such as fast Sundays or conferences, so the description tells the assistant to ask the leader which
+Sundays differ. The range starts today or later (past meetings go through `import_meetings`), the meetings get no
+scheduler, and a Sunday that already has a meeting is skipped, so planning the same range again changes nothing. It
+answers like `import_meetings`, with `meetings` and `skipped`, each listing a date and meeting type, and saves every
+meeting or none.
 
 **Setup status.** `get_setup_status` (`Units::SetupStatus`) tells an assistant helping a new ward what is still
 missing, in counts and dates only: the roster's size, the last membership import and the number of possible duplicate

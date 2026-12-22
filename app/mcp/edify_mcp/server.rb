@@ -23,6 +23,7 @@ module EdifyMcp
       Tools::ImportMeetings,
       Tools::RenameSpeaker,
       Tools::GetSetupStatus,
+      Tools::PlanMeetings,
     ].freeze
 
     INSTRUCTIONS = <<~TEXT.squish.freeze
