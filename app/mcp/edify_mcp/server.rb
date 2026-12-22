@@ -11,6 +11,7 @@ module EdifyMcp
       Tools::SearchMembers,
       Tools::PauseInvitations,
       Tools::ListTalks,
+      Tools::ListUnmatchedSpeakers,
       Tools::CreateMeeting,
       Tools::UpdateMeeting,
       Tools::DeleteMeeting,
