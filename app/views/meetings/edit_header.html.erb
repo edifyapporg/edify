@@ -1,0 +1,9 @@
+<%# The meeting page's form for the meeting itself, opened in the heading's frame in place of the heading. Saving
+    re-renders the whole page (see MeetingsController#update), since a new date or type changes the earlier and later
+    meetings and the sections. %>
+<%= turbo_frame_tag dom_id(@meeting, :page_header) do %>
+  <section class="d-flex flex-column" aria-label="Edit meeting">
+    <h1 class="m-0 fw-semibold meeting-page-title">Edit meeting</h1>
+    <%= render "form", meeting: @meeting, cancel_url: meeting_path(@meeting) %>
+  </section>
+<% end %>

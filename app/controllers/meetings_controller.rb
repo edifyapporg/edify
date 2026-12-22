@@ -30,6 +30,7 @@ class MeetingsController < ApplicationController
 
   # GET /meetings/1/edit
   def edit
+    render :edit_header if header_request?
   end
 
   # POST /meetings
@@ -57,10 +58,14 @@ class MeetingsController < ApplicationController
           redirect_to @meeting, notice: t("controllers.meetings_controller.updated")
         end
 
-        # From the meeting's card on the meetings list, the form is in the card's frame, which the stream updates.
-        # From the meeting's page, the form is on its own page (see meetings/edit), so the page is shown again.
+        # From the meeting's page, the form is in place of its heading, and the whole page is re-rendered, since a new
+        # date or type changes the earlier and later meetings and the sections. From the meeting's card on the meetings
+        # list, the form is in the card's frame, which the stream updates. From its own page (meetings/edit), the
+        # meeting's page is shown.
         format.turbo_stream do
-          if turbo_frame_request?
+          if header_request?
+            render partial: "meetings/page_stream", locals: { meeting: @meeting }
+          elsif turbo_frame_request?
             render
           else
             redirect_to @meeting, notice: t("controllers.meetings_controller.updated")
@@ -68,7 +73,7 @@ class MeetingsController < ApplicationController
         end
       end
     else
-      render :edit, status: :unprocessable_content
+      render header_request? ? :edit_header : :edit, formats: :html, status: :unprocessable_content
     end
   end
 
@@ -187,6 +192,10 @@ class MeetingsController < ApplicationController
 
   # Whether the form is for the meeting page's program section, which edits every role in one form, rather than for one
   # role on the meetings list.
+  def header_request?
+    turbo_frame_request_id == helpers.dom_id(@meeting, :page_header)
+  end
+
   def program_section_request?
     turbo_frame_request_id == helpers.dom_id(@meeting, :page_program)
   end

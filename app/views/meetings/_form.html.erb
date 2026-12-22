@@ -1,52 +1,38 @@
-<div class="d-flex justify-content-center ">
-  <div class="card bg-light mt-2 w-100" style="max-width: 700px;">
-    <div class="card-body">
-      <%= form_with(model: meeting, data: { controller: "escape-cancel" }) do |form| %>
-        <% if meeting.errors.any? %>
-          <div id="error_explanation">
-            <ul>
-              <% meeting.errors.full_messages.each do |message| %>
-                <li><%= message %></li>
-              <% end %>
-            </ul>
-          </div>
-        <% end %>
+<%# locals: (meeting:, cancel_url:) %>
 
-        <div class="row mb-2">
-          <div class="col-12 col-md-3">
-            <%= form.label :date, class: "required" %>
-            <%= form.text_field :date, class: "form-control", autofocus: true, placeholder: "mm/dd/yyyy", value: form.object.date.present? ? l(form.object.date, format: :american) : l(meeting.unit.next_available_sunday, format: :american) %>
-          </div>
-
-          <div class="col-12 col-md-4">
-            <%= form.label :meeting_type, class: "required" %>
-            <%= form.select :meeting_type, options_for_select(Meeting.meeting_types.keys.map { |key| [key.titleize, key] }, meeting.meeting_type), {}, class: "form-select form-control" %>
-          </div>
-
-          <div class="col-12 col-md-3">
-            <% if policy(::Meeting).change_scheduler? %>
-              <%= form.label :scheduler_id, "Scheduler" %>
-              <%= form.select :scheduler_id, select_options_for_meeting_scheduler(meeting), {}, class: "form-select form-control" %>
-            <% else %>
-              <div>Scheduler</div>
-              <div class="form-control-plaintext"><%= meeting.scheduler&.name || "Unassigned" %></div>
-            <% end %>
-          </div>
-
-          <div class="col-12 col-md text-md-end">
-            <br/>
-            <%= button_tag type: "submit", class: "btn btn-outline-primary" do %>
-              <%= fa_icon("check-circle") %>
-            <% end %>
-
-            <% if meeting.persisted? %>
-              <%= link_to fa_icon("times-circle"), cancel_path(meeting_path(meeting)), class: "btn btn-outline-secondary", data: { "escape-cancel-target" => "link" } %>
-            <% else %>
-              <%= link_to fa_icon("times-circle"), meetings_path, target: "_top", class: "btn btn-outline-secondary", data: { "escape-cancel-target" => "link" } %>
-            <% end %>
-          </div>
-        </div>
-      <% end %>
+<%# Adds or edits a meeting in the meeting page's style: on the meeting's page in place of its heading
+    (meetings/edit_header), on the meetings list in the new meeting's frame or the meeting's card, or on its own page.
+    Only those who may change the scheduler choose one; others see it as text. %>
+<%= form_with model: meeting, class: "py-1", data: { controller: "escape-cancel" } do |form| %>
+  <% if meeting.errors.any? %>
+    <div id="error_explanation" class="alert alert-danger my-2 py-2 meeting-page-text-15" role="alert">
+      <%= meeting.errors.full_messages.to_sentence %>
     </div>
+  <% end %>
+
+  <div class="d-grid align-items-center gap-2 py-1 border-bottom border-light-subtle meeting-page-row">
+    <%= form.label :date, class: "small text-secondary" %>
+    <%= form.text_field :date, autofocus: true, placeholder: "mm/dd/yyyy", autocomplete: "off",
+                               value: l(meeting.date || meeting.unit.next_available_sunday, format: :american),
+                               class: "form-control meeting-page-tap" %>
   </div>
-</div>
+
+  <div class="d-grid align-items-center gap-2 py-1 border-bottom border-light-subtle meeting-page-row">
+    <%= form.label :meeting_type, "Type", class: "small text-secondary" %>
+    <%= form.select :meeting_type, Meeting.meeting_types.keys.map { [it.titleize, it] }, {},
+                    class: "form-select meeting-page-tap" %>
+  </div>
+
+  <div class="d-grid align-items-center gap-2 py-1 border-bottom border-light-subtle meeting-page-row">
+    <% if policy(::Meeting).change_scheduler? %>
+      <%= form.label :scheduler_id, "Scheduler", class: "small text-secondary" %>
+      <%= form.select :scheduler_id, select_options_for_meeting_scheduler(meeting), {},
+                      class: "form-select meeting-page-tap" %>
+    <% else %>
+      <span class="small text-secondary">Scheduler</span>
+      <span class="d-flex align-items-center meeting-page-tap"><%= meeting.scheduler&.name || "Unassigned" %></span>
+    <% end %>
+  </div>
+
+  <%= render "meetings/page/save_cancel", form: form, cancel_url: cancel_url %>
+<% end %>

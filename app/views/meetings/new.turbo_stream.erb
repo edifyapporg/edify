@@ -1,3 +1,3 @@
 <%= turbo_stream.update @meeting do %>
-  <%= render "form", meeting: @meeting %>
+  <%= render "form", meeting: @meeting, cancel_url: meetings_path %>
 <% end %>

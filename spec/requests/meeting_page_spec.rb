@@ -350,6 +350,41 @@ RSpec.describe "Meeting page" do
       expect(stream_targets).to include(["replace", "page_program_meeting_#{meeting.id}"])
     end
 
+    describe "the meeting's form" do
+      let(:header_frame) { { "Turbo-Frame" => "page_header_meeting_#{meeting.id}" } }
+
+      it "opens in place of the page's heading when asked for from it, with Cancel back to the page" do
+        get edit_meeting_path(meeting), headers: header_frame
+
+        html = response.parsed_body
+        form = html.at_css("turbo-frame#page_header_meeting_#{meeting.id} form")
+        expect(form["action"]).to eq(meeting_path(meeting))
+        expect(form.at_css("a[data-escape-cancel-target='link']")["href"]).to eq(meeting_path(meeting))
+      end
+
+      it "re-renders the whole page when saved from it, for a new date's earlier and later meetings" do
+        patch meeting_path(meeting), params: { meeting: { meeting_type: "testimony_meeting" } },
+                                     headers: stream_headers.merge(header_frame)
+
+        expect(stream_targets).to eq([["replace", "page_meeting_#{meeting.id}"]])
+      end
+
+      it "shows its errors in place of the page's heading" do
+        patch meeting_path(meeting), params: { meeting: { date: "" } }, headers: stream_headers.merge(header_frame)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        frame = response.parsed_body.at_css("turbo-frame#page_header_meeting_#{meeting.id}")
+        expect(frame.at_css("[role=alert]").text).to include("Date can't be blank")
+      end
+
+      it "leaves deleting the meeting to the whole page" do
+        get meeting_path(meeting)
+
+        delete_form = response.parsed_body.at_css("form[action='#{meeting_path(meeting)}']:has(.text-danger)")
+        expect(delete_form["data-turbo-frame"]).to eq("_top")
+      end
+    end
+
     it "goes back to the meeting's page after editing the meeting on its own page" do
       patch meeting_path(meeting), params: { meeting: { meeting_type: "testimony_meeting" } }, headers: stream_headers
 

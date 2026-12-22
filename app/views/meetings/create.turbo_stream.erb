@@ -8,6 +8,6 @@
 <%= turbo_stream_action_tag(
       :update,
       target: :new_meeting,
-      template: "#{render partial: 'meetings/form', formats: [:html], locals: { meeting: current_unit.meetings.new }}"
+      template: "#{render partial: 'meetings/form', formats: [:html], locals: { meeting: current_unit.meetings.new, cancel_url: meetings_path }}"
     )
 %>
