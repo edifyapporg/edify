@@ -1,0 +1,9 @@
+<%# locals: (form:, cancel_url:) %>
+
+<%# The buttons under a form in the meeting page's style. Escape presses Cancel (escape_cancel_controller). %>
+<div class="d-flex align-items-center gap-2 pt-3">
+  <%= form.button "Save", class: "btn btn-primary meeting-page-tap px-4" %>
+  <%= link_to "Cancel", cancel_url,
+              class: "btn btn-link text-decoration-none d-inline-flex align-items-center meeting-page-tap",
+              data: { "escape-cancel-target" => "link" } %>
+</div>
