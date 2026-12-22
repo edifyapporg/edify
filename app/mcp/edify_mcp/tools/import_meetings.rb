@@ -55,7 +55,7 @@ module EdifyMcp
         meeting can't be imported, nothing is saved and the error names each problem. The preview's member_match says whether each speaker's name matches one
         member of the ward, none, or several, and hymn_match does the same for congregational hymns; go over the
         speakers that match none or several with the leader, since a talk counts toward a member's speaking history only
-        when its name matches. With dry_run true (the default) nothing is saved: show the leader the preview, and call
+        when its name matches, and a name several members share links only to the one still in the ward, if just one is. With dry_run true (the default) nothing is saved: show the leader the preview, and call
         again with dry_run false only after the leader confirms.
       DESC
       input_schema(

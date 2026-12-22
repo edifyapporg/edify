@@ -91,9 +91,12 @@ class Talk < ApplicationRecord
 
   private
 
+  # Links the talk to the member of its speaker's name. Where several members share the name, it links to the one
+  # still in the ward, as Member.namesake_match decides, or to no one when that can't be told.
   def match_member
     return if meeting.nil?
 
-    self.member_id = unit_members.where(name: speaker_name).first&.id
+    namesakes = unit_members.where(name: speaker_name)
+    self.member_id = Member.namesake_match(namesakes, meeting.unit.last_synced_on)&.id
   end
 end

@@ -138,14 +138,15 @@ class Member < ApplicationRecord
     ::ActiveModel::Type::Date.new.cast(value)&.year
   end
 
-  # The one member a household directory entry of this name should link to, or nil when guessing would be unsafe.
-  # The household directory lists only the people in the ward now, so when one of the namesakes is in the latest
-  # individuals import and the rest have moved out, the entry means that one. Two current namesakes stay unlinked:
-  # attaching a household to the wrong person is worse than leaving it unattached.
+  # The one member a household directory entry or a talk of this name should link to, or nil when guessing would be
+  # unsafe. When one of the namesakes is in the latest individuals import and the rest have moved out, the name means
+  # that one: the household directory lists only the people in the ward now, and a talk is most likely to be theirs.
+  # Two current namesakes stay unlinked: attaching a household or a talk to the wrong person is worse than leaving it
+  # unattached.
   # @param namesakes [Enumerable<Member>] the unit's members of one name
   # @param last_synced_on [Date, nil] the date of the unit's latest individuals import
   # @return [Member, nil]
-  def self.household_match(namesakes, last_synced_on)
+  def self.namesake_match(namesakes, last_synced_on)
     namesakes = namesakes.to_a
     return namesakes.first if namesakes.one?
     return if last_synced_on.nil?
@@ -294,9 +295,13 @@ class Member < ApplicationRecord
       (definition[:ages].nil? || definition[:ages].cover?(age_this_year))
   end
 
+  # Claims the unit's unlinked talks of this name, unless another member shares the name and .namesake_match can't
+  # tell which one they mean. Talks already linked to a namesake keep their link.
   def match_talks
-    talks = unit.talks.where(speaker_name: name, member_id: nil)
-    talks.update_all(member_id: id)
+    namesakes = unit.members.where(name: name)
+    return unless Member.namesake_match(namesakes, unit.last_synced_on) == self
+
+    unit.talks.where(speaker_name: name, member_id: nil).update_all(member_id: id)
   end
 
   # The household directory is imported separately and may name someone before their member record
@@ -304,13 +309,13 @@ class Member < ApplicationRecord
   # without waiting for the next import.
   #
   # Where the unit has two members of one name, the entry goes to the one still in the ward, as
-  # .household_match decides; the importer draws the same line. If both are current, no link can be
+  # .namesake_match decides; the importer draws the same line. If both are current, no link can be
   # trusted, so any existing one is released rather than left pointing at whichever record happened to
   # be saved first. Merging the duplicate away saves the survivor, which claims the entry back.
   def match_household_members
     entries = HouseholdMember.where(household: unit.households, name: name)
     namesakes = unit.members.where(name: name)
-    match = Member.household_match(namesakes, unit.last_synced_on)
+    match = Member.namesake_match(namesakes, unit.last_synced_on)
     linked_to_a_namesake = entries.where(member_id: namesakes.select(:id))
 
     if match

@@ -290,7 +290,9 @@ and the write is refused with `409 conflict`. A date with no meeting is `404`, s
 - Removing moves the later talks up one place, and the answer's `meeting` shows the new order. A repeated removal
   finds a different speaker or no talk in that position, so it never removes a second talk.
 - A change that sets a speaker reports `member_match`: whether the name matches `"one"` of the unit's members,
-  `"none"` or `"several"`, as the talk will be linked when saved. It reports only the count, never the members.
+  `"none"` or `"several"`, as the talk will be linked when saved. It reports only the count, never the members. A
+  name several members share links only to the one still in the ward, if just one is (`Member.namesake_match`, the
+  rule the household directory follows); otherwise the talk stays unlinked.
 
 **Songs** are set by type: `songs` is an object such as `{ "opening_hymn": 2, "prelude": null }`, naming any of
 `opening_hymn`, `sacrament_hymn`, `congregational_hymn`, `musical_number`, `closing_hymn`, `prelude` and `postlude`;

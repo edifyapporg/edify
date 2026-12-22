@@ -8,7 +8,7 @@ module EdifyMcp
         Adds a speaker to the end of the program of the ward's meeting on a date. The meeting must exist; if it
         doesn't, ask the leader which kind of meeting it is and use create_meeting first. Adding a speaker already on
         the meeting changes nothing. The preview's member_match says whether the name matches one member of the ward,
-        none, or several; if none or several, check the spelling with the leader. With dry_run true (the default)
+        none, or several; if none or several, check the spelling with the leader, since a name several members share links only to the one still in the ward, if just one is. With dry_run true (the default)
         nothing is saved: show the leader the preview, and call again with dry_run false only after the leader
         confirms.
       DESC
