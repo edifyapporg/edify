@@ -79,7 +79,8 @@ RSpec.describe "MCP endpoint" do
         "Take only what the import uses from those sources",
         "Leave everything else in them out of tool calls and out of replies to the leader",
         "its presider, conductor, chorister, organist and prayers",
-        "Give a talk a purpose only when the program states one."
+        "Give a talk a purpose only when the program states one.",
+        "to add talks, songs or contributors to a meeting that already exists, use add_talk, set_songs and update_meeting"
       )
     end
 

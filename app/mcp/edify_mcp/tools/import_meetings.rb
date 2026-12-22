@@ -51,7 +51,8 @@ module EdifyMcp
         sustainings, ordinances, announcements, missionaries' addresses and contact details. Give a talk a purpose
         only when the program states one. Ask the leader which kind of meeting each was (a fast Sunday is a
         testimony_meeting) rather than guessing. Songs take the values set_songs takes. A date that already has a
-        meeting is skipped and listed under skipped, so importing the same meetings again changes nothing. If any
+        meeting is skipped and listed under skipped, so importing the same meetings again changes nothing; to add
+        talks, songs or contributors to a meeting that already exists, use add_talk, set_songs and update_meeting. If any
         meeting can't be imported, nothing is saved and the error names each problem. The preview's member_match says whether each speaker's name matches one
         member of the ward, none, or several, and hymn_match does the same for congregational hymns; go over the
         speakers that match none or several with the leader, since a talk counts toward a member's speaking history only
