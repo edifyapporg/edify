@@ -5,11 +5,14 @@
   </head>
 
   <body class="d-flex flex-column h-100"
-        data-controller="bootstrap morph-guard"
+        data-controller="bootstrap morph-guard unsaved-changes"
         data-action="turbo:before-render@document->bootstrap#tearDownBeforeMorph
                      turbo:morph@document->bootstrap#setUp
                      turbo:before-morph-element->morph-guard#keepOpenForm
-                     turbo:before-morph-attribute->morph-guard#keepChosenTab">
+                     turbo:before-morph-attribute->morph-guard#keepChosenTab
+                     turbo:before-visit@document->unsaved-changes#confirmVisit
+                     turbo:submit-start@document->unsaved-changes#markSubmitted
+                     beforeunload@window->unsaved-changes#warnBeforeUnload">
     <main class="flex-shrink-0"> 
       <%= render 'shared/navbar' %>
       <%= render 'shared/notices' %>
