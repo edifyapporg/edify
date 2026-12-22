@@ -108,6 +108,17 @@ RSpec.describe "Meeting page" do
       expect(section_action("Program")["aria-label"]).to eq("Edit program")
     end
 
+    it "offers to move each talk to another Sunday, in the page's sheet" do
+      talk = meeting.talks.create!(speaker_name: "Smith, Jane")
+
+      get meeting_path(meeting)
+
+      link = page_element.at_css("a[href='#{destinations_meeting_talk_path(meeting, talk)}']")
+      expect(link.text).to eq("Move to another Sunday…")
+      expect(link["data-turbo-frame"]).to eq("move_sheet")
+      expect(html.at_css("dialog[data-controller=sheet] turbo-frame#move_sheet")).to be_present
+    end
+
     it "links to the unit's meetings either side of this one" do
       earlier = unit.meetings.create!(date: date - 7, meeting_type: :testimony_meeting)
       later = unit.meetings.create!(date: date + 7, meeting_type: :sacrament_meeting)

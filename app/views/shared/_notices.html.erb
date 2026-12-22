@@ -1,10 +1,15 @@
-<%# Only text is a message to show. Other flash entries carry data, such as the undo for a moved talk. %>
+<%# Only text is a message to show. Other flash entries carry data, such as the undo for a moved talk, whose message
+    shows with its Undo button instead. %>
 <% flash.each do |msg_type, message| %>
   <% next unless message.is_a?(String) %>
+  <% next if msg_type == "notice" && flash[:undo_move] %>
   <div class="container mt-4 mx-auto">
     <div class="alert <%= bootstrap_class_for(msg_type) %> alert-dismissible fade show" role="alert">
       <%= message %>
       <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
   </div>
+<% end %>
+<% if flash[:undo_move] %>
+  <%= render "shared/undo_move", undo: flash[:undo_move], message: flash[:notice] %>
 <% end %>

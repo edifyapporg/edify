@@ -33,6 +33,13 @@
           <% if policy(talk).update? %>
             <li><%= link_to "Edit", edit_meeting_talk_path(talk.meeting_id, talk), class: "dropdown-item" %></li>
           <% end %>
+          <% if policy(talk).reschedule? %>
+            <%# Loads the meetings to choose from into the page's sheet, which opens (meetings/show). %>
+            <li>
+              <%= link_to "Move to another Sunday…", destinations_meeting_talk_path(talk.meeting_id, talk),
+                          class: "dropdown-item", data: { turbo_frame: "move_sheet" } %>
+            </li>
+          <% end %>
           <% if policy(talk).destroy? %>
             <li>
               <%= button_to "Delete", meeting_talk_path(talk.meeting_id, talk), method: :delete,

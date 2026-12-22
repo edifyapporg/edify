@@ -28,4 +28,9 @@ class TalkPolicy < ApplicationPolicy
   def reschedule?
     move?
   end
+
+  # The meetings a talk can move to, for the meeting page's "Move to another Sunday" sheet.
+  def destinations?
+    reschedule?
+  end
 end

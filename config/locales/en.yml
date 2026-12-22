@@ -69,6 +69,7 @@ en:
       updated: "Talk was successfully updated."
       destroyed: "Talk was successfully destroyed."
       rescheduled: "Moved %{speaker}'s talk to %{date}."
+      moved_back: "Moved %{speaker}'s talk back to %{date}."
     users_controller:
       updated: "User was successfully updated."
       destroyed: "User was successfully destroyed."
@@ -142,4 +143,5 @@ en:
       month_and_day: "%B %-d"
       day_and_date: "%A, %B %-d"
       day_and_month: "%-d %b"
+      weekday_day_and_month: "%a %-d %b"
       weekday_and_full_date: "%A, %-d %B %Y"
