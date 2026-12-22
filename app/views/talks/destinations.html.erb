@@ -2,7 +2,7 @@
     each with how its speakers stand. Choosing one moves the talk (TalksController#reschedule) and reloads the page. %>
 <%= turbo_frame_tag "move_sheet" do %>
   <div class="d-flex flex-column px-3 pt-2 pb-3 lh-sm">
-    <div class="mx-auto mb-2 rounded-pill meeting-page-sheet-grabber" aria-hidden="true"></div>
+    <div class="d-md-none mx-auto mb-2 rounded-pill meeting-page-sheet-grabber" aria-hidden="true"></div>
     <h2 id="move_sheet_title" class="m-0 fw-semibold meeting-page-sheet-title">Move to another Sunday</h2>
     <% details = [@talk.speaker_name, @talk.purpose, (%("#{@talk.topic}") if @talk.topic?)].compact_blank %>
     <div class="pt-1 pb-2 text-secondary text-truncate small"><%= details.join(" · ") %></div>

@@ -43,6 +43,13 @@ describe "Moving a talk to another Sunday", :js do
     expect(talk.reload.meeting).to eq(meeting)
   end
 
+  it "closes without moving the talk on Escape" do
+    find("dialog[open]").send_keys(:escape)
+
+    expect(page).to have_no_css("dialog[open]")
+    expect(talk.reload.meeting).to eq(meeting)
+  end
+
   it "opens again for the same talk after closing" do
     within("dialog[open]") { click_button "Cancel" }
     find("button[aria-label='Talk actions for Smith, Jane']").click

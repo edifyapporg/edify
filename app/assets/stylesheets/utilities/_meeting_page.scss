@@ -132,14 +132,65 @@
   color: #7a4f00;
 }
 
-// The "Move to another Sunday" sheet, a <dialog> along the bottom of the screen (its width, corners and placement are
-// Bootstrap's classes): at most 85% of the screen's height, with the page dimmed behind it.
+// The "Move to another Sunday" sheet, a <dialog> (its width, top corners and placement are Bootstrap's classes), at
+// most 85% of the screen's height, with the page dimmed behind it. On a phone it slides up from the bottom of the
+// screen, and back down as it closes (sheet_controller adds .closing until the animation ends). On a wider screen it
+// is a dialog in the middle of the screen, near the page's content, that fades in and out. Without motion for those
+// who ask for less.
 .meeting-page-sheet {
+  // Not the browser's own limits for a dialog, which leave a gap at each side.
+  max-width: 100%;
   max-height: 85vh;
+  animation: meeting-page-sheet-up .25s ease-out;
 
   &::backdrop {
     background: rgba($gray-900, .5);
+    animation: meeting-page-fade-in .25s ease-out;
   }
+
+  &.closing {
+    animation: meeting-page-sheet-down .2s ease-in forwards;
+
+    &::backdrop {
+      animation: meeting-page-fade-out .2s ease-in forwards;
+    }
+  }
+
+  @include media-breakpoint-up(md) {
+    max-width: 480px;
+    border-bottom-right-radius: var(--bs-border-radius-xl);
+    border-bottom-left-radius: var(--bs-border-radius-xl);
+    animation-name: meeting-page-fade-in;
+
+    &.closing {
+      animation-name: meeting-page-fade-out;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &::backdrop,
+    &.closing,
+    &.closing::backdrop {
+      animation: none;
+    }
+  }
+}
+
+@keyframes meeting-page-sheet-up {
+  from { transform: translateY(100%); }
+}
+
+@keyframes meeting-page-sheet-down {
+  to { transform: translateY(100%); }
+}
+
+@keyframes meeting-page-fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes meeting-page-fade-out {
+  to { opacity: 0; }
 }
 
 // The short bar at the top of the sheet.
