@@ -1,4 +1,4 @@
-<%# locals: (undo:, message:) %>
+<%# locals: (undo:) %>
 
 <%# After a talk is moved: the move's message, with Undo to move the talk back to its old meeting and position
     (TalksController#reschedule). It sits at the bottom of the screen and hides itself after a while (toast_controller).
@@ -7,7 +7,7 @@
   <div class="toast border-0 text-bg-dark" data-bs-theme="dark"
        role="status" aria-live="polite" aria-atomic="true" data-controller="toast">
     <div class="d-flex align-items-center gap-2 ps-3 pe-1 py-1">
-      <span class="flex-grow-1 meeting-page-text-15"><%= message %></span>
+      <span class="flex-grow-1 meeting-page-text-15"><%= undo["message"] %></span>
       <%= button_to "Undo", reschedule_meeting_talk_path(undo["destination_id"], undo["talk_id"]),
                     method: :patch,
                     params: { new_meeting_id: undo["meeting_id"], new_position: undo["position"], undo: true },

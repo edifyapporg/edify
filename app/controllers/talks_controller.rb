@@ -94,8 +94,9 @@ class TalksController < ApplicationController
   # PATCH /meetings/1/talks/1/reschedule
   # Moves the talk to another of the unit's meetings through Talks::Move, so the web follows the same rules and
   # refusals as the API and MCP. Without new_position the talk goes to the end of that meeting's talks. After a move,
-  # flash[:undo_move] holds the talk, its new meeting, and its old meeting and position, and Undo (shared/_undo_move)
-  # sends them back to this action with undo set, which moves the talk back without offering another Undo.
+  # flash[:undo_move] holds the move's message, the talk, its new meeting, and its old meeting and position, which the
+  # meeting page shows with Undo (meetings/page/_undo_move). Undo sends them back to this action with undo set, which
+  # moves the talk back with a plain notice and no further Undo.
   def reschedule
     destination = current_unit.meetings.find(params.expect(:new_meeting_id))
     undoing = params[:undo].present?
@@ -107,11 +108,11 @@ class TalksController < ApplicationController
 
     if result.refused?
       redirect_back_or_to meeting_path(@meeting), alert: result.error
+    elsif undoing
+      redirect_back_or_to meeting_path(@meeting), notice: moved_message("moved_back", destination)
     else
-      flash[:undo_move] = undo unless undoing
-      notice = t("controllers.talks_controller.#{undoing ? 'moved_back' : 'rescheduled'}",
-                 speaker: @talk.speaker_name, date: l(destination.date, format: :long))
-      redirect_back_or_to meeting_path(@meeting), notice: notice
+      flash[:undo_move] = undo.merge("message" => moved_message("rescheduled", destination))
+      redirect_back_or_to meeting_path(@meeting)
     end
   end
 
@@ -124,6 +125,10 @@ class TalksController < ApplicationController
   end
 
   private
+
+  def moved_message(key, destination)
+    t("controllers.talks_controller.#{key}", speaker: @talk.speaker_name, date: l(destination.date, format: :long))
+  end
 
   # A whole number, or what was sent, so Talks::Move refuses anything else; nil when none was sent.
   def new_position_param

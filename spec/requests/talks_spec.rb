@@ -87,9 +87,10 @@ RSpec.describe "Talks" do
       reschedule
 
       expect(response).to redirect_to(meeting_url(from))
-      expect(flash[:notice]).to eq("Moved Smith, Jane's talk to January 10, 2027.")
-      expect(flash[:undo_move])
-        .to eq("talk_id" => first.id, "meeting_id" => from.id, "position" => 1, "destination_id" => to.id)
+      expect(flash[:undo_move]).to eq("talk_id" => first.id, "meeting_id" => from.id, "position" => 1,
+                                      "destination_id" => to.id,
+                                      "message" => "Moved Smith, Jane's talk to January 10, 2027.")
+      expect(flash[:notice]).to be_nil
     end
 
     it "puts the talk at new_position when one is given" do
