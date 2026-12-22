@@ -240,7 +240,9 @@ Each meeting is built in memory and checked before anything is saved, so a previ
 every meeting or none; a refusal names each meeting that can't be imported and why. A date that already has a meeting
 is skipped, so importing the same batch again changes nothing. Dates must be today or earlier, and imported meetings
 have no scheduler. Talks report `member_match` and congregational songs `hymn_match`, as their own writes do. The call
-is logged with its dates only, not the whole batch.
+is logged with its dates only, not the whole batch. Old programs hold much more than the import needs, so the tool's
+description and the server instructions tell the assistant to take only dates, types, contributors, talks and songs
+from them, and to leave out what Edify doesn't store, such as ward business, ordinances and contact details.
 
 **Talks** are found by their position in the program, as `GET /api/v1/meetings/:date` lists them, since the API
 returns no ids. Positions shift when a talk is moved or removed, so changing, moving or removing a talk also needs `speaker`, the name
