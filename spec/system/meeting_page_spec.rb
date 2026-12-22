@@ -71,6 +71,9 @@ describe "A meeting's page", :js do
   it "fills the music in one form, adding a second song of a type, and counts the songs in the heading" do
     find("a[aria-label='Add music']").click
     fill_in "Opening hymn", with: "The Spirit of God #2"
+    expect(page).to have_no_field("Musical number")
+    click_button "+ Musical number"
+    expect(page).to have_no_button("+ Musical number")
     fill_in "Musical number", with: "Solo one"
     expect(page).to have_css("#last_sung_opening_hymn_0", text: "Previously sung")
     find("button[aria-label='Another musical number']").click

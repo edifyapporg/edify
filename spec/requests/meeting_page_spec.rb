@@ -279,9 +279,23 @@ RSpec.describe "Meeting page" do
         expect(fields(:prelude).pluck("value")).to eq(["Prelude one", "Prelude two"])
         expect(fields(:sacrament_hymn).map { it["value"].to_s }).to eq([""])
         expect(html.at_css("input[autofocus]")["id"]).to eq("songs_sacrament_hymn_0")
+        expect(html.css("[data-action='reveal-rows#show']").map { it.text.squish })
+          .to eq(["+ Congregational hymn", "+ Musical number", "+ Postlude"])
         expect(html.at_css("template #songs_musical_number_NEW_FIELD")).to be_present
         expect(html.css("button[aria-label^='Another']").pluck("aria-label"))
           .to eq(["Another prelude", "Another congregational hymn", "Another musical number", "Another postlude"])
+      end
+
+      it "hides the empty rows of the song types a meeting often leaves out, behind a link for each" do
+        meeting.songs.create!(song_type: :musical_number, title: "Solo one")
+
+        get edit_music_meeting_path(meeting), headers: { "Turbo-Frame" => "page_music_meeting_#{meeting.id}" }
+
+        rows = html.css("form .meeting-page-row")
+        expect(rows.reject { it.classes.include?("d-none") }.pluck("data-song-type"))
+          .to eq(%w[opening_hymn sacrament_hymn musical_number closing_hymn])
+        expect(html.css("[data-action='reveal-rows#show']").map { it.text.squish })
+          .to eq(["+ Prelude", "+ Congregational hymn", "+ Postlude"])
       end
 
       it "saves every song type at once, looking up hymn numbers and removing cleared songs" do
