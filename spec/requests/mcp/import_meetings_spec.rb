@@ -51,6 +51,14 @@ RSpec.describe "MCP import_meetings" do
     )
   end
 
+  it "imports a meeting's prayers and other contributors" do
+    import([fast_sunday.merge(opening_prayer: "Doe, Jane", organist: nil)], dry_run: false)
+
+    expect(mcp_result["structuredContent"]["meetings"].sole["changes"].sole["after"]["contributors"])
+      .to include("opening_prayer" => "Doe, Jane", "organist" => nil)
+    expect(unit.meetings.find_by!(date: Date.new(2026, 5, 3)).opening_prayer_name).to eq("Doe, Jane")
+  end
+
   it "skips a date the ward already has a meeting on" do
     import(dry_run: false)
     import([fast_sunday], dry_run: false)
@@ -73,6 +81,7 @@ RSpec.describe "MCP import_meetings" do
     { meetings: [{ date: "2026-05-03" }] },
     { meetings: [{ date: "2026-05-03", meeting_type: "fast_sunday" }] },
     { meetings: [{ date: "2026-05-03", meeting_type: "sacrament_meeting", scheduler: "me" }] },
+    { meetings: [{ date: "2026-05-03", meeting_type: "sacrament_meeting", opening_prayer: 5 }] },
     { meetings: [{ date: "2026-05-03", meeting_type: "sacrament_meeting", talks: [{ topic: "Faith" }] }] },
     { meetings: [{ date: "2026-05-03", meeting_type: "sacrament_meeting", songs: { anthem: 1 } }] },
     { meetings: [{ date: "2026-05-03", meeting_type: "testimony_meeting" }], unit_id: 2 },
