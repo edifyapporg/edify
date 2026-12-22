@@ -232,7 +232,7 @@ speaker names, with each name's number of talks, first and last dates, and up to
 members whose name holds every word of the speaker's name (leaving out titles such as "Bro." and initials), or failing
 that, members whose last name is one of those words. It suggests only members the leader may see, and gives nothing
 about them but their names. `rename_speaker` (`Talks::RenameSpeaker`) then changes one of those names to another on
-every talk that gives it and links to no member; saving links the talks when the new name matches one member. Its
+every talk that gives it and links to no member; saving links the talks when the new name is a member's. Its
 answer lists each talk that changes with its meeting date, and `member_match` for the new name.
 
 **Importing past meetings.** `import_meetings` (`Meetings::Import`) lets a ward new to Edify enter its history: up to

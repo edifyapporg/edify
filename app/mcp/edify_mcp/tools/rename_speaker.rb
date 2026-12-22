@@ -11,7 +11,7 @@ module EdifyMcp
         speaker exactly as it lists the name and new_speaker as the member's name, "Last, First", as search_members
         shows it. Talks already linked to a member are left alone. The answer lists each talk that changes, with its
         meeting date, and member_match says whether the new name matches one member of the ward, none, or several;
-        the talks link to a member only when it matches one. Confirm with the leader who the speaker was before
+        with none, the talks stay unmatched. Confirm with the leader who the speaker was before
         renaming: a name such as "Bro. Smith" may mean different people on different dates, and then each talk is
         changed with update_talk instead. With dry_run true (the default) nothing is saved: show the leader the
         preview, and call again with dry_run false only after the leader confirms. It needs a bishopric or clerk
