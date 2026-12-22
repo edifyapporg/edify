@@ -220,11 +220,19 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `set_songs` (write, destructive) | `PUT /api/v1/meetings/:date/songs` | bishopric, music |
 | `import_meetings` (write) | no endpoint yet | bishopric, clerk, music; bishopric, clerk for talks; bishopric, music for songs |
 | `rename_speaker` (write) | no endpoint yet | bishopric, clerk |
+| `get_setup_status` | no endpoint yet | bishopric, clerk |
 
 Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write scope and the role, and parses the date
 before running the write. `update_talk` empties a topic or purpose with `""`, while `set_songs` removes a type's songs
 with `null`, as the API does. `remove_talk`, `set_songs` and `delete_meeting`, which can delete, are annotated as
 destructive so clients can ask before calling them.
+
+**Setup status.** `get_setup_status` (`Units::SetupStatus`) tells an assistant helping a new ward what is still
+missing, in counts and dates only: the roster's size, the last membership import and the number of possible duplicate
+pairs; the number of meetings, their first and last dates, past sacrament meetings and ward conferences with no talks,
+past meetings the ward planned with no songs, and meetings still to come; and the number of unmatched speaker names.
+Its description names the steps that happen only on the website (creating the ward, importing the membership,
+approving access requests, merging duplicates), so the assistant sends the leader there.
 
 **Unmatched speakers.** A talk links to a member only when its speaker name is the member's name exactly, so history
 entered from old programs often links to no one. `list_unmatched_speakers` (`Talks::UnmatchedSpeakers`) lists those
