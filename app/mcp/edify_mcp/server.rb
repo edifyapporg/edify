@@ -21,6 +21,7 @@ module EdifyMcp
       Tools::RemoveTalk,
       Tools::SetSongs,
       Tools::ImportMeetings,
+      Tools::RenameSpeaker,
     ].freeze
 
     INSTRUCTIONS = <<~TEXT.squish.freeze
