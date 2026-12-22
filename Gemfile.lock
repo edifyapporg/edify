@@ -493,7 +493,7 @@ GEM
     ruby-vips (2.3.0)
       ffi (~> 1.12)
       logger
-    rubyzip (3.8.0)
+    rubyzip (3.9.0)
     scout_apm (7.1.0)
       parser
     scout_apm_logging (2.2.0)

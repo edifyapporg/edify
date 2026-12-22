@@ -225,8 +225,9 @@ with `null`, as the API does. `remove_talk`, `set_songs` and `delete_meeting`, w
 destructive so clients can ask before calling them.
 
 **Importing past meetings.** `import_meetings` (`Meetings::Import`) lets a ward new to Edify enter its history: up to
-26 past meetings in one call, each with `date`, `meeting_type`, and optionally `talks` (in program order) and `songs`
-(as `set_songs` takes them). It doesn't use `EdifyMcp::Tool.write`, since a batch has no single date and needs the
+26 past meetings in one call, each with `date`, `meeting_type`, and optionally `talks` (in program order), `songs`
+(as `set_songs` takes them) and the contributors `update_meeting` takes (`presider`, `conductor`, `chorister`,
+`organist`, `opening_prayer` and `closing_prayer`), as names. It doesn't use `EdifyMcp::Tool.write`, since a batch has no single date and needs the
 meeting, talk and song policies, each only for what the batch contains. Its answer differs from other writes,
 because it covers many meetings:
 
