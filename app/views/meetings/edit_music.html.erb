@@ -1,6 +1,7 @@
 <%# The meeting page's form for its music, opened in the Music section's frame in place of the section: a row for each
     song type in program order, with a field for each song of that type, or one empty field. "+ Another" adds a field
-    (add_field_controller). Clearing a field removes its song. It saves through Songs::Update, as the API and MCP do. %>
+    (add_field_controller), except to the opening, sacrament and closing hymns, of which a meeting has one each.
+    Clearing a field removes its song. It saves through Songs::Update, as the API and MCP do. %>
 <%= turbo_frame_tag dom_id(@meeting, :page_music) do %>
   <section class="d-flex flex-column" aria-label="Music">
     <%= render "meetings/page/music_heading", meeting: @meeting %>
@@ -12,7 +13,9 @@
       <%# The cursor starts in the first hymn the meeting still needs, or the first field when it has them all. %>
       <% focus = Meeting::REQUIRED_SONG_TYPES.find { @titles[it].blank? } || Song::PROGRAM_ORDER.first %>
       <% Song::PROGRAM_ORDER.each do |song_type| %>
-        <div class="d-grid gap-2 py-1 border-bottom border-light-subtle meeting-page-row" data-controller="add-field">
+        <% another = Meeting::REQUIRED_SONG_TYPES.exclude?(song_type) %>
+        <div class="d-grid gap-2 py-1 border-bottom border-light-subtle meeting-page-row"
+             <%= tag.attributes(data: { controller: "add-field" }) if another %>>
           <%= label_tag "songs_#{song_type}_0", song_type.humanize, class: "small text-secondary meeting-page-field-label" %>
           <div class="d-flex flex-column align-items-start">
             <div class="d-flex flex-column gap-1 w-100" data-add-field-target="list">
@@ -22,15 +25,17 @@
                            autofocus: song_type == focus && index.zero? %>
               <% end %>
             </div>
-            <template data-add-field-target="template">
-              <%= render "meetings/page/music_field",
-                         meeting: @meeting, song_type: song_type, index: "NEW_FIELD", title: "" %>
-            </template>
-            <button type="button" data-action="add-field#add"
-                    aria-label="Another <%= song_type.humanize(capitalize: false) %>"
-                    class="btn btn-link p-0 text-decoration-none meeting-page-tap meeting-page-text-15">
-              + Another
-            </button>
+            <% if another %>
+              <template data-add-field-target="template">
+                <%= render "meetings/page/music_field",
+                           meeting: @meeting, song_type: song_type, index: "NEW_FIELD", title: "" %>
+              </template>
+              <button type="button" data-action="add-field#add"
+                      aria-label="Another <%= song_type.humanize(capitalize: false) %>"
+                      class="btn btn-link p-0 text-decoration-none meeting-page-tap meeting-page-text-15">
+                + Another
+              </button>
+            <% end %>
           </div>
         </div>
       <% end %>

@@ -280,6 +280,8 @@ RSpec.describe "Meeting page" do
         expect(fields(:sacrament_hymn).map { it["value"].to_s }).to eq([""])
         expect(html.at_css("input[autofocus]")["id"]).to eq("songs_sacrament_hymn_0")
         expect(html.at_css("template #songs_musical_number_NEW_FIELD")).to be_present
+        expect(html.css("button[aria-label^='Another']").pluck("aria-label"))
+          .to eq(["Another prelude", "Another congregational hymn", "Another musical number", "Another postlude"])
       end
 
       it "saves every song type at once, looking up hymn numbers and removing cleared songs" do
