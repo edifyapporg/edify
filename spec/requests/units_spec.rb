@@ -82,6 +82,20 @@ RSpec.describe "Units" do
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Previously sung about 1 month before this meeting")
       end
+
+      it "replaces the message the field names, as on the meeting page's Music form" do
+        make_request(message_id: "last_sung_opening_hymn_1")
+
+        stream = Nokogiri::HTML.fragment(response.body).at_css("turbo-stream")
+        expect(stream["target"]).to eq("last_sung_opening_hymn_1")
+        expect(stream.at_css("template > div")["id"]).to eq("last_sung_opening_hymn_1")
+      end
+
+      it "replaces the song form's message when the id named isn't one of the form's" do
+        make_request(message_id: "navbar")
+
+        expect(Nokogiri::HTML.fragment(response.body).at_css("turbo-stream")["target"]).to eq("last_sung_message")
+      end
     end
 
     context "when the user is a music editor in a different unit" do

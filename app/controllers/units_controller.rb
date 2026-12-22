@@ -31,9 +31,10 @@ class UnitsController < ApplicationController
 
     respond_to do |format|
       format.turbo_stream do
-        render turbo_stream: turbo_stream.replace("last_sung_message",
+        message_id = last_sung_message_id
+        render turbo_stream: turbo_stream.replace(message_id,
                                                   partial: "songs/last_sung",
-                                                  locals: { title: title, duration: duration })
+                                                  locals: { title: title, duration: duration, id: message_id })
       end
     end
   end
@@ -55,6 +56,13 @@ class UnitsController < ApplicationController
   end
 
   private
+
+  # The element the last-sung message replaces: the song form's, or one field's on the meeting page's Music form, which
+  # names its own (meetings/page/_music_field).
+  def last_sung_message_id
+    message_id = params[:message_id].to_s
+    message_id.match?(/\Alast_sung_\w+\z/) ? message_id : "last_sung_message"
+  end
 
   def unit_params
     params.expect(unit: [:name])

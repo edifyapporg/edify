@@ -47,4 +47,13 @@ class MeetingPolicy < ApplicationPolicy
   def update_contributors?
     edit_contributors?
   end
+
+  # Every song at once, on the meeting's page: whoever may add, change and remove songs (SongPolicy).
+  def edit_music?
+    user.music_editor?
+  end
+
+  def update_music?
+    edit_music?
+  end
 end

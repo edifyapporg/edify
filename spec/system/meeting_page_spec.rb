@@ -68,20 +68,29 @@ describe "A meeting's page", :js do
     end
   end
 
-  it "adds songs one after another, keeping the form open and counting the songs" do
-    click_link "Add song"
-    select "Opening Hymn", from: "song_song_type"
-    fill_in "song_title", with: "The Spirit of God #2"
-    submit_form
+  it "fills the music in one form, adding a second song of a type, and counts the songs in the heading" do
+    find("a[aria-label='Add music']").click
+    fill_in "Opening hymn", with: "The Spirit of God #2"
+    fill_in "Musical number", with: "Solo one"
+    expect(page).to have_css("#last_sung_opening_hymn_0", text: "Previously sung")
+    find("button[aria-label='Another musical number']").click
+    find_all("input[name='songs[musical_number][]']").last.fill_in(with: "Solo two")
+    click_button "Save"
 
-    expect(page).to have_section_heading("Music", "1 song")
-    expect(page).to have_field("song_title", with: "")
+    expect(page).to have_section_heading("Music", "3 songs")
+    expect(page).to have_no_field("Opening hymn")
+    expect(find(page_id)).to have_text("Solo two")
+    expect(meeting.songs.reload.map(&:title)).to eq(["The Spirit of God #2", "Solo one", "Solo two"])
+  end
 
-    select "Closing Hymn", from: "song_song_type"
-    fill_in "song_title", with: "God Be with You #152"
-    submit_form
+  it "closes the music's form without saving on Escape" do
+    find("a[aria-label='Add music']").click
+    fill_in "Opening hymn", with: "The Spirit of God #2"
+    find_field("Opening hymn").send_keys(:escape)
 
-    expect(page).to have_section_heading("Music", "2 songs")
+    expect(page).to have_no_field("Opening hymn")
+    expect(page).to have_section_heading("Music", "None yet \\(3 hymns needed\\)")
+    expect(meeting.songs.reload).to be_empty
   end
 
   it "fills the program's roles in one form, counting them in the heading" do

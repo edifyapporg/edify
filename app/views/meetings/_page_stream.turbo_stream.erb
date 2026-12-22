@@ -6,5 +6,5 @@
     change may have loaded its talks or songs before saving. %>
 <% meeting.reload %>
 <% part = :page unless meeting.planned_by_ward? %>
-<% partial = { page: "meetings/page", page_music: "meetings/page/music_list", page_program: "meetings/page/program" } %>
+<% partial = { page: "meetings/page", page_music: "meetings/page/music", page_program: "meetings/page/program" } %>
 <%= turbo_stream.replace dom_id(meeting, part), partial: partial.fetch(part), locals: { meeting: meeting } %>

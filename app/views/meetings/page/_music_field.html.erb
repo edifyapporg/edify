@@ -1,0 +1,17 @@
+<%# locals: (meeting:, song_type:, index:, title:, autofocus: false) %>
+
+<%# One song's field on the Music form, with the hymnbook's titles as suggestions and, once a title is typed, when it
+    was last sung before this meeting. %>
+<% message_id = "last_sung_#{song_type}_#{index}" %>
+<div class="w-100">
+  <%= text_field_tag "songs[#{song_type}][]", title,
+                     id: "songs_#{song_type}_#{index}", list: "music_hymns_#{meeting.id}",
+                     placeholder: "Title or hymn number", autocomplete: "off", autofocus: autofocus,
+                     class: "form-control meeting-page-tap",
+                     data: { controller: "song-last-sung", action: "change->song-last-sung#update",
+                             song_last_sung_date_value: meeting.date.to_s,
+                             song_last_sung_message_id_value: message_id } %>
+  <%= render "songs/last_sung",
+             id: message_id, title: title,
+             duration: (::Song.new(meeting: meeting, title: title).duration_since_previously_sung if title.present?) %>
+</div>

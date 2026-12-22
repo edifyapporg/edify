@@ -114,6 +114,14 @@
   text-transform: none;
 }
 
+// A label beside a column of fields, centered on the first 44 px field rather than on the whole column.
+.meeting-page-field-label {
+  align-self: start;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 // "No speakers yet" and "No songs yet", with 12 px above and below.
 .meeting-page-empty {
   padding: 12px 0;
