@@ -1,5 +1,8 @@
 <%# locals: (meeting:) %>
 
+<%# The meeting's type, date and scheduler, and its menu. "Edit meeting" opens the meeting's form in this frame
+    (meetings/edit_header). Deleting leaves the page, so its form targets the whole page. %>
+<%= turbo_frame_tag dom_id(meeting, :page_header) do %>
 <header class="d-flex align-items-start gap-2">
   <div class="d-flex flex-column flex-grow-1 gap-1">
     <h1 class="m-0 fw-semibold meeting-page-title"><%= meeting.meeting_type.humanize %></h1>
@@ -27,10 +30,11 @@
         <% if policy(meeting).destroy? %>
           <li>
             <%= button_to "Delete meeting", meeting_path(meeting), method: :delete, class: "dropdown-item text-danger",
-                                                                   form: { data: { turbo_confirm: "Delete this meeting?" } } %>
+                                                                   form: { data: { turbo_confirm: "Delete this meeting?", turbo_frame: "_top" } } %>
           </li>
         <% end %>
       </ul>
     </div>
   <% end %>
 </header>
+<% end %>

@@ -118,14 +118,44 @@ describe "A meeting's page", :js do
     expect(meeting.reload.presider_name).to be_nil
   end
 
-  it "edits the meeting from its menu and comes back to its page" do
+  it "edits the meeting in place of its heading, moving it to a new date" do
+    later = unit.meetings.create!(date: 24.days.from_now.to_date, meeting_type: :sacrament_meeting)
+    new_date = 31.days.from_now.to_date
+
     open_menu("Meeting actions")
     click_link "Edit meeting"
+    expect(page).to have_css("h1", text: "Edit meeting")
+    expect(page).to have_css(".meeting-page-section-heading", text: /talks/i)
+    fill_in "meeting_date", with: new_date.strftime("%m/%d/%Y")
     select "Testimony Meeting", from: "meeting_meeting_type"
     submit_form
 
-    expect(page).to have_current_path(meeting_path(meeting))
     expect(page).to have_css("h1", text: "Testimony meeting")
+    expect(page).to have_text(I18n.l(new_date, format: :weekday_and_full_date))
+    expect(page).to have_link(href: meeting_path(later), text: I18n.l(later.date, format: :day_and_month))
+    expect(page).to have_current_path(meeting_path(meeting))
+    expect(meeting.reload.date).to eq(new_date)
+  end
+
+  it "shows the meeting's errors in place of its heading" do
+    open_menu("Meeting actions")
+    click_link "Edit meeting"
+    fill_in "meeting_date", with: ""
+    submit_form
+
+    expect(page).to have_css("[role=alert]", text: "Date can't be blank")
+    expect(page).to have_current_path(meeting_path(meeting))
+  end
+
+  it "puts the heading back without saving on Escape" do
+    open_menu("Meeting actions")
+    click_link "Edit meeting"
+    select "Testimony Meeting", from: "meeting_meeting_type"
+    find_field("meeting_meeting_type").send_keys(:escape)
+
+    expect(page).to have_css("h1", text: "Sacrament meeting")
+    expect(page).to have_no_field("meeting_meeting_type")
+    expect(meeting.reload).to be_sacrament_meeting
   end
 
   it "deletes the meeting from its menu and goes to the meetings list" do
