@@ -96,12 +96,22 @@ module Edify
         end
       end
 
-      # Nil when the unit has two members of the same name and .household_match can't tell which is current, since
+      # Each member claims talks of its name when saved, but only by the unit's last import date, which moves once the
+      # job finishes. A name that two members shared, one of whom has now moved out, would otherwise leave its talks
+      # unlinked until the remaining one was next saved.
+      def link_talks
+        unit.talks.where(member_id: nil).unscope(:order).distinct.pluck(:speaker_name).each do |name|
+          member = member_named(name)
+          unit.talks.where(member_id: nil, speaker_name: name).update_all(member_id: member.id) if member
+        end
+      end
+
+      # Nil when the unit has two members of the same name and .namesake_match can't tell which is current, since
       # guessing between them would silently attach a household to the wrong person. Queried rather than read off
       # `unit.members`, whose association cache can predate the rows this very import just wrote.
       def member_named(name)
         @members_by_name ||= ::Member.where(unit_id: unit.id).group_by(&:name)
-                                     .transform_values { |matches| ::Member.household_match(matches, latest_sync) }
+                                     .transform_values { |matches| ::Member.namesake_match(matches, latest_sync) }
         @members_by_name[name]
       end
 
@@ -144,6 +154,7 @@ module Edify
         end
 
         link_household_members
+        link_talks
       end
 
       def set_finish_attributes

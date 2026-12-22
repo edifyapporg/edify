@@ -130,4 +130,36 @@ describe ::Edify::Etl::ImportManager do
       expect(import_job.reload.ignored_count).to eq(1)
     end
   end
+
+  describe "linking talks to members" do
+    let(:meeting) { unit.meetings.create!(date: Date.new(2026, 11, 8), meeting_type: :sacrament_meeting) }
+
+    def namesake(born)
+      unit.members.create!(name: "Bins, Froederick", gender: :male, birthdate: Date.new(born, 2, 22),
+                           synced_on: unit.last_synced_on)
+    end
+
+    it "links a talk to the namesake it just imported, once the other is no longer in the ward" do
+      listed = namesake(1943)
+      namesake(1950)
+      talk = meeting.talks.create!(speaker_name: "Bins, Froederick")
+      expect(talk.member).to be_nil
+
+      subject.perform!
+
+      expect(talk.reload.member).to eq(listed)
+    end
+
+    it "leaves a talk unlinked while both namesakes are in the ward" do
+      namesake(1943)
+      namesake(1950)
+      raw_member_rows << ::Edify::Etl::RawMemberRow.new(name: "Bins, Froederick", gender: "M",
+                                                        birthdate: "22 Feb 1950")
+      talk = meeting.talks.create!(speaker_name: "Bins, Froederick")
+
+      subject.perform!
+
+      expect(talk.reload.member).to be_nil
+    end
+  end
 end

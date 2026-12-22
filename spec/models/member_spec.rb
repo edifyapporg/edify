@@ -602,4 +602,45 @@ describe ::Member do
       expect(Member.new(birthdate: 40.years.ago).age_group).to eq("adult")
     end
   end
+
+  describe "claiming talks when saved" do
+    let(:unit) { units(:sunny_hills) }
+    let(:meeting) { unit.meetings.create!(date: Date.new(2026, 11, 8), meeting_type: :sacrament_meeting) }
+    let!(:talk) { meeting.talks.create!(speaker_name: "Zz, Pat") }
+
+    def namesake(born, synced_on: unit.last_synced_on)
+      unit.members.create!(name: "Zz, Pat", gender: :female, birth_year: born, synced_on: synced_on)
+    end
+
+    it "claims the unlinked talks of its name" do
+      pat = namesake(1980)
+      expect(talk.reload.member).to eq(pat)
+    end
+
+    it "leaves a talk already linked to a namesake alone" do
+      first = namesake(1980)
+      namesake(1990)
+
+      expect(talk.reload.member).to eq(first)
+    end
+
+    it "claims none when another member in the ward shares the name" do
+      namesake(1980)
+      second = namesake(1990)
+      talk.update_column(:member_id, nil)
+
+      second.update!(phone_number: "555-0100")
+
+      expect(talk.reload.member).to be_nil
+    end
+
+    it "claims none when a namesake who has moved out is saved" do
+      namesake(1980)
+      talk.update_column(:member_id, nil)
+
+      namesake(1990, synced_on: unit.last_synced_on - 1.month)
+
+      expect(talk.reload.member).to be_nil
+    end
+  end
 end

@@ -49,4 +49,31 @@ RSpec.describe ::Talk do
       expect(program.talks.reload.map(&:speaker_name)).to eq(%w[Bravo Charlie Alpha])
     end
   end
+
+  describe "linking to a member" do
+    let(:unit) { units(:sunny_hills) }
+
+    def namesake(born, synced_on: unit.last_synced_on)
+      unit.members.create!(name: "Zz, Pat", gender: :female, birth_year: born, synced_on: synced_on)
+    end
+
+    def talk = meeting.talks.create!(speaker_name: "Zz, Pat")
+
+    it "links the one member of the speaker's name" do
+      pat = namesake(1980)
+      expect(talk.member).to eq(pat)
+    end
+
+    it "links no one when two members in the ward share the name" do
+      namesake(1980)
+      namesake(1990)
+      expect(talk.member).to be_nil
+    end
+
+    it "links the namesake still in the ward when the other has moved out" do
+      namesake(1980, synced_on: unit.last_synced_on - 1.month)
+      current = namesake(1990)
+      expect(talk.member).to eq(current)
+    end
+  end
 end
