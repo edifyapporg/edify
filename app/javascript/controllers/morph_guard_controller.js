@@ -8,11 +8,13 @@ export default class extends Controller {
   // A form the viewer opened in a Turbo frame (adding a talk, editing a meeting) would be morphed back into the link
   // that opened it, losing what was typed. The frame keeps the form until it is saved or cancelled, which replaces the
   // frame. A frame that is going away entirely, such as a deleted meeting's, is still removed.
+  // An open dialog, such as the meeting page's "Move to another Sunday" sheet, is kept as it is for the same reason.
   keepOpenForm(event) {
     const { currentElement, newElement } = event.detail
     if (newElement && currentElement.tagName === "TURBO-FRAME" && this.holdsOpenForm(currentElement)) {
       event.preventDefault()
     }
+    if (newElement && currentElement.tagName === "DIALOG" && currentElement.open) event.preventDefault()
   }
 
   // Bootstrap tabs (a meeting's Talks, Music and Contributors) mark the chosen tab with classes and aria-selected. The

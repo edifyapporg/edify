@@ -1,0 +1,41 @@
+<%# The "Move to another Sunday" sheet's contents (meetings/show): the meetings the talk can move to, soonest first,
+    each with how its speakers stand. Choosing one moves the talk (TalksController#reschedule) and reloads the page. %>
+<%= turbo_frame_tag "move_sheet" do %>
+  <div class="d-flex flex-column px-3 pt-2 pb-3 lh-sm">
+    <div class="d-md-none mx-auto mb-2 rounded-pill meeting-page-sheet-grabber" aria-hidden="true"></div>
+    <h2 id="move_sheet_title" class="m-0 fw-semibold meeting-page-sheet-title">Move to another Sunday</h2>
+    <% details = [@talk.speaker_name, @talk.purpose, (%("#{@talk.topic}") if @talk.topic?)].compact_blank %>
+    <div class="pt-1 pb-2 text-secondary text-truncate small"><%= details.join(" · ") %></div>
+
+    <% if @destinations.empty? %>
+      <p class="m-0 py-3 border-top border-light-subtle meeting-page-text-15">No other meetings from today on.</p>
+    <% end %>
+    <% @destinations.each do |destination| %>
+      <%= button_to reschedule_meeting_talk_path(@meeting, @talk),
+                    method: :patch, params: { new_meeting_id: destination.id }, form: { data: { turbo_frame: "_top" } },
+                    class: "btn d-flex align-items-center gap-2 w-100 px-0 rounded-0 border-0 border-top
+                            border-light-subtle text-start meeting-page-sheet-option" do %>
+        <span class="flex-grow-1 d-flex flex-column gap-1">
+          <span class="fs-6 fw-semibold"><%= l(destination.date, format: :weekday_day_and_month) %></span>
+          <span class="text-secondary meeting-page-text-13"><%= destination.meeting_type.humanize %></span>
+        </span>
+        <% progress = destination.talks_progress %>
+        <% if progress&.needs_attention? %>
+          <span class="d-inline-flex align-items-center gap-1 small fw-semibold">
+            <%= progress_icon(progress.state) %>
+            Needs <%= pluralize(progress.need - progress.have, "speaker") %>
+          </span>
+        <% elsif progress&.done? %>
+          <span class="small"><%= progress.have %> of <%= pluralize([progress.have, progress.need].max, "speaker") %></span>
+        <% else %>
+          <span class="small text-secondary">
+            <%= destination.talk_count.zero? ? "No talks" : pluralize(destination.talk_count, "talk") %>
+          </span>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <button type="button" data-action="sheet#close"
+            class="btn mt-2 border rounded-3 fw-medium meeting-page-sheet-cancel">Cancel</button>
+  </div>
+<% end %>

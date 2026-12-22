@@ -6,7 +6,7 @@ class TalksController < ApplicationController
   before_action :authenticate_user!
   before_action :authorize_user
   before_action :set_meeting, except: :index
-  before_action :set_talk, only: %i[show edit update destroy move reschedule]
+  before_action :set_talk, only: %i[show edit update destroy move reschedule destinations]
   after_action :verify_authorized
 
   # GET /talks
@@ -94,25 +94,41 @@ class TalksController < ApplicationController
   # PATCH /meetings/1/talks/1/reschedule
   # Moves the talk to another of the unit's meetings through Talks::Move, so the web follows the same rules and
   # refusals as the API and MCP. Without new_position the talk goes to the end of that meeting's talks. After a move,
-  # flash[:undo_move] holds the talk's old meeting and position, and Undo sends them back to this action.
+  # flash[:undo_move] holds the move's message, the talk, its new meeting, and its old meeting and position, which the
+  # meeting page shows with Undo (meetings/page/_undo_move). Undo sends them back to this action with undo set, which
+  # moves the talk back with a plain notice and no further Undo.
   def reschedule
     destination = current_unit.meetings.find(params.expect(:new_meeting_id))
-    undo = { "talk_id" => @talk.id, "meeting_id" => @meeting.id, "position" => @talk.position }
+    undoing = params[:undo].present?
+    undo = { "talk_id" => @talk.id, "meeting_id" => @meeting.id, "position" => @talk.position,
+             "destination_id" => destination.id }
     result = ::Talks::Move.call(user: current_user, date: @meeting.date, dry_run: false, via: "web", client: "web",
                                 position: @talk.position, speaker: @talk.speaker_name, new_date: destination.date,
                                 new_position: new_position_param)
 
     if result.refused?
       redirect_back_or_to meeting_path(@meeting), alert: result.error
+    elsif undoing
+      redirect_back_or_to meeting_path(@meeting), notice: moved_message("moved_back", destination)
     else
-      flash[:undo_move] = undo
-      notice = t("controllers.talks_controller.rescheduled", speaker: @talk.speaker_name,
-                                                             date: l(destination.date, format: :long))
-      redirect_back_or_to meeting_path(@meeting), notice: notice
+      flash[:undo_move] = undo.merge("message" => moved_message("rescheduled", destination))
+      redirect_back_or_to meeting_path(@meeting)
     end
   end
 
+  # GET /meetings/1/talks/1/destinations
+  # The meetings the talk can move to, for the meeting page's "Move to another Sunday" sheet: every meeting from today
+  # on except the talk's own, of any type, since meeting types are informational.
+  def destinations
+    @destinations = current_unit.meetings.occurring_on_or_after(Date.current).where.not(id: @meeting.id)
+                                .oldest_first.includes(:talks)
+  end
+
   private
+
+  def moved_message(key, destination)
+    t("controllers.talks_controller.#{key}", speaker: @talk.speaker_name, date: l(destination.date, format: :long))
+  end
 
   # A whole number, or what was sent, so Talks::Move refuses anything else; nil when none was sent.
   def new_position_param

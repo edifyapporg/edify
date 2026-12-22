@@ -1,3 +1,13 @@
 <%= listen_for_meeting_changes %>
 
 <%= render "meetings/page", meeting: @meeting %>
+
+<%# The "Move to another Sunday" sheet, outside the page so re-rendering the page leaves it be. A talk's menu loads the
+    meetings to choose from (talks/destinations) into its frame, which opens it (sheet_controller). %>
+<dialog class="w-100 mb-0 mb-md-auto p-0 border-0 rounded-top-4 overflow-y-auto meeting-page-sheet"
+        aria-labelledby="move_sheet_title"
+        data-controller="sheet"
+        data-action="turbo:frame-load->sheet#open turbo:submit-start->sheet#close click->sheet#closeOnBackdrop
+                     cancel->sheet#cancel close->sheet#forget">
+  <%= turbo_frame_tag "move_sheet" %>
+</dialog>

@@ -87,8 +87,10 @@ RSpec.describe "Talks" do
       reschedule
 
       expect(response).to redirect_to(meeting_url(from))
-      expect(flash[:notice]).to eq("Moved Smith, Jane's talk to January 10, 2027.")
-      expect(flash[:undo_move]).to eq("talk_id" => first.id, "meeting_id" => from.id, "position" => 1)
+      expect(flash[:undo_move]).to eq("talk_id" => first.id, "meeting_id" => from.id, "position" => 1,
+                                      "destination_id" => to.id,
+                                      "message" => "Moved Smith, Jane's talk to January 10, 2027.")
+      expect(flash[:notice]).to be_nil
     end
 
     it "puts the talk at new_position when one is given" do
@@ -100,12 +102,28 @@ RSpec.describe "Talks" do
     it "undoes a move, putting the talk back in its old meeting and position" do
       reschedule
       undo = flash[:undo_move]
+      follow_redirect!
 
-      patch reschedule_meeting_talk_path(to, first), params: { new_meeting_id: undo["meeting_id"],
-                                                               new_position: undo["position"] }
+      patch reschedule_meeting_talk_path(undo["destination_id"], undo["talk_id"]),
+            params: { new_meeting_id: undo["meeting_id"], new_position: undo["position"], undo: true },
+            headers: { "HTTP_REFERER" => meeting_url(from) }
 
       expect(from.talks.reload.map(&:speaker_name)).to eq(["Smith, Jane", "Lee, Ann"])
       expect(to.talks.reload.map(&:speaker_name)).to eq(["Jones, Sam"])
+      expect(flash[:notice]).to eq("Moved Smith, Jane's talk back to January 03, 2027.")
+      expect(flash[:undo_move]).to be_nil
+    end
+
+    it "shows the move's message with an Undo button on the page it goes back to" do
+      reschedule
+      follow_redirect!
+
+      undo = response.parsed_body.at_css("[role=status] form")
+      expect(undo["action"]).to eq(reschedule_meeting_talk_path(to, first))
+      expect(undo.at_css("input[name=new_meeting_id]")["value"]).to eq(from.id.to_s)
+      expect(undo.at_css("input[name=new_position]")["value"]).to eq("1")
+      expect(response.parsed_body.at_css("[role=status]").text).to include("Moved Smith, Jane's talk to January 10, 2027.")
+      expect(response.parsed_body.css(".alert").text).not_to include("Moved Smith, Jane's talk")
     end
 
     it "moves a talk to a meeting of any type, since meeting types are informational" do
@@ -172,6 +190,54 @@ RSpec.describe "Talks" do
 
       expect(flash[:alert]).to eq(I18n.t("controllers.application_controller.not_authorized"))
       expect(first.reload.meeting).to eq(from)
+    end
+  end
+
+  describe "GET /meetings/:meeting_id/talks/:id/destinations" do
+    let(:unit) { units(:sunny_hills) }
+    let(:from) { unit.meetings.create!(date: 10.days.from_now.to_date, meeting_type: :sacrament_meeting) }
+    let!(:talk) { from.talks.create!(speaker_name: "Smith, Jane", purpose: "Youth Speaker", topic: "Faith") }
+    let(:sheet) { response.parsed_body.at_css("turbo-frame#move_sheet") }
+
+    def options
+      sheet.css("form").map { |form| form.at_css("button").text.squish }
+    end
+
+    before do
+      unit.meetings.where(date: Date.current..).where.not(id: from.id).destroy_all
+      unit.meetings.create!(date: 3.days.ago.to_date, meeting_type: :sacrament_meeting)
+      full = unit.meetings.create!(date: from.date + 7, meeting_type: :sacrament_meeting)
+      2.times { |i| full.talks.create!(speaker_name: "Example, Speaker #{i}") }
+      unit.meetings.create!(date: from.date + 14, meeting_type: :sacrament_meeting)
+      unit.meetings.create!(date: from.date + 21, meeting_type: :stake_conference)
+    end
+
+    it "lists every meeting from today on but the talk's own, soonest first, with how its speakers stand" do
+      get destinations_meeting_talk_path(from, talk)
+
+      expect(sheet.text).to include("Smith, Jane · Youth Speaker · \"Faith\"")
+      expect(options).to eq([
+                              "#{I18n.l(from.date + 7, format: :weekday_day_and_month)} Sacrament meeting 2 of 2 speakers",
+                              "#{I18n.l(from.date + 14, format: :weekday_day_and_month)} Sacrament meeting Needs 2 speakers",
+                              "#{I18n.l(from.date + 21, format: :weekday_day_and_month)} Stake conference No talks",
+                            ])
+    end
+
+    it "moves the talk to the meeting chosen, leaving the sheet's frame for the whole page" do
+      get destinations_meeting_talk_path(from, talk)
+
+      form = sheet.at_css("form")
+      expect(form["action"]).to eq(reschedule_meeting_talk_path(from, talk))
+      expect(form["data-turbo-frame"]).to eq("_top")
+      expect(form.at_css("input[name=new_meeting_id]")["value"]).to eq(unit.meetings.find_by(date: from.date + 7).id.to_s)
+    end
+
+    it "isn't offered to someone who can't move talks" do
+      login_as users(:sunny_music), scope: :user
+
+      get destinations_meeting_talk_path(from, talk)
+
+      expect(flash[:alert]).to eq(I18n.t("controllers.application_controller.not_authorized"))
     end
   end
 end
