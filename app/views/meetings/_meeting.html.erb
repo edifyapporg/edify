@@ -1,104 +1,49 @@
-<%# locals: (meeting:, current: false) %>
+<%# locals: (meeting:) %>
 
-<% current ||= false %>
-
-<%= turbo_frame_tag dom_id(meeting) do %>
-  <div class="d-flex justify-content-center">
-    <div class='<%= "card bg-light m-1 w-100 w-max-700 #{callout_class(meeting)}".strip %>'>
-      <div class="card-header">
-        <div class="row pt-2">
-          <div class="col-12 col-md font-weight-bold">
-            <div>
-              <h5>
-                <%= l(meeting.date, format: :rfc822) %>
-                <% unless meeting.date.sunday? %>
-                  <span class="text-primary"><%= "(#{::Date::DAYNAMES[meeting.date.wday]})" %></span>
-                <% end %>
-              </h5>
-            </div>
-            <div class="d-flex flex-wrap align-items-baseline column-gap-3">
-              <span>
-                <%= status_icon(meeting.status) %>
-                <%= meeting.meeting_type.humanize %>
-              </span>
-              <%= render partial: "meetings/scheduler", locals: { meeting: meeting } %>
-            </div>
-          </div>
-          <% if policy(meeting).update? %>
-            <div class="col-12 col-md-2 text-md-end">
-              <%= link_to_meeting_edit(meeting, class: "mt-2 mt-md-2") %>
-              <% if policy(meeting).destroy? %>
-                <%= button_to_meeting_delete(meeting, class: "mt-2 mt-md-2") %>
-              <% end %>
-            </div>
+<%# A meeting's row on the meetings list: one link to its page, summing up what still needs doing. The date and type;
+    then, while the ward still has it to plan, the scheduler and the talks, music and program, each done or needing
+    attention; then the speakers. A conference says who plans it instead. A blue left edge marks the meetings still to
+    come that the viewer schedules. Streams and live refresh find the row by the meeting's dom_id. %>
+<% mine = meeting.scheduler_id == current_user.id && meeting.not_yet_occurred? %>
+<%= tag.div id: dom_id(meeting), class: "mx-auto mb-2 w-max-700" do %>
+  <%= link_to meeting_path(meeting),
+              class: ["d-flex align-items-center gap-2 border rounded-2 text-body text-decoration-none meetings-row",
+                      { "mine" => mine }] do %>
+    <span class="d-flex flex-column flex-grow-1 gap-1 meetings-row-body">
+      <span class="d-flex align-items-baseline gap-2">
+        <span class="fs-6 fw-semibold text-nowrap"><%= l(meeting.date, format: :weekday_day_and_month) %></span>
+        <span class="small meeting-page-text-gray text-truncate"><%= meeting.meeting_type.humanize %></span>
+      </span>
+      <% if !meeting.planned_by_ward? %>
+        <span class="text-secondary meeting-page-text-13">
+          <%= t("views.meetings.row.planned_elsewhere.#{meeting.meeting_type}") %>
+        </span>
+      <% else %>
+        <% if meeting.not_yet_occurred? %>
+          <% if meeting.scheduler %>
+            <span class="d-flex meeting-page-text-13 meetings-row-scheduler">
+              <%= progress_cell(meeting.scheduler_progress, "Scheduler: #{meeting.scheduler.name}") %>
+            </span>
+          <% elsif (progress = meeting.scheduler_progress) %>
+            <span class="d-flex meeting-page-text-13">
+              <%= progress_cell(progress, "Scheduler", emphasis: "Unassigned") %>
+            </span>
           <% end %>
-        </div>
-      </div>
-      <nav>
-        <div class="nav nav-tabs" id="nav-tab-<%= dom_id(meeting) %>" role="tablist">
-          <button class="nav-link active" id="nav-talks-tab-<%= dom_id(meeting) %>" data-bs-toggle="tab" data-bs-target="#nav-talks-<%= dom_id(meeting) %>" type="button" role="tab" aria-controls="nav-home" aria-selected="true">Talks</button>
-          <button class="nav-link" id="nav-music-tab-<%= dom_id(meeting) %>" data-bs-toggle="tab" data-bs-target="#nav-music-<%= dom_id(meeting) %>" type="button" role="tab" aria-controls="nav-profile" aria-selected="false">Music</button>
-          <button class="nav-link" id="nav-program-tab-<%= dom_id(meeting) %>" data-bs-toggle="tab" data-bs-target="#nav-program-<%= dom_id(meeting) %>" type="button" role="tab" aria-controls="nav-profile" aria-selected="false">Contributors</button>
-        </div>
-      </nav>
-      <div class="card-body">
-        <div class="tab-content" id="nav-tabContent-<%= dom_id(meeting) %>">
-          <div class="tab-pane fade show active" id="nav-talks-<%= dom_id(meeting) %>" role="tabpanel" aria-labelledby="nav-home-tab">
-            <div class="row">
-              <div class="col-12">
-                <%= turbo_frame_tag "meeting_#{meeting.id}_talks", data: { controller: :drag, "drag-url-value" => "/meetings/#{meeting.id}/talks/:id/move" } do %>
-                  <%= render partial: "talks/talk_mini", collection: meeting.talks, as: :talk %>
-                <% end %>
-              </div>
-              <% if policy(::Talk).create? %>
-                <div class="col-12">
-                  <%= turbo_frame_tag "new_meeting_#{meeting.id}_talk" do %>
-                    <%= link_to fa_icon("plus", text: " Add talk"),
-                                new_meeting_talk_path(meeting),
-                                data: { turbo_frame: "new_meeting_#{meeting.id}_talk" },
-                                class: "btn btn-primary btn-sm"
-                    %>
-                  <% end %>
-                </div>
-              <% end %>
-            </div>
-          </div>
-          <div class="tab-pane fade" id="nav-music-<%= dom_id(meeting) %>" role="tabpanel" aria-labelledby="nav-profile-tab">
-            <div class="row">
-              <div class="col-12">
-                <%= turbo_frame_tag "meeting_#{meeting.id}_songs" do %>
-                  <%= render partial: "songs/song", collection: meeting.songs %>
-                <% end %>
-              </div>
-              <% if current_user.music_editor? %>
-                <div class="col-12">
-                  <%= turbo_frame_tag "new_meeting_#{meeting.id}_song" do %>
-                    <%= link_to fa_icon("plus", text: " Add song"),
-                                new_meeting_song_path(meeting),
-                                data: { turbo_frame: "new_meeting_#{meeting.id}_song" },
-                                class: "btn btn-primary btn-sm"
-                    %>
-                  <% end %>
-                </div>
-              <% end %>
-            </div>
-          </div>
-          <div class="tab-pane fade" id="nav-program-<%= dom_id(meeting) %>" role="tabpanel" aria-labelledby="nav-profile-tab">
-            <div class="row">
-              <div class="col-12">
-                <%= render partial: "meetings/contributors", locals: { meeting: meeting } %>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <% if current %>
-    <div data-meetings-target="todayIndicator"
-         data-controller="highlight"
-         data-highlight-created-value="<%= Time.current.to_i %>">
-      <hr class="hr-text" data-content="Today">
-    </div>
+          <span class="d-grid align-items-center column-gap-2 meeting-page-text-13 meetings-row-status">
+            <%= progress_cell(meeting.talks_progress, "Talks") %>
+            <%= progress_cell(meeting.music_progress, "Music") %>
+            <%= progress_cell(meeting.program_progress, "Program") %>
+          </span>
+        <% end %>
+        <% if meeting.talks.any? %>
+          <span class="small text-truncate">
+            <%= meeting.talks.map { short_speaker_name(it.speaker_name) }.join(", ") %>
+          </span>
+        <% elsif meeting.takes_talks? %>
+          <span class="small text-secondary">No speakers yet</span>
+        <% end %>
+      <% end %>
+    </span>
+    <i class="bi bi-chevron-right meetings-row-chevron" aria-hidden="true"></i>
   <% end %>
 <% end %>

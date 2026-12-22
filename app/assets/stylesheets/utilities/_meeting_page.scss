@@ -234,3 +234,35 @@
     }
   }
 }
+
+// A meeting's row on the meetings list (meetings/_meeting): a 4 px left edge, blue on the viewer's own meetings.
+.meetings-row {
+  padding: 10px 8px 10px 12px;
+  border-left-width: 4px !important;
+
+  &.mine {
+    border-left-color: $primary !important;
+  }
+
+  &:hover {
+    background: $gray-100;
+  }
+}
+
+.meetings-row-body {
+  min-width: 0;
+}
+
+.meetings-row-scheduler {
+  min-width: 0;
+  overflow: hidden;
+}
+
+// Talks, Music and Program in fixed columns, so the icons line up from row to row.
+.meetings-row-status {
+  grid-template-columns: 90px 90px minmax(0, 1fr);
+}
+
+.meetings-row-chevron {
+  color: $gray-500;
+}

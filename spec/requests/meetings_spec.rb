@@ -13,15 +13,6 @@ RSpec.describe "Meetings" do
       end
     end
 
-    it "lists each meeting's songs in program order, prelude first" do
-      create_meeting_with_songs(Date.current + 7, :closing_hymn, :prelude, :opening_hymn, :postlude)
-
-      get meetings_path
-
-      titles = response.body.scan(/(prelude|opening_hymn|closing_hymn|postlude) song/).flatten
-      expect(titles).to eq(%w[prelude opening_hymn closing_hymn postlude])
-    end
-
     it "loads the songs of every meeting on the page in one query" do
       create_meeting_with_songs(Date.current + 7, :opening_hymn, :closing_hymn)
       create_meeting_with_songs(Date.current + 14, :opening_hymn, :closing_hymn)
@@ -33,6 +24,50 @@ RSpec.describe "Meetings" do
 
       expect(response).to have_http_status(:ok)
       expect(songs_queries.size).to eq(1)
+    end
+
+    describe "a meeting's row" do
+      def row(meeting)
+        get meetings_path
+        response.parsed_body.at_css("#meeting_#{meeting.id}")
+      end
+
+      def cells(meeting)
+        row(meeting).css(".meetings-row-status > span").map { "#{it.at_css('[role=img]')['aria-label']} #{it.text.squish}" }
+      end
+
+      it "links to the meeting's page and counts what each part still needs" do
+        meeting = create_meeting_with_songs(Date.current + 7, :opening_hymn, :sacrament_hymn)
+        meeting.talks.create!(speaker_name: "Smith, Jane")
+        meeting.talks.create!(speaker_name: "Sister Jones")
+
+        expect(row(meeting).at_css("a")["href"]).to eq(meeting_path(meeting))
+        expect(cells(meeting)).to eq(["Done Talks", "Needs attention Music 2/3", "Needs attention Program 0/6"])
+        expect(row(meeting).text.squish).to include("Jane S., Sister Jones")
+      end
+
+      it "shows a dash for the talks of a type that takes none, and no speakers line" do
+        meeting = unit.meetings.create!(date: Date.current + 7, meeting_type: :testimony_meeting)
+
+        expect(cells(meeting).first).to eq("Not applicable Talks")
+        expect(row(meeting).text).not_to include("No speakers yet")
+      end
+
+      it "says who plans a conference, without any status" do
+        meeting = unit.meetings.create!(date: Date.current + 7, meeting_type: :general_conference)
+
+        expect(row(meeting).text.squish).to include("Planned by the Church")
+        expect(row(meeting).at_css(".meetings-row-status, [role=img]")).to be_nil
+      end
+
+      it "leaves out the scheduler and status of a meeting that is over, keeping its speakers" do
+        meeting = unit.meetings.create!(date: Date.current - 7, meeting_type: :sacrament_meeting)
+        meeting.talks.create!(speaker_name: "Smith, Jane")
+
+        past = row(meeting)
+        expect(past.at_css(".meetings-row-status, [role=img]")).to be_nil
+        expect(past.text.squish).to include("Jane S.")
+      end
     end
   end
 

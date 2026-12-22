@@ -132,6 +132,10 @@ en:
       index:
         access_pending: "Your request for access to %{unit_name} is pending. You will receive a notification when access is approved."
     meetings:
+      row:
+        planned_elsewhere:
+          stake_conference: "Planned by the stake"
+          general_conference: "Planned by the Church"
       page:
         planned_elsewhere:
           stake_conference: "The stake plans the talks, music and program for stake conference, so there is nothing to schedule here."
