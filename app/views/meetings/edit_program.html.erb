@@ -1,0 +1,35 @@
+<%# The meeting page's form for its whole program, opened in the program section's frame in place of the section. It
+    saves through update_contributors, like the meetings list's form for one role. %>
+<%= turbo_frame_tag dom_id(@meeting, :page_program) do %>
+  <section class="d-flex flex-column" aria-label="Program">
+    <% progress = @meeting.program_progress %>
+    <%= render "meetings/page/section_heading",
+               meeting: @meeting, title: "Program", progress: progress,
+               summary: "#{progress.have} of #{progress.need} assigned" %>
+    <%= form_with model: @meeting, url: update_contributors_meeting_path(@meeting),
+                  data: { controller: "escape-cancel" } do |form| %>
+      <%# The cursor starts in the first role still open, or the first role when all are filled. %>
+      <% roles = Meeting::CONTRIBUTOR_TITLES.keys %>
+      <% focus = roles.find { @meeting.public_send(it).blank? } || roles.first %>
+      <% Meeting::CONTRIBUTOR_TITLES.each do |attribute, title| %>
+        <div class="d-grid align-items-center gap-2 py-1 border-bottom border-light-subtle meeting-page-row">
+          <%= form.label attribute, title.humanize, class: "small text-secondary" %>
+          <%= form.text_field attribute, list: "program_names_#{@meeting.id}", placeholder: "Last, First",
+                                         autocomplete: "off", autofocus: attribute == focus,
+                                         class: "form-control meeting-page-tap" %>
+        </div>
+      <% end %>
+      <datalist id="program_names_<%= @meeting.id %>">
+        <% @meeting.unit_members.alphabetized.each do |member| %>
+          <option value="<%= member.name %>">
+        <% end %>
+      </datalist>
+      <div class="d-flex align-items-center gap-2 pt-3">
+        <%= form.button "Save", class: "btn btn-primary meeting-page-tap px-4" %>
+        <%= link_to "Cancel", meeting_path(@meeting),
+                    class: "btn btn-link text-decoration-none d-inline-flex align-items-center meeting-page-tap",
+                    data: { "escape-cancel-target" => "link" } %>
+      </div>
+    <% end %>
+  </section>
+<% end %>

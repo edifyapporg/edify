@@ -1,30 +1,29 @@
 <%# locals: (meeting:) %>
 
-<%# Saving a role replaces this section (see meetings/_page_stream). Each role's frame is the one
-    its inline edit form (meetings/edit_contributors) replaces. %>
+<%# The Edit link opens the whole program's form (meetings/edit_program) in this frame. Saving it, or a role saved on
+    the meetings list, replaces the frame (see meetings/_page_stream). %>
 <% progress = meeting.program_progress %>
-<% editable = policy(meeting).edit_contributors? %>
-<section id="<%= dom_id(meeting, :page_program) %>" class="d-flex flex-column" aria-label="Program">
-  <%= render "meetings/page/section_heading",
-             meeting: meeting, title: "Program", progress: progress,
-             summary: "#{progress.have} of #{progress.need} assigned" %>
-  <% Meeting::CONTRIBUTOR_TITLES.each do |attribute, title| %>
-    <% label = title.humanize %>
-    <%= turbo_frame_tag dom_id(meeting, "contributors_#{attribute}") do %>
-      <div class="d-grid gap-2 py-2 border-bottom border-light-subtle meeting-page-row
-                  <%= 'with-control' if editable %>">
-        <span class="small text-secondary"><%= label %></span>
+<% action = progress.have.zero? ? "Add" : "Edit" %>
+<%= turbo_frame_tag dom_id(meeting, :page_program) do %>
+  <section class="d-flex flex-column" aria-label="Program">
+    <%= render "meetings/page/section_heading",
+               meeting: meeting, title: "Program", progress: progress,
+               summary: "#{progress.have} of #{progress.need} assigned",
+               action: if policy(meeting).edit_contributors?
+                         link_to action, edit_contributors_meeting_path(meeting),
+                                 class: "d-inline-flex align-items-center px-1 text-decoration-none
+                                         meeting-page-tap meeting-page-text-15",
+                                 aria: { label: "#{action} program" }
+                       end %>
+    <% Meeting::CONTRIBUTOR_TITLES.each do |attribute, title| %>
+      <div class="d-grid gap-2 py-2 border-bottom border-light-subtle meeting-page-row">
+        <span class="small text-secondary"><%= title.humanize %></span>
         <% if (name = meeting.public_send(attribute)).present? %>
           <span class="meeting-page-text-15"><%= name %></span>
         <% else %>
           <span class="fw-semibold meeting-page-text-15 meeting-page-open-role">Not assigned</span>
         <% end %>
-        <% if editable %>
-          <%= link_to tag.i(class: "bi bi-pencil", aria: { hidden: true }), edit_contributors_meeting_path(meeting),
-                      class: "btn d-flex align-items-center justify-content-center meeting-page-icon-button",
-                      aria: { label: "Edit #{label.downcase}" } %>
-        <% end %>
       </div>
     <% end %>
-  <% end %>
-</section>
+  </section>
+<% end %>
