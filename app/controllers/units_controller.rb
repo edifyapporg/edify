@@ -22,13 +22,14 @@ class UnitsController < ApplicationController
     end
   end
 
-  # GET /unit/song_last_sung?title=SongTitle&date=2022-04-10
+  # GET /unit/song_last_sung?title=SongTitle&date=2022-04-10&message_id=last_sung_message
+  # Replaces the message the field names, since a form may have several (the meeting page's Music form).
   def song_last_sung
     @title = params[:title]
     date = params[:date].to_date # rubocop:disable Rails/StrongParametersExpect -- blank date is allowed
     previous_song = @title.present? && date.present? ? @unit.song_last_sung(@title, date) : nil
     @duration = date.present? && previous_song.present? ? (date - previous_song.meeting_date).to_i.days : nil
-    @message_id = last_sung_message_id
+    @message_id = params.expect(:message_id)
 
     respond_to(&:turbo_stream)
   end
@@ -44,13 +45,6 @@ class UnitsController < ApplicationController
   end
 
   private
-
-  # The element the last-sung message replaces: the song form's, or one field's on the meeting page's Music form, which
-  # names its own (meetings/page/_music_field).
-  def last_sung_message_id
-    message_id = params[:message_id].to_s
-    message_id.match?(/\Alast_sung_\w+\z/) ? message_id : "last_sung_message"
-  end
 
   def unit_params
     params.expect(unit: [:name])

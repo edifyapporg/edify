@@ -42,6 +42,7 @@
                                   controller: "song-last-sung",
                                   action: "change->song-last-sung#update",
                                   song_last_sung_date_value: song.meeting.date.to_s,
+                                  song_last_sung_message_id_value: "last_sung_message",
                                 } %>
             <datalist id="hymns_autocomplete">
               <%= ::Edify::Hymns.datalist %>
