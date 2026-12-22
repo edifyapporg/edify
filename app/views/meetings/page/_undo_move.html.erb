@@ -1,9 +1,10 @@
 <%# locals: (undo:) %>
 
 <%# After a talk is moved: the move's message, with Undo to move the talk back to its old meeting and position
-    (TalksController#reschedule). It sits at the bottom of the screen and hides itself after a while (toast_controller).
-    Its dark theme gives Undo the light blue of a link on a dark background. %>
-<div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3">
+    (TalksController#reschedule). It floats at the bottom of a phone's screen, or sits in the page above the talks on a
+    wider one (see .meeting-page-undo), and hides itself after a while (toast_controller). Its dark theme gives Undo the
+    light blue of a link on a dark background. %>
+<div class="toast-container meeting-page-undo">
   <div class="toast border-0 text-bg-dark" data-bs-theme="dark"
        role="status" aria-live="polite" aria-atomic="true" data-controller="toast">
     <div class="d-flex align-items-center gap-2 ps-3 pe-1 py-1">

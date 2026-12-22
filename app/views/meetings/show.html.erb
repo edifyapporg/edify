@@ -2,11 +2,6 @@
 
 <%= render "meetings/page", meeting: @meeting %>
 
-<%# After a talk is moved from this page's sheet: the move's message, with Undo. %>
-<% if flash[:undo_move] %>
-  <%= render "meetings/page/undo_move", undo: flash[:undo_move] %>
-<% end %>
-
 <%# The "Move to another Sunday" sheet, outside the page so re-rendering the page leaves it be. A talk's menu loads the
     meetings to choose from (talks/destinations) into its frame, which opens it (sheet_controller). %>
 <dialog class="w-100 mb-0 mb-md-auto p-0 border-0 rounded-top-4 overflow-y-auto meeting-page-sheet"

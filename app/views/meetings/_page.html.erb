@@ -9,6 +9,10 @@
   <%= render "meetings/page/header", meeting: meeting %>
 
   <% if meeting.planned_by_ward? %>
+    <%# After a talk is moved from this page's sheet: the move's message, with Undo. %>
+    <% if flash[:undo_move] %>
+      <%= render "meetings/page/undo_move", undo: flash[:undo_move] %>
+    <% end %>
     <%= render "meetings/page/talks", meeting: meeting %>
     <%= render "meetings/page/music", meeting: meeting %>
     <%= render "meetings/page/program", meeting: meeting %>

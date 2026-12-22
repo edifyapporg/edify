@@ -212,3 +212,25 @@
 .meeting-page-sheet-cancel {
   min-height: 48px;
 }
+
+// The message with Undo after a talk is moved, in Bootstrap's toast container. On a phone it floats at the bottom of the
+// screen, within reach of a thumb. On a wider screen, where the bottom of the window can be far below the meeting, it
+// sits in the page above the talks instead, covering nothing, the full width of the page's column.
+.meeting-page-undo {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  padding: $spacer;
+  transform: translateX(-50%);
+
+  @include media-breakpoint-up(md) {
+    position: static;
+    width: 100%;
+    padding: 0;
+    transform: none;
+
+    .toast {
+      width: 100%;
+    }
+  }
+}
