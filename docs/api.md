@@ -219,6 +219,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `remove_talk` (write, destructive) | `DELETE /api/v1/meetings/:date/talks/:position` | bishopric, clerk |
 | `set_songs` (write, destructive) | `PUT /api/v1/meetings/:date/songs` | bishopric, music |
 | `import_meetings` (write) | no endpoint yet | bishopric, clerk, music; bishopric, clerk for talks; bishopric, music for songs |
+| `rename_speaker` (write) | no endpoint yet | bishopric, clerk |
 
 Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write scope and the role, and parses the date
 before running the write. `update_talk` empties a topic or purpose with `""`, while `set_songs` removes a type's songs
@@ -230,7 +231,9 @@ entered from old programs often links to no one. `list_unmatched_speakers` (`Tal
 speaker names, with each name's number of talks, first and last dates, and up to three names of members it may mean:
 members whose name holds every word of the speaker's name (leaving out titles such as "Bro." and initials), or failing
 that, members whose last name is one of those words. It suggests only members the leader may see, and gives nothing
-about them but their names.
+about them but their names. `rename_speaker` (`Talks::RenameSpeaker`) then changes one of those names to another on
+every talk that gives it and links to no member; saving links the talks when the new name matches one member. Its
+answer lists each talk that changes with its meeting date, and `member_match` for the new name.
 
 **Importing past meetings.** `import_meetings` (`Meetings::Import`) lets a ward new to Edify enter its history: up to
 26 past meetings in one call, each with `date`, `meeting_type`, and optionally `talks` (in program order), `songs`
