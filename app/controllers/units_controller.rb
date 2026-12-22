@@ -24,35 +24,23 @@ class UnitsController < ApplicationController
 
   # GET /unit/song_last_sung?title=SongTitle&date=2022-04-10
   def song_last_sung
-    title = params[:title]
+    @title = params[:title]
     date = params[:date].to_date # rubocop:disable Rails/StrongParametersExpect -- blank date is allowed
-    previous_song = title.present? && date.present? ? @unit.song_last_sung(title, date) : nil
-    duration = date.present? && previous_song.present? ? (date - previous_song.meeting_date).to_i.days : nil
+    previous_song = @title.present? && date.present? ? @unit.song_last_sung(@title, date) : nil
+    @duration = date.present? && previous_song.present? ? (date - previous_song.meeting_date).to_i.days : nil
+    @message_id = last_sung_message_id
 
-    respond_to do |format|
-      format.turbo_stream do
-        message_id = last_sung_message_id
-        render turbo_stream: turbo_stream.replace(message_id,
-                                                  partial: "songs/last_sung",
-                                                  locals: { title: title, duration: duration, id: message_id })
-      end
-    end
+    respond_to(&:turbo_stream)
   end
 
   # GET /unit/speaker_last_spoke?name=SmithsonViolet&date=2022-04-10
   def speaker_last_spoke
-    name = params[:name]
+    @name = params[:name]
     date = params[:date].to_date # rubocop:disable Rails/StrongParametersExpect -- blank date is allowed
-    previous_talk = name.present? && date.present? ? @unit.speaker_last_talk(name, date) : nil
-    duration = date.present? && previous_talk.present? ? (date - previous_talk.meeting_date).to_i.days : nil
+    previous_talk = @name.present? && date.present? ? @unit.speaker_last_talk(@name, date) : nil
+    @duration = date.present? && previous_talk.present? ? (date - previous_talk.meeting_date).to_i.days : nil
 
-    respond_to do |format|
-      format.turbo_stream do
-        render turbo_stream: turbo_stream.replace("last_spoke_message",
-                                                  partial: "talks/last_spoke",
-                                                  locals: { name: name, duration: duration })
-      end
-    end
+    respond_to(&:turbo_stream)
   end
 
   private
