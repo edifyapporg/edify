@@ -209,6 +209,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `search_members` | `GET /api/v1/members` | bishopric, clerk |
 | `pause_invitations` (write) | `POST /api/v1/members/pause` | bishopric |
 | `list_talks` | `GET /api/v1/talks` | bishopric, clerk |
+| `list_unmatched_speakers` | no endpoint yet | bishopric, clerk |
 | `create_meeting` (write) | `POST /api/v1/meetings` | bishopric, clerk, music; bishopric, clerk for `scheduler` |
 | `update_meeting` (write) | `PATCH /api/v1/meetings/:date` | bishopric, clerk, music; bishopric, clerk for `scheduler` |
 | `delete_meeting` (write, destructive) | `DELETE /api/v1/meetings/:date` | bishopric, clerk |
@@ -223,6 +224,13 @@ Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write 
 before running the write. `update_talk` empties a topic or purpose with `""`, while `set_songs` removes a type's songs
 with `null`, as the API does. `remove_talk`, `set_songs` and `delete_meeting`, which can delete, are annotated as
 destructive so clients can ask before calling them.
+
+**Unmatched speakers.** A talk links to a member only when its speaker name is the member's name exactly, so history
+entered from old programs often links to no one. `list_unmatched_speakers` (`Talks::UnmatchedSpeakers`) lists those
+speaker names, with each name's number of talks, first and last dates, and up to three names of members it may mean:
+members whose name holds every word of the speaker's name (leaving out titles such as "Bro." and initials), or failing
+that, members whose last name is one of those words. It suggests only members the leader may see, and gives nothing
+about them but their names.
 
 **Importing past meetings.** `import_meetings` (`Meetings::Import`) lets a ward new to Edify enter its history: up to
 26 past meetings in one call, each with `date`, `meeting_type`, and optionally `talks` (in program order), `songs`
