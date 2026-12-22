@@ -12,7 +12,7 @@ RSpec.describe Talks::UnmatchedSpeakers do
   end
 
   before do
-    unit.members.create!(name: "Hills, Ada", gender: :female, birthdate: 40.years.ago.to_date)
+    unit.members.create!(name: "Chill, Ada", gender: :female, birthdate: 40.years.ago.to_date)
     talk(on: Date.new(2026, 1, 4), speaker: "Bro. Hill")
     talk(on: Date.new(2026, 3, 1), speaker: "Bro. Hill")
     talk(on: Date.new(2026, 2, 1), speaker: "Wayland Hill")
@@ -25,7 +25,7 @@ RSpec.describe Talks::UnmatchedSpeakers do
     expect(query.call.map(&:to_h)).to eq(
       [
         { speaker: "Bro. Hill", talks: 2, first_date: Date.new(2026, 1, 4), last_date: Date.new(2026, 3, 1),
-          likely_members: ["Hill, Waylon", "Hills, Ada"] },
+          likely_members: ["Chill, Ada", "Hill, Waylon"] },
         { speaker: "Zz, Visitor", talks: 1, first_date: Date.new(2026, 2, 8), last_date: Date.new(2026, 2, 8),
           likely_members: [] },
         { speaker: "Wayland Hill", talks: 1, first_date: Date.new(2026, 2, 1), last_date: Date.new(2026, 2, 1),
@@ -48,7 +48,7 @@ RSpec.describe Talks::UnmatchedSpeakers do
     query = described_class.new(unit: unit, members: unit.members.where.not(name: "Hill, Waylon"), limit: limit)
 
     expect(query.call.to_h { [it.speaker, it.likely_members] })
-      .to include("Bro. Hill" => ["Hills, Ada"], "Wayland Hill" => [])
+      .to include("Bro. Hill" => ["Chill, Ada"], "Wayland Hill" => [])
   end
 
   it "suggests no one for a name made only of titles and initials" do
