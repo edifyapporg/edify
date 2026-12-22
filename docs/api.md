@@ -225,8 +225,9 @@ with `null`, as the API does. `remove_talk`, `set_songs` and `delete_meeting`, w
 destructive so clients can ask before calling them.
 
 **Importing past meetings.** `import_meetings` (`Meetings::Import`) lets a ward new to Edify enter its history: up to
-26 past meetings in one call, each with `date`, `meeting_type`, and optionally `talks` (in program order) and `songs`
-(as `set_songs` takes them). It doesn't use `EdifyMcp::Tool.write`, since a batch has no single date and needs the
+26 past meetings in one call, each with `date`, `meeting_type`, and optionally `talks` (in program order), `songs`
+(as `set_songs` takes them) and the contributors `update_meeting` takes (`presider`, `conductor`, `chorister`,
+`organist`, `opening_prayer` and `closing_prayer`), as names. It doesn't use `EdifyMcp::Tool.write`, since a batch has no single date and needs the
 meeting, talk and song policies, each only for what the batch contains. Its answer differs from other writes,
 because it covers many meetings:
 
@@ -240,10 +241,8 @@ every meeting or none; a refusal names each meeting that can't be imported and w
 is skipped, so importing the same batch again changes nothing. Dates must be today or earlier, and imported meetings
 have no scheduler. Talks report `member_match` and congregational songs `hymn_match`, as their own writes do. The call
 is logged with its dates only, not the whole batch. Old programs hold much more than the import needs, so the tool's
-description and the server instructions tell the assistant to take only dates, types, talks and songs from them, and
-to leave out what Edify doesn't store, such as ward business, ordinances and contact details. Prayers and other
-contributors are stored, but `import_meetings` doesn't take them yet, so the assistant sets them with `update_meeting`
-if the leader wants them.
+description and the server instructions tell the assistant to take only dates, types, contributors, talks and songs
+from them, and to leave out what Edify doesn't store, such as ward business, ordinances and contact details.
 
 **Talks** are found by their position in the program, as `GET /api/v1/meetings/:date` lists them, since the API
 returns no ids. Positions shift when a talk is moved or removed, so changing, moving or removing a talk also needs `speaker`, the name

@@ -13,6 +13,7 @@ module EdifyMcp
         required: ["speaker"],
         additionalProperties: false
       }.freeze
+      CONTRIBUTOR = { type: ["string", "null"] }.freeze
       MEETING = {
         type: "object",
         properties: {
@@ -22,6 +23,12 @@ module EdifyMcp
             description: "The kind of meeting. Ask the leader; never assume sacrament_meeting."
           },
           talks: { type: "array", items: TALK, description: "The talks, in program order." },
+          presider: CONTRIBUTOR.merge(description: "Who presided."),
+          conductor: CONTRIBUTOR.merge(description: "Who conducted."),
+          chorister: CONTRIBUTOR.merge(description: "The chorister."),
+          organist: CONTRIBUTOR.merge(description: "The organist."),
+          opening_prayer: CONTRIBUTOR.merge(description: "Who gave the opening prayer."),
+          closing_prayer: CONTRIBUTOR.merge(description: "Who gave the closing prayer."),
           songs: {
             type: "object",
             properties: ::Song.song_types.keys.index_with { SetSongs::SONG_VALUE },
@@ -38,15 +45,14 @@ module EdifyMcp
       description <<~DESC.squish
         Enters up to #{::Meetings::Import::MAX_MEETINGS} past meetings at once, each with its talks and songs, so a
         ward new to Edify can bring in its history from old programs or a spreadsheet; split a longer history into
-        several calls. Take only what the import uses from those sources: each meeting's date and type, its speakers
-        with their topics and purposes, and its songs. Leave everything else in them out of tool calls and out of
-        replies to the leader, such as releases and sustainings, ordinances, announcements, missionaries' addresses and
-        contact details. The exception is the prayers and other contributors (presider, conductor, chorister, organist),
-        which import_meetings doesn't take yet: if the leader wants them, set them afterward with update_meeting. Give
-        a talk a purpose only when the program states one. Ask the leader which kind of meeting each was (a fast Sunday is a testimony_meeting) rather than
-        guessing. Songs take the values set_songs takes. A date that already has a meeting is skipped and listed under
-        skipped, so importing the same meetings again changes nothing. If any meeting can't be imported, nothing is
-        saved and the error names each problem. The preview's member_match says whether each speaker's name matches one
+        several calls. Take only what the import uses from those sources: each meeting's date and type, its presider,
+        conductor, chorister, organist and prayers, by name, its speakers with their topics and purposes, and its
+        songs. Leave everything else in them out of tool calls and out of replies to the leader, such as releases and
+        sustainings, ordinances, announcements, missionaries' addresses and contact details. Give a talk a purpose
+        only when the program states one. Ask the leader which kind of meeting each was (a fast Sunday is a
+        testimony_meeting) rather than guessing. Songs take the values set_songs takes. A date that already has a
+        meeting is skipped and listed under skipped, so importing the same meetings again changes nothing. If any
+        meeting can't be imported, nothing is saved and the error names each problem. The preview's member_match says whether each speaker's name matches one
         member of the ward, none, or several, and hymn_match does the same for congregational hymns; go over the
         speakers that match none or several with the leader, since a talk counts toward a member's speaking history only
         when its name matches. With dry_run true (the default) nothing is saved: show the leader the preview, and call
