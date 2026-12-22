@@ -132,17 +132,10 @@
   color: #7a4f00;
 }
 
-// The "Move to another Sunday" sheet: a <dialog> along the bottom of the screen, no wider than the page, with rounded
-// top corners and a dimmed page behind it.
+// The "Move to another Sunday" sheet, a <dialog> along the bottom of the screen (its width, corners and placement are
+// Bootstrap's classes): at most 85% of the screen's height, with the page dimmed behind it.
 .meeting-page-sheet {
-  width: 100%;
-  max-width: 700px;
   max-height: 85vh;
-  margin: auto auto 0;
-  padding: 0;
-  overflow-y: auto;
-  border: 0;
-  border-radius: 16px 16px 0 0;
 
   &::backdrop {
     background: rgba($gray-900, .5);
@@ -167,15 +160,4 @@
 
 .meeting-page-sheet-cancel {
   min-height: 48px;
-}
-
-// The message with Undo after a talk is moved, above the page's other content, with Undo in light blue.
-.meeting-page-undo {
-  z-index: 1090;
-  max-width: calc(100% - 24px);
-}
-
-.meeting-page-undo-button {
-  --bs-btn-color: #{$blue-200};
-  --bs-btn-hover-color: #{$white};
 }
