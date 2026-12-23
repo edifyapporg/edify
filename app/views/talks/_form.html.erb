@@ -6,17 +6,17 @@
 <%= form_with model: [talk.meeting, talk], class: "py-1 border-bottom border-light-subtle",
               data: { controller: "form escape-cancel" } do |form| %>
   <% if talk.errors.any? %>
-    <div id="error_explanation" class="alert alert-danger my-2 py-2 meeting-page-text-15" role="alert">
+    <div id="error_explanation" class="alert alert-danger my-2 py-2" role="alert">
       <%= talk.errors.full_messages.to_sentence %>
     </div>
   <% end %>
 
-  <div class="d-grid gap-2 py-1 meeting-page-row">
-    <%= form.label :speaker_name, "Speaker", class: "small text-secondary meeting-page-field-label" %>
-    <div>
+  <div class="row g-2 py-1">
+    <div class="col-4 align-self-start d-flex align-items-center btn-touch small text-secondary"><%= form.label :speaker_name, "Speaker", class: "sentence-label" %></div>
+    <div class="col-8">
       <%= form.text_field :speaker_name,
                           list: "speaker_name_autocomplete", placeholder: "Last, First", autocomplete: "off",
-                          autofocus: true, class: "form-control meeting-page-tap",
+                          autofocus: true, class: "form-control btn-touch",
                           data: {
                             controller: "speaker-last-spoke",
                             action: "change->speaker-last-spoke#update",
@@ -31,10 +31,12 @@
     <% end %>
   </datalist>
 
-  <div class="d-grid align-items-center gap-2 py-1 meeting-page-row">
-    <%= form.label :purpose, class: "small text-secondary" %>
-    <%= form.text_field :purpose, list: "purpose_autocomplete", autocomplete: "off",
-                                  class: "form-control meeting-page-tap" %>
+  <div class="row g-2 py-1">
+    <div class="col-4 align-self-start d-flex align-items-center btn-touch small text-secondary"><%= form.label :purpose, class: "sentence-label" %></div>
+    <div class="col-8">
+      <%= form.text_field :purpose, list: "purpose_autocomplete", autocomplete: "off",
+                                    class: "form-control btn-touch" %>
+    </div>
   </div>
   <datalist id="purpose_autocomplete">
     <% Talk::DEFAULT_PURPOSE_LIST.each do |purpose| %>
@@ -42,9 +44,9 @@
     <% end %>
   </datalist>
 
-  <div class="d-grid align-items-center gap-2 py-1 meeting-page-row">
-    <%= form.label :topic, class: "small text-secondary" %>
-    <%= form.text_field :topic, autocomplete: "off", class: "form-control meeting-page-tap" %>
+  <div class="row g-2 py-1">
+    <div class="col-4 align-self-start d-flex align-items-center btn-touch small text-secondary"><%= form.label :topic, class: "sentence-label" %></div>
+    <div class="col-8"><%= form.text_field :topic, autocomplete: "off", class: "form-control btn-touch" %></div>
   </div>
 
   <%= render "meetings/page/save_cancel", form: form, cancel_url: cancel_path(meeting_path(talk.meeting)) %>

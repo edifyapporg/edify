@@ -9,7 +9,7 @@
     <%= form_with url: update_music_meeting_path(@meeting), method: :patch,
                   data: { controller: "escape-cancel reveal-rows" } do |form| %>
       <% if @error %>
-        <div class="alert alert-danger my-2 py-2 meeting-page-text-15" role="alert"><%= @error %></div>
+        <div class="alert alert-danger my-2 py-2" role="alert"><%= @error %></div>
       <% end %>
       <% optional = Song::PROGRAM_ORDER - Meeting::REQUIRED_SONG_TYPES %>
       <% hidden = optional.select { @titles[it].blank? } %>
@@ -17,13 +17,15 @@
       <% focus = Meeting::REQUIRED_SONG_TYPES.find { @titles[it].blank? } || (Song::PROGRAM_ORDER - hidden).first %>
       <% Song::PROGRAM_ORDER.each do |song_type| %>
         <% another = optional.include?(song_type) %>
-        <%# d-none, not the hidden attribute, which d-grid would override. %>
-        <%= tag.div class: ["d-grid gap-2 py-1 border-bottom border-light-subtle meeting-page-row",
+        <%# d-none, not the hidden attribute, which the row's display would override. %>
+        <%= tag.div class: ["row g-2 py-1 border-bottom border-light-subtle",
                             { "d-none" => hidden.include?(song_type) }],
                     data: { controller: ("add-field" if another), reveal_rows_target: ("row" if another),
                             song_type: song_type } do %>
-          <%= label_tag "songs_#{song_type}_0", song_type.humanize, class: "small text-secondary meeting-page-field-label" %>
-          <div class="d-flex flex-column align-items-start">
+          <div class="col-4 align-self-start d-flex align-items-center btn-touch small text-secondary">
+            <%= label_tag "songs_#{song_type}_0", song_type.humanize, class: "sentence-label" %>
+          </div>
+          <div class="col-8 d-flex flex-column align-items-start">
             <div class="d-flex flex-column gap-1 w-100" data-add-field-target="list">
               <% (@titles[song_type].presence || [""]).each_with_index do |title, index| %>
                 <%= render "meetings/page/music_field",
@@ -38,7 +40,7 @@
               </template>
               <button type="button" data-action="add-field#add"
                       aria-label="Another <%= song_type.humanize(capitalize: false) %>"
-                      class="btn btn-link p-0 text-decoration-none meeting-page-tap meeting-page-text-15">
+                      class="btn btn-link btn-touch p-0 text-decoration-none">
                 + Another
               </button>
             <% end %>
@@ -49,7 +51,7 @@
         <div class="d-flex flex-wrap column-gap-3 border-bottom border-light-subtle" data-reveal-rows-target="links">
           <% hidden.each do |song_type| %>
             <button type="button" data-action="reveal-rows#show" data-reveal-rows-type-param="<%= song_type %>"
-                    class="btn btn-link p-0 text-decoration-none meeting-page-tap meeting-page-text-15">
+                    class="btn btn-link btn-touch p-0 text-decoration-none">
               + <%= song_type.humanize %>
             </button>
           <% end %>

@@ -4,7 +4,7 @@
 <section class="d-flex flex-column" aria-label="Talks">
   <%# More talks than a meeting needs count as needed: "3 of 3 speakers", not "3 of 2". %>
   <%= render "meetings/page/section_heading",
-             meeting: meeting, title: "Talks", progress: progress, compact: true,
+             meeting: meeting, title: "Talks", progress: progress,
              summary: if progress.not_applicable?
                         pluralize(meeting.talk_count, "speaker")
                       else
@@ -15,15 +15,12 @@
     <%= render partial: "meetings/page/talk", collection: meeting.talks, as: :talk %>
   <% end %>
   <% if meeting.talks.empty? %>
-    <div class="border-bottom border-light-subtle text-secondary meeting-page-empty meeting-page-text-15">
-      No speakers yet
-    </div>
+    <div class="py-2 border-bottom border-light-subtle text-secondary">No speakers yet</div>
   <% end %>
   <% if policy(::Talk).create? %>
     <%= turbo_frame_tag "new_meeting_#{meeting.id}_talk" do %>
       <%= link_to "+ Add talk", new_meeting_talk_path(meeting),
-                  class: %w[d-inline-flex align-items-center fw-medium text-decoration-none
-                            meeting-page-tap meeting-page-text-15] %>
+                  class: "btn btn-link btn-touch px-0 fw-medium text-decoration-none" %>
     <% end %>
   <% end %>
 </section>

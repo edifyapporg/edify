@@ -15,15 +15,15 @@ RSpec.describe "Meeting page" do
 
   # Each section heading's title and summary, without its action link.
   def headings
-    page_element.css(".meeting-page-section-heading").map { |heading| heading.css("h2, h2 + span").map(&:text).join(" ").squish }
+    page_element.css("[data-section-heading]").map { |heading| heading.css("h2, h2 + span").map(&:text).join(" ").squish }
   end
 
   def section_action(name)
-    page_element.at_css("section[aria-label='#{name}'] .meeting-page-section-heading a")
+    page_element.at_css("section[aria-label='#{name}'] [data-section-heading] a")
   end
 
   def heading_icons
-    page_element.css(".meeting-page-section-heading [role=img]")
+    page_element.css("[data-section-heading] [role=img]")
   end
 
   describe "GET /meetings/:id" do
@@ -39,7 +39,7 @@ RSpec.describe "Meeting page" do
       expect(headings).to eq(["Talks 1 of 2 speakers", "Music 1 song", "Program 1 of 6 assigned"])
       expect(heading_icons.pluck("aria-label")).to all(eq("Needs attention"))
       expect(page_element.text).to include('Youth Speaker · "Gratitude"')
-      expect(page_element.css(".meeting-page-open-role").map(&:text)).to all(eq("Not assigned"))
+      expect(page_element.css(".text-warning-emphasis").map(&:text)).to all(eq("Not assigned"))
     end
 
     it "flags a meeting short of speakers that has no scheduler" do
@@ -94,7 +94,7 @@ RSpec.describe "Meeting page" do
       meeting.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2")
       get meeting_path(meeting)
 
-      expect(response.parsed_body.at_css("section[aria-label='Music'] .meeting-page-section-heading a").text)
+      expect(response.parsed_body.at_css("section[aria-label='Music'] [data-section-heading] a").text)
         .to eq("Edit")
       expect(response.parsed_body.css("section[aria-label='Music'] [data-bs-toggle='dropdown']")).to be_empty
     end
@@ -302,7 +302,7 @@ RSpec.describe "Meeting page" do
 
         get edit_music_meeting_path(meeting), headers: { "Turbo-Frame" => "page_music_meeting_#{meeting.id}" }
 
-        rows = html.css("form .meeting-page-row")
+        rows = html.css("form .row")
         expect(rows.reject { it.classes.include?("d-none") }.pluck("data-song-type"))
           .to eq(%w[opening_hymn sacrament_hymn musical_number closing_hymn])
         expect(html.css("[data-action='reveal-rows#show']").map { it.text.squish })

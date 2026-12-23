@@ -8,11 +8,11 @@
   <div class="toast border-0 text-bg-dark" data-bs-theme="dark"
        role="status" aria-live="polite" aria-atomic="true" data-controller="toast">
     <div class="d-flex align-items-center gap-2 ps-3 pe-1 py-1">
-      <span class="flex-grow-1 meeting-page-text-15"><%= undo["message"] %></span>
+      <span class="flex-grow-1"><%= undo["message"] %></span>
       <%= button_to "Undo", reschedule_meeting_talk_path(undo["destination_id"], undo["talk_id"]),
                     method: :patch,
                     params: { new_meeting_id: undo["meeting_id"], new_position: undo["position"], undo: true },
-                    class: "btn btn-link fw-semibold text-decoration-none meeting-page-tap" %>
+                    class: "btn btn-link btn-touch fw-semibold text-decoration-none" %>
     </div>
   </div>
 </div>

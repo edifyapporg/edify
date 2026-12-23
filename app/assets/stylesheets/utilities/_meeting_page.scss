@@ -1,135 +1,11 @@
-// The meeting page (meetings/_page and meetings/page/*). The page uses Bootstrap's classes wherever one matches the
-// design exactly. These rules are the design's values that fall between Bootstrap's steps: 13 and 15 px text, a 24 px
-// title on phones, 6 and 14 px gaps, 44 and 52 px minimum heights, a 128 px label column, and two colors with no
-// Bootstrap text class ($gray-700 #495057, and a darker amber than text-warning-emphasis).
+// The meeting page (meetings/_page and meetings/page/*) is built from Bootstrap's classes. These rules are only what
+// Bootstrap has no class for: the earlier and later buttons' width, and the move sheet and Undo message's placement and
+// motion. 44 px tap targets are .btn-touch (_base.scss).
 
-.meeting-page {
-  gap: 14px;
-}
-
-// The meeting's type: 24 px at every width. Bootstrap's fs-4 is 24 px only from 1200 px wide, and smaller below.
-.meeting-page-title {
-  font-size: 24px;
-}
-
-// Text sizes.
-.meeting-page-text-13 {
-  font-size: 13px;
-}
-
-.meeting-page-text-15 {
-  font-size: 15px;
-}
-
-// Secondary text: the long date, the scheduler line, section headings and menu icons. Bootstrap has this gray but no
-// class for it; text-body-secondary is lighter.
-.meeting-page-text-gray {
-  color: $gray-700;
-}
-
-// Gaps between an icon and its text, and between a row's parts.
-.meeting-page-gap-6 {
-  gap: 6px;
-}
-
-// The top row, and each talk row.
-.meeting-page-row-52 {
-  min-height: 52px;
-}
-
-// A link or button at least 44 px tall, so it's easy to tap on a phone.
-.meeting-page-tap {
-  min-height: 44px;
-}
-
-// The earlier and later buttons: Bootstrap's button, with the design's gray border, blue text and narrower padding.
-// A minimum width wide enough for the longest date ("‹ 28 Sep") keeps each button in the same place from meeting to
-// meeting, so the next click lands on the same button. At the end of the range the button shows disabled.
+// The earlier and later buttons. A minimum width wide enough for the longest date ("‹ 28 Sep") keeps each button in
+// the same place from meeting to meeting, so the next click lands on the same button.
 .meeting-page-pill {
-  --bs-btn-disabled-color: #{$gray-600};
-  --bs-btn-disabled-border-color: var(--bs-border-color);
-  --bs-btn-padding-x: 10px;
-  --bs-btn-padding-y: 0;
-  --bs-btn-font-size: #{$font-size-sm};
-  --bs-btn-color: var(--bs-link-color);
-  --bs-btn-border-color: var(--bs-border-color);
-  --bs-btn-hover-color: var(--bs-link-hover-color);
-  --bs-btn-hover-bg: var(--bs-tertiary-bg);
-  --bs-btn-hover-border-color: var(--bs-border-color);
-  --bs-btn-active-color: var(--bs-link-hover-color);
-  --bs-btn-active-bg: var(--bs-secondary-bg);
-  --bs-btn-active-border-color: var(--bs-border-color);
   min-width: 88px;
-  min-height: 44px;
-}
-
-// A 44 px square ⋯ button: Bootstrap's button with no padding, in the secondary gray.
-.meeting-page-icon-button {
-  --bs-btn-padding-x: 0;
-  --bs-btn-padding-y: 0;
-  --bs-btn-color: #{$gray-700};
-  --bs-btn-hover-color: #{$body-color};
-  --bs-btn-active-color: #{$body-color};
-  width: 44px;
-  height: 44px;
-}
-
-// A section's heading row: 44 px, the height of the link it will hold, or 36 px when compact.
-.meeting-page-section-heading {
-  min-height: 44px;
-
-  &.compact {
-    min-height: 36px;
-  }
-
-  h2 {
-    font-size: 13px;
-    letter-spacing: 0.04em;
-  }
-}
-
-// The drag handle, in $gray-500, which has no text class.
-.meeting-page-handle {
-  color: $gray-500;
-  cursor: grab;
-}
-
-// A song or program role: a 128 px label column, then the value, and a button when the row has one. The button keeps
-// its 44 px tap area but overlaps the row's padding, so the row is barely taller than one without.
-.meeting-page-row {
-  grid-template-columns: 128px minmax(0, 1fr);
-
-  &.with-control {
-    grid-template-columns: 128px minmax(0, 1fr) auto;
-    align-items: center;
-
-    .meeting-page-icon-button {
-      margin: -10px 0;
-    }
-  }
-}
-
-// A form's label in a row reads like the row it edits, not like the app's other form labels (see _forms.scss).
-.meeting-page-row label {
-  text-transform: none;
-}
-
-// A label beside a column of fields, centered on the first 44 px field rather than on the whole column.
-.meeting-page-field-label {
-  align-self: start;
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-}
-
-// "No speakers yet" and "No songs yet", with 12 px above and below.
-.meeting-page-empty {
-  padding: 12px 0;
-}
-
-// A program role no one has been given yet: a darker amber than text-warning-emphasis.
-.meeting-page-open-role {
-  color: #7a4f00;
 }
 
 // The "Move to another Sunday" sheet, a <dialog> (its width, top corners and placement are Bootstrap's classes), at
@@ -144,7 +20,7 @@
   animation: meeting-page-sheet-up .25s ease-out;
 
   &::backdrop {
-    background: rgba($gray-900, .5);
+    background: rgba($dark, .5);
     animation: meeting-page-fade-in .25s ease-out;
   }
 
@@ -191,26 +67,6 @@
 
 @keyframes meeting-page-fade-out {
   to { opacity: 0; }
-}
-
-// The short bar at the top of the sheet.
-.meeting-page-sheet-grabber {
-  width: 36px;
-  height: 4px;
-  background: $gray-300;
-}
-
-.meeting-page-sheet-title {
-  font-size: 17px;
-}
-
-// A meeting to move the talk to, 60 px tall.
-.meeting-page-sheet-option {
-  min-height: 60px;
-}
-
-.meeting-page-sheet-cancel {
-  min-height: 48px;
 }
 
 // The message with Undo after a talk is moved, in Bootstrap's toast container. On a phone it floats at the bottom of the

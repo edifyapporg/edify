@@ -9,20 +9,17 @@
                meeting: meeting,
                action: if policy(meeting).edit_music?
                          link_to action, edit_music_meeting_path(meeting),
-                                 class: "d-inline-flex align-items-center px-1 text-decoration-none
-                                         meeting-page-tap meeting-page-text-15",
+                                 class: "btn btn-link btn-touch px-1 text-decoration-none",
                                  aria: { label: "#{action} music" }
                        end %>
     <% meeting.songs.each do |song| %>
-      <div class="d-grid gap-2 py-2 border-bottom border-light-subtle meeting-page-row">
-        <span class="small text-secondary"><%= song.song_type.humanize %></span>
-        <span class="meeting-page-text-15"><%= song.title %></span>
+      <div class="row g-2 py-2 border-bottom border-light-subtle align-items-baseline">
+        <div class="col-4 small text-secondary"><%= song.song_type.humanize %></div>
+        <div class="col-8"><%= song.title %></div>
       </div>
     <% end %>
     <% if meeting.songs.empty? %>
-      <div class="border-bottom border-light-subtle text-secondary meeting-page-empty meeting-page-text-15">
-        No songs yet
-      </div>
+      <div class="py-2 border-bottom border-light-subtle text-secondary">No songs yet</div>
     <% end %>
   </section>
 <% end %>

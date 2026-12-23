@@ -3,7 +3,7 @@
     meetings and the sections. %>
 <%= turbo_frame_tag dom_id(@meeting, :page_header) do %>
   <section class="d-flex flex-column" aria-label="Edit meeting">
-    <h1 class="m-0 fw-semibold meeting-page-title">Edit meeting</h1>
+    <h1 class="m-0 fs-4 fw-semibold">Edit meeting</h1>
     <%= render "form", meeting: @meeting, cancel_url: meeting_path(@meeting) %>
   </section>
 <% end %>

@@ -5,10 +5,11 @@
     each button stays where it was: clicking "later" repeatedly never lands on "earlier". %>
 <% earlier = meeting.previous_meeting %>
 <% later = meeting.next_meeting %>
-<% pill = "btn rounded-pill d-inline-flex align-items-center justify-content-center gap-1 meeting-page-pill" %>
-<nav aria-label="Meeting navigation" class="d-flex align-items-center meeting-page-gap-6 meeting-page-row-52">
-  <%= link_to meetings_path, class: %w[d-inline-flex align-items-center gap-1 pe-1 me-auto text-decoration-none
-                                        meeting-page-tap meeting-page-text-15] do %>
+<% pill = %w[btn btn-sm btn-outline-primary rounded-pill btn-touch d-inline-flex align-items-center
+            justify-content-center gap-1 meeting-page-pill].join(" ") %>
+<nav aria-label="Meeting navigation" class="d-flex align-items-center gap-2 py-1">
+  <%= link_to meetings_path, class: %w[btn btn-link btn-touch px-0 me-auto d-inline-flex align-items-center gap-1
+                                        text-decoration-none] do %>
     <i class="bi bi-chevron-left" aria-hidden="true"></i>Meetings
   <% end %>
   <% if earlier %>

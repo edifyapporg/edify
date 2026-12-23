@@ -21,7 +21,7 @@ describe "A meeting's page", :js do
 
   # The section's heading row, whose title the browser shows in capitals, and its Edit or Add link if it has one.
   def have_section_heading(title, summary)
-    have_css(".meeting-page-section-heading", text: /\A#{title}\s+#{summary}(\s+(Edit|Add))?\z/i)
+    have_css("[data-section-heading]", text: /\A#{title}\s+#{summary}(\s+(Edit|Add))?\z/i)
   end
 
   it "adds a talk, closing the form and counting the speaker in the heading" do
@@ -125,7 +125,7 @@ describe "A meeting's page", :js do
     open_menu("Meeting actions")
     click_link "Edit meeting"
     expect(page).to have_css("h1", text: "Edit meeting")
-    expect(page).to have_css(".meeting-page-section-heading", text: /talks/i)
+    expect(page).to have_css("[data-section-heading]", text: /talks/i)
     fill_in "meeting_date", with: new_date.strftime("%m/%d/%Y")
     select "Testimony Meeting", from: "meeting_meeting_type"
     submit_form

@@ -1,4 +1,4 @@
-<h1 class="fw-semibold meeting-page-title">New meeting</h1>
+<h1 class="fs-4 fw-semibold">New meeting</h1>
 
 <%= turbo_frame_tag :new_meeting do %>
   <%= render "form", meeting: @meeting, cancel_url: meetings_path %>
