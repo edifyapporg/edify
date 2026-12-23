@@ -18,7 +18,11 @@ class MeetingsController < ApplicationController
     # following the redirect after a meeting is deleted from its page, which still asks for a stream.
     return if params[:page]
 
-    @last_viewed_at = take_list_last_viewed_at
+    # Each row flashes if its meeting changed since the list was last viewed (meeting_flash_data). The first view has
+    # no earlier one, so nothing flashes. Read the time before moving it on, so each change flashes once. A
+    # prefetch, as when the pointer rests on a link here, isn't a view, since no one has seen it yet.
+    @last_viewed_at = current_user.meetings_list_last_viewed_at || Time.current
+    update_list_last_viewed_at unless prefetch_request?
     render formats: :html
   end
 
@@ -152,14 +156,8 @@ class MeetingsController < ApplicationController
     end
   end
 
-  # When the user last viewed the list, for each row to flash if its meeting changed since (meeting_flash_data). Viewing
-  # the list moves the time on, so each change flashes once; a prefetch, as when the pointer rests on a link here,
-  # doesn't, since no one has seen it yet. The first view has no earlier one, so nothing flashes.
-  def take_list_last_viewed_at
-    now = Time.current
-    last_viewed_at = current_user.meetings_list_last_viewed_at || now
-    current_user.update_column(:meetings_list_last_viewed_at, now) unless prefetch_request?
-    last_viewed_at
+  def update_list_last_viewed_at
+    current_user.update_column(:meetings_list_last_viewed_at, Time.current)
   end
 
   def set_meetings_and_pagy
