@@ -2,9 +2,6 @@ class MeetingsController < ApplicationController
   # The most meetings one page may hold. "Show More" records how many it has loaded as ?limit=, so a refresh fetches
   # them all (see shared/_pager).
   MOST_MEETINGS_PER_PAGE = 1000
-  # How recent a change to a meeting must be for the meetings list to flash it, so a return after a long while doesn't
-  # flash everything changed since.
-  CHANGES_FLASHED_FOR = 5.minutes
 
   before_action :authenticate_user!
   before_action :authorize_user
@@ -21,7 +18,7 @@ class MeetingsController < ApplicationController
     # following the redirect after a meeting is deleted from its page, which still asks for a stream.
     return if params[:page]
 
-    @changed_meeting_ids = changed_meeting_ids
+    @last_viewed_at = take_list_last_viewed_at
     render formats: :html
   end
 
@@ -155,15 +152,14 @@ class MeetingsController < ApplicationController
     end
   end
 
-  # The meetings on this page that anyone changed since the user last viewed the list, in the last few minutes. Their
-  # rows flash (meetings/_meeting). Saving a talk or song touches its meeting. Viewing the list moves the time on, so
-  # each change flashes once. A prefetch, as when the pointer rests on a link here, doesn't: no one has seen it yet.
-  def changed_meeting_ids
-    since = current_user.meetings_list_last_viewed_at&.then { [it, CHANGES_FLASHED_FOR.ago].max }
-    current_user.update_column(:meetings_list_last_viewed_at, Time.current) unless prefetch_request?
-    return [] unless since
-
-    @meetings.select { it.updated_at > since }.map(&:id)
+  # When the user last viewed the list, for each row to flash if its meeting changed since (meeting_flash_data). Viewing
+  # the list moves the time on, so each change flashes once; a prefetch, as when the pointer rests on a link here,
+  # doesn't, since no one has seen it yet. The first view has no earlier one, so nothing flashes.
+  def take_list_last_viewed_at
+    now = Time.current
+    last_viewed_at = current_user.meetings_list_last_viewed_at || now
+    current_user.update_column(:meetings_list_last_viewed_at, now) unless prefetch_request?
+    last_viewed_at
   end
 
   def prefetch_request?

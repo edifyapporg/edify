@@ -1,4 +1,21 @@
 module MeetingsHelper
+  # How recent a change to a meeting must be for the meetings list to flash it, so a return after a long while doesn't
+  # flash everything changed since.
+  CHANGES_FLASHED_FOR = 5.minutes
+
+  # The data for a meeting's row on the meetings list to flash itself (highlight_controller): when the meeting last
+  # changed, by anyone, as saving a talk or song touches it; when the viewer last viewed the list; and how recent a
+  # change must be. The row decides, so a row that a live refresh morphs flashes when its meeting changes. Times are
+  # fractional seconds, so a change in the same second as the last view still counts.
+  #
+  # @param meeting [Meeting]
+  # @param last_viewed_at [ActiveSupport::TimeWithZone]
+  # @return [Hash]
+  def meeting_flash_data(meeting, last_viewed_at)
+    { controller: "highlight", highlight_created_value: meeting.updated_at.to_f,
+      highlight_since_value: last_viewed_at.to_f, highlight_window_value: CHANGES_FLASHED_FOR.to_i }
+  end
+
   # Makes the page refresh itself when one of the unit's meetings, talks or songs changes, from any browser, the API or
   # MCP. A refresh is not a browser reload: it morphs the open page to match a fresh copy (see RefreshesMeetingPages).
   # scroll: :preserve stops Turbo from scrolling back to the top afterwards.

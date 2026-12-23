@@ -8,7 +8,7 @@
 <article data-controller="meetings">
   <div id="meetings" class="d-flex flex-column gap-2 mx-auto w-max-700">
     <% @meetings_view_object.meetings.each do |meeting| %>
-      <%= render "meetings/meeting", meeting: meeting, changed: @changed_meeting_ids.include?(meeting.id) %>
+      <%= render "meetings/meeting", meeting: meeting, last_viewed_at: @last_viewed_at %>
       <%# Below the soonest meeting still to come, the list scrolls to here (meetings_controller). %>
       <% if @meetings_view_object.current_meeting_id == meeting.id %>
         <div class="d-flex align-items-center gap-2 small text-secondary" data-meetings-target="todayIndicator">
