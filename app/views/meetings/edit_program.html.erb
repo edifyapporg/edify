@@ -1,5 +1,5 @@
 <%# The meeting page's form for its whole program, opened in the program section's frame in place of the section. It
-    saves through update_contributors, like the meetings list's form for one role. %>
+    saves through update_contributors. %>
 <%= turbo_frame_tag dom_id(@meeting, :page_program) do %>
   <section class="d-flex flex-column" aria-label="Program">
     <% progress = @meeting.program_progress %>

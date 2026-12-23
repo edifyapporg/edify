@@ -238,11 +238,11 @@ RSpec.describe "Meeting page" do
         expect(form.at_css("input[autofocus]")["name"]).to eq("meeting[conductor_name]")
       end
 
-      it "still opens one role at a time for the meetings list" do
-        get edit_contributors_meeting_path(meeting),
-            headers: { "Turbo-Frame" => "contributors_presider_name_meeting_#{meeting.id}" }
+      it "opens the same whole-program form when asked for outside the frame" do
+        get edit_contributors_meeting_path(meeting)
 
-        expect(html.css("turbo-frame[id^='contributors_']").size).to eq(Meeting::CONTRIBUTOR_TITLES.size)
+        expect(html.css("form input[name^='meeting[']").pluck("name"))
+          .to eq(Meeting::CONTRIBUTOR_TITLES.keys.map { "meeting[#{it}]" })
       end
 
       it "saves every role at once and re-renders the program section" do
@@ -382,13 +382,6 @@ RSpec.describe "Meeting page" do
       patch meeting_path(meeting), params: { meeting: { meeting_type: "testimony_meeting" } }, headers: stream_headers
 
       expect(response).to redirect_to(meeting_path(meeting))
-    end
-
-    it "still updates the card when the meeting is edited from its card on the list" do
-      patch meeting_path(meeting), params: { meeting: { meeting_type: "testimony_meeting" } },
-                                   headers: stream_headers.merge("Turbo-Frame" => "meeting_#{meeting.id}")
-
-      expect(stream_targets).to eq([["replace", "meeting_#{meeting.id}"]])
     end
 
     it "goes to the meetings list after deleting the meeting from its page" do

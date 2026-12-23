@@ -59,14 +59,11 @@ class MeetingsController < ApplicationController
         end
 
         # From the meeting's page, the form is in place of its heading, and the whole page is re-rendered, since a new
-        # date or type changes the earlier and later meetings and the sections. From the meeting's card on the meetings
-        # list, the form is in the card's frame, which the stream updates. From its own page (meetings/edit), the
+        # date or type changes the earlier and later meetings and the sections. From its own page (meetings/edit), the
         # meeting's page is shown.
         format.turbo_stream do
           if header_request?
             render partial: "meetings/page_stream", locals: { meeting: @meeting }
-          elsif turbo_frame_request?
-            render
           else
             redirect_to @meeting, notice: t("controllers.meetings_controller.updated")
           end
@@ -87,21 +84,17 @@ class MeetingsController < ApplicationController
         redirect_to meetings_url, notice: t("controllers.meetings_controller.destroyed")
       end
 
-      # The meeting's card on the meetings list deletes it from within the card's frame, which the stream removes.
-      # Its page has nothing left to show, so it goes to the list.
+      # The meeting's page has nothing left to show, so it goes to the list.
       format.turbo_stream do
-        if turbo_frame_request?
-          render
-        else
-          redirect_to meetings_url, notice: t("controllers.meetings_controller.destroyed"), status: :see_other
-        end
+        redirect_to meetings_url, notice: t("controllers.meetings_controller.destroyed"), status: :see_other
       end
     end
   end
 
   # GET /meetings/1/edit_contributors
+  # The meeting page's form for its whole program.
   def edit_contributors
-    render :edit_program if program_section_request?
+    render :edit_program
   end
 
   # PATCH/PUT /meetings/1/update_contributors
@@ -111,7 +104,7 @@ class MeetingsController < ApplicationController
         if @meeting.update(meeting_program_member_params)
           render
         else
-          render program_section_request? ? :edit_program : :edit_contributors, status: :unprocessable_content
+          render :edit_program, status: :unprocessable_content
         end
       end
     end
@@ -151,15 +144,8 @@ class MeetingsController < ApplicationController
     respond_to do |format|
       format.html { redirect_to meetings_url, alert: @message }
 
-      # From the meeting's card on the meetings list, the message is shown above the card (meetings/destroy_refused).
-      # From the meeting's page, which isn't in a frame, the page is shown again with the message.
-      format.turbo_stream do
-        if turbo_frame_request?
-          render :destroy_refused, status: :unprocessable_content
-        else
-          redirect_to @meeting, alert: @message, status: :see_other
-        end
-      end
+      # The meeting's page is shown again with the message.
+      format.turbo_stream { redirect_to @meeting, alert: @message, status: :see_other }
     end
   end
 

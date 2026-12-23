@@ -1,13 +1,6 @@
-<%# From the meeting's card on the meetings list, the form opens in the card's frame. From the meeting's page, it opens
-    in place of the page's heading (meetings/edit_header). Any other request, such as a link opened in a new tab, gets
-    it on this page, and saving goes to the meeting's page. %>
-<% if turbo_frame_request? %>
-  <%= turbo_frame_tag dom_id(@meeting) do %>
-    <%= render "form", meeting: @meeting, cancel_url: cancel_path(meeting_path(@meeting)) %>
-  <% end %>
-<% else %>
-  <div class="mx-auto w-max-700 px-1 pt-3">
-    <h1 class="fs-4 fw-semibold">Edit meeting</h1>
-    <%= render "form", meeting: @meeting, cancel_url: meeting_path(@meeting) %>
-  </div>
-<% end %>
+<%# From the meeting's page, the form opens in place of the page's heading (meetings/edit_header). Any other request,
+    such as a link opened in a new tab, gets it on this page, and saving goes to the meeting's page. %>
+<div class="mx-auto w-max-700 px-1 pt-3">
+  <h1 class="fs-4 fw-semibold">Edit meeting</h1>
+  <%= render "form", meeting: @meeting, cancel_url: meeting_path(@meeting) %>
+</div>

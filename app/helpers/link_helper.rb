@@ -51,14 +51,6 @@ module LinkHelper
     link_to fa_icon("pencil-alt"), url, default_options.merge(options)
   end
 
-  def button_to_meeting_delete(meeting, options = {})
-    button_to_delete(meeting, options)
-  end
-
-  def link_to_meeting_edit(meeting, options = {})
-    link_to_edit(meeting, options)
-  end
-
   # The member card sits in a Turbo frame. Deleting from the member's own page redirects to the members list, which has
   # to replace the whole page rather than the frame.
   def button_to_member_delete(member, options = {})
@@ -75,26 +67,6 @@ module LinkHelper
 
   def link_to_note_edit(note, options = {})
     link_to_edit([note.member, note], options)
-  end
-
-  def link_to_program_member_edit(meeting, options = {})
-    link_to_edit([:contributors, meeting], options)
-  end
-
-  def button_to_song_delete(song, options = {})
-    button_to_delete([song.meeting, song], options)
-  end
-
-  def link_to_song_edit(song, options = {})
-    link_to_edit([song.meeting, song], options)
-  end
-
-  def button_to_talk_delete(talk, options = {})
-    button_to_delete([talk.meeting, talk], options)
-  end
-
-  def link_to_talk_edit(talk, options = {})
-    link_to_edit([talk.meeting, talk], options)
   end
 
   def button_to_user_delete(user, options = {})

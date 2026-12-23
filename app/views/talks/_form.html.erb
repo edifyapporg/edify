@@ -49,5 +49,5 @@
     <div class="col-8"><%= form.text_field :topic, autocomplete: "off", class: "form-control btn-touch" %></div>
   </div>
 
-  <%= render "meetings/page/save_cancel", form: form, cancel_url: cancel_path(meeting_path(talk.meeting)) %>
+  <%= render "meetings/page/save_cancel", form: form, cancel_url: meeting_path(talk.meeting) %>
 <% end %>

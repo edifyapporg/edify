@@ -11,19 +11,10 @@ class ApplicationController < ActionController::Base
   before_action :configure_permitted_parameters, if: :devise_controller?
   before_action :turbo_frame_request_variant
 
-  helper_method :cancel_path
   helper_method :container_class
   helper_method :current_unit
   helper_method :user_assigned_to_unit?
   helper_method :user_needs_onboarding?
-
-  # Where a form's Cancel link goes. A form opened inside a frame cancels by loading the page it was opened from, so
-  # Turbo puts back that page's own frame: the meetings list, the talks list and a meeting's page each draw the
-  # same frame differently. Anywhere else, and when the browser sends no Referer from this site, Cancel goes to
-  # the fallback.
-  def cancel_path(fallback)
-    (turbo_frame_request? && url_from(request.referer)) || fallback
-  end
 
   def container_class
     @container_class || "container"

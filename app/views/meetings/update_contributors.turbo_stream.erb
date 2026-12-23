@@ -1,4 +1,1 @@
-<%# The program on the meeting's card on the meetings list and on its page, whichever is open. %>
-<%= turbo_stream.replace dom_id(@meeting, :contributors), partial: "meetings/contributors",
-                                                          locals: { meeting: @meeting } %>
 <%= render "meetings/page_stream", meeting: @meeting, part: :page_program %>
