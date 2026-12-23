@@ -1,6 +1,7 @@
-// The meeting page (meetings/_page and meetings/page/*) is built from Bootstrap's classes. These rules are only what
-// Bootstrap has no class for: the earlier and later buttons' width, and the move sheet and Undo message's placement and
-// motion. 44 px tap targets are .btn-touch (_base.scss).
+// The meeting page (meetings/_page and meetings/page/*) and the meetings list's rows (meetings/_meeting) are built from
+// Bootstrap's classes. These rules are only what Bootstrap has no class for: the earlier and later buttons' width, the
+// move sheet and Undo message's placement and motion, and the list rows' left edge and status columns. 44 px tap
+// targets are .btn-touch (_base.scss).
 
 // The earlier and later buttons. A minimum width wide enough for the longest date ("‹ 28 Sep") keeps each button in
 // the same place from meeting to meeting, so the next click lands on the same button.
