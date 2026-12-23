@@ -222,6 +222,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `rename_speaker` (write) | no endpoint yet | bishopric, clerk |
 | `get_setup_status` | no endpoint yet | bishopric, clerk |
 | `plan_meetings` (write) | no endpoint yet | bishopric, clerk, music |
+| `list_announcements` | no endpoint yet | site admin only (listed only for admins) |
 | `add_announcement` (write) | no endpoint yet | site admin only (listed only for admins) |
 
 Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write scope and the role, and parses the date
@@ -236,6 +237,9 @@ admin's token, and resolves `tools/call` against the same list, so for anyone el
 `AnnouncementPolicy#create?`) adds an entry to the What's New page, published now, and answers with `changes` and
 `announcement` (`AnnouncementSerializer`: type, name, description and `published_at`). An entry named like one already
 on the page, ignoring case, is refused, so a repeated call adds nothing.
+`list_announcements` (`AnnouncementPolicy#index?`) lists the page's entries newest first, up to `limit` (1-100,
+default 20), as `{ "limit": 20, "announcements": [ ... ] }` with the same serializer, so the assistant can check what
+is already there before adding one; `add_announcement`'s description tells it to.
 
 **Planning the coming Sundays.** `plan_meetings` (`Meetings::Plan`) creates a meeting on every Sunday from `from` to
 `to` that has none yet, up to 26 Sundays, each of `meeting_type` unless `exceptions` gives that Sunday its own. Edify

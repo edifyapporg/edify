@@ -10,11 +10,12 @@ module EdifyMcp
         Adds an entry to Edify's What's New page, which every Edify user sees, in every ward, and which is marked
         unread for each of them until they visit it. Use it to tell leaders about a new feature, an improvement or a
         fix. announcement_type is "new" for a new feature, "update" for a change to an existing one, or "fix" for a bug
-        fix. name is a short headline, and description is plain text written for ward leaders, not developers: a
-        blank line starts a new paragraph, and Markdown is not formatted. The entry is dated now. Never include
-        member names or other ward data. An entry with the same name as one already on the page is refused. With
-        dry_run true (the default) nothing is saved: show the preview, and call again with dry_run false only after
-        it is confirmed. It needs a site admin.
+        fix. Call list_announcements first, so the entry doesn't repeat one already there and reads like the others.
+        name is a short headline, and description is plain text written for ward leaders, not developers: a blank line
+        starts a new paragraph, and Markdown is not formatted. The entry is dated now. Never include member names or
+        other ward data. An entry with the same name as one already on the page is refused. With dry_run true (the
+        default) nothing is saved: show the preview, and call again with dry_run false only after it is confirmed. It
+        needs a site admin.
       DESC
       input_schema(
         properties: {

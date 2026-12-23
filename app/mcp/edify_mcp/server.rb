@@ -29,6 +29,7 @@ module EdifyMcp
     # Tools for site admins (User#admin?) only. Other users neither see them in tools/list nor can call them: a call
     # names a tool that isn't there.
     ADMIN_TOOLS = [
+      Tools::ListAnnouncements,
       Tools::AddAnnouncement,
     ].freeze
 
