@@ -26,8 +26,8 @@ describe "A meeting's row on the meetings list shows its scheduler" do
     end
 
     it "marks the meetings the user schedules with a blue edge" do
-      expect(row(assigned)).to have_css("a.meetings-row.mine")
-      expect(row(unassigned)).to have_no_css("a.mine")
+      expect(row(assigned)[:class].split).to include("mine")
+      expect(row(unassigned)[:class].split).not_to include("mine")
     end
   end
 

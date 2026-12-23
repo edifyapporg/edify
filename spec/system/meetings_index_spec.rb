@@ -73,7 +73,7 @@ describe "Visit the meetings index" do
 
     unit.meetings.each do |meeting|
       row = page.find("#meeting_#{meeting.id}")
-      expect(row).to have_link(href: meeting_path(meeting))
+      expect(row[:href]).to eq(meeting_path(meeting))
       expect(row).to have_no_css("form, button")
       meeting.talks.each do |talk|
         expect(row).to have_text(talk.speaker_name.split(",").map(&:strip).then { "#{it.last} #{it.first[0]}." })

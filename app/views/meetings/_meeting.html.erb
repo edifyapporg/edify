@@ -5,45 +5,45 @@
     attention; then the speakers. A conference says who plans it instead. A blue left edge marks the meetings still to
     come that the viewer schedules. Streams and live refresh find the row by the meeting's dom_id. %>
 <% mine = meeting.scheduler_id == current_user.id && meeting.not_yet_occurred? %>
-<%= tag.div id: dom_id(meeting), class: "mx-auto mb-2 w-max-700" do %>
-  <%= link_to meeting_path(meeting),
-              class: ["d-flex align-items-center gap-2 border rounded-2 text-body text-decoration-none meetings-row",
-                      { "mine" => mine }] do %>
-    <span class="d-flex flex-column flex-grow-1 gap-1 meetings-row-body">
-      <span class="d-flex align-items-baseline gap-2">
-        <span class="fs-6 fw-semibold text-nowrap"><%= l(meeting.date, format: :weekday_day_and_month) %></span>
-        <span class="small meeting-page-text-gray text-truncate"><%= meeting.meeting_type.humanize %></span>
-      </span>
-      <% if !meeting.planned_by_ward? %>
-        <span class="text-secondary meeting-page-text-13">
-          <%= t("views.meetings.row.planned_elsewhere.#{meeting.meeting_type}") %>
-        </span>
-      <% else %>
-        <% if meeting.not_yet_occurred? %>
+<%= link_to meeting_path(meeting), id: dom_id(meeting),
+            class: ["meeting-summary d-flex align-items-center gap-2 border rounded-3 py-2 ps-3 pe-2",
+                    "text-reset text-decoration-none bg-body", { "mine" => mine }] do %>
+  <div class="flex-grow-1 overflow-hidden d-flex flex-column gap-1">
+    <div>
+      <span class="fw-semibold"><%= l(meeting.date, format: :weekday_day_and_month) %></span>
+      <span class="small text-body-secondary ms-1"><%= meeting.meeting_type.humanize %></span>
+    </div>
+    <% if !meeting.planned_by_ward? %>
+      <div class="small text-secondary"><%= t("views.meetings.row.planned_elsewhere.#{meeting.meeting_type}") %></div>
+    <% else %>
+      <% if meeting.not_yet_occurred? %>
+        <% if (progress = meeting.scheduler_progress) %>
           <% if meeting.scheduler %>
-            <span class="d-flex meeting-page-text-13 meetings-row-scheduler">
-              <%= progress_cell(meeting.scheduler_progress, "Scheduler: #{meeting.scheduler.name}") %>
-            </span>
-          <% elsif (progress = meeting.scheduler_progress) %>
-            <span class="d-flex meeting-page-text-13">
-              <%= progress_cell(progress, "Scheduler", emphasis: "Unassigned") %>
-            </span>
+            <div class="small d-flex align-items-center gap-1 text-body-secondary text-truncate">
+              <%= progress_icon(progress.state) %>
+              <span class="text-truncate">Scheduler: <%= meeting.scheduler.name %></span>
+            </div>
+          <% else %>
+            <div class="small d-flex align-items-center gap-1">
+              <%= progress_icon(progress.state) %>
+              <span>Scheduler <strong>Unassigned</strong></span>
+            </div>
           <% end %>
-          <span class="d-grid align-items-center column-gap-2 meeting-page-text-13 meetings-row-status">
-            <%= progress_cell(meeting.talks_progress, "Talks") %>
-            <%= progress_cell(meeting.music_progress, "Music") %>
-            <%= progress_cell(meeting.program_progress, "Program") %>
-          </span>
         <% end %>
-        <% if meeting.talks.any? %>
-          <span class="small text-truncate">
-            <%= meeting.talks.map { short_speaker_name(it.speaker_name) }.join(", ") %>
-          </span>
-        <% elsif meeting.takes_talks? %>
-          <span class="small text-secondary">No speakers yet</span>
-        <% end %>
+        <div class="status-row small">
+          <%= progress_cell(meeting.talks_progress, "Talks") %>
+          <%= progress_cell(meeting.music_progress, "Music") %>
+          <%= progress_cell(meeting.program_progress, "Program") %>
+        </div>
       <% end %>
-    </span>
-    <i class="bi bi-chevron-right meetings-row-chevron" aria-hidden="true"></i>
-  <% end %>
+      <% if meeting.talks.any? %>
+        <div class="small text-truncate">
+          <%= meeting.talks.map { short_speaker_name(it.speaker_name) }.join(", ") %>
+        </div>
+      <% elsif meeting.takes_talks? %>
+        <div class="small text-secondary">No speakers yet</div>
+      <% end %>
+    <% end %>
+  </div>
+  <i class="bi bi-chevron-right text-body-tertiary" aria-hidden="true"></i>
 <% end %>

@@ -235,34 +235,21 @@
   }
 }
 
-// A meeting's row on the meetings list (meetings/_meeting): a 4 px left edge, blue on the viewer's own meetings.
-.meetings-row {
-  padding: 10px 8px 10px 12px;
+// A meeting's row on the meetings list (meetings/_meeting). Its left border is 4 px on every row, so the text and icons
+// start in the same place on every row, and blue on the meetings the viewer schedules. Bootstrap's .border-4 would
+// make all four sides 4 px.
+.meeting-summary {
   border-left-width: 4px !important;
 
   &.mine {
-    border-left-color: $primary !important;
-  }
-
-  &:hover {
-    background: $gray-100;
+    border-left-color: var(--bs-primary) !important;
   }
 }
 
-.meetings-row-body {
-  min-width: 0;
-}
-
-.meetings-row-scheduler {
-  min-width: 0;
-  overflow: hidden;
-}
-
-// Talks, Music and Program in fixed columns, so the icons line up from row to row.
-.meetings-row-status {
-  grid-template-columns: 90px 90px minmax(0, 1fr);
-}
-
-.meetings-row-chevron {
-  color: $gray-500;
+// Talks, Music and Program in fixed columns, so the icons line up from row to row. Bootstrap's grid columns are
+// fractions of the row, so they would move with its width. 6rem fits "Music 0/3" in 14 px text.
+.status-row {
+  display: grid;
+  grid-template-columns: 6rem 6rem minmax(0, 1fr);
+  column-gap: .25rem;
 }

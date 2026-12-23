@@ -33,7 +33,7 @@ RSpec.describe "Meetings" do
       end
 
       def cells(meeting)
-        row(meeting).css(".meetings-row-status > span").map { "#{it.at_css('[role=img]')['aria-label']} #{it.text.squish}" }
+        row(meeting).css(".status-row > span").map { "#{it.at_css('[role=img]')['aria-label']} #{it.text.squish}" }
       end
 
       it "links to the meeting's page and counts what each part still needs" do
@@ -41,7 +41,7 @@ RSpec.describe "Meetings" do
         meeting.talks.create!(speaker_name: "Smith, Jane")
         meeting.talks.create!(speaker_name: "Sister Jones")
 
-        expect(row(meeting).at_css("a")["href"]).to eq(meeting_path(meeting))
+        expect(row(meeting)["href"]).to eq(meeting_path(meeting))
         expect(cells(meeting)).to eq(["Done Talks", "Needs attention Music 2/3", "Needs attention Program 0/6"])
         expect(row(meeting).text.squish).to include("Jane S., Sister Jones")
       end
@@ -57,7 +57,7 @@ RSpec.describe "Meetings" do
         meeting = unit.meetings.create!(date: Date.current + 7, meeting_type: :general_conference)
 
         expect(row(meeting).text.squish).to include("Planned by the Church")
-        expect(row(meeting).at_css(".meetings-row-status, [role=img]")).to be_nil
+        expect(row(meeting).at_css(".status-row, [role=img]")).to be_nil
       end
 
       it "leaves out the scheduler and status of a meeting that is over, keeping its speakers" do
@@ -65,7 +65,7 @@ RSpec.describe "Meetings" do
         meeting.talks.create!(speaker_name: "Smith, Jane")
 
         past = row(meeting)
-        expect(past.at_css(".meetings-row-status, [role=img]")).to be_nil
+        expect(past.at_css(".status-row, [role=img]")).to be_nil
         expect(past.text.squish).to include("Jane S.")
       end
     end
