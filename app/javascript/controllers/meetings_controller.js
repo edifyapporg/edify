@@ -1,12 +1,27 @@
 import { Controller } from "@hotwired/stimulus"
 
+// Scrolls the meetings list as it opens. On a phone, the window scrolls to Today. On a wide screen the list scrolls by
+// itself beside the open meeting (meetings/_list), so it scrolls to that meeting's row, the selected one, leaving the
+// window where it is.
 export default class extends Controller {
   static targets = [
     "todayIndicator",
   ]
 
   connect() {
-    this.scrollTodayIntoView();
+    if (getComputedStyle(this.element).overflowY === "auto") {
+      this.scrollToSelected()
+    } else {
+      this.scrollTodayIntoView();
+    }
+  }
+
+  // The selected row in the middle of the list, or as near as the list's ends allow.
+  scrollToSelected() {
+    const row = this.element.querySelector("[aria-current]")
+    if (!row) return
+
+    this.element.scrollTop = row.offsetTop - (this.element.clientHeight - row.offsetHeight) / 2
   }
 
   scrollTodayIntoView() {

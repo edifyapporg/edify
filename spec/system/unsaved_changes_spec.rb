@@ -15,7 +15,7 @@ describe "Leaving a page with unsaved changes", :js do
   end
 
   def go_to_later_meeting
-    find("a[href='#{meeting_path(later)}']").click
+    find("nav[aria-label='Meeting navigation'] a[href='#{meeting_path(later)}']").click
   end
 
   it "stays, keeping what was typed, when the viewer chooses not to leave" do

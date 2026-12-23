@@ -1,7 +1,7 @@
 // The meeting page (meetings/_page and meetings/page/*) and the meetings list's rows (meetings/_meeting) are built from
 // Bootstrap's classes. These rules are only what Bootstrap has no class for: 15 px values, the earlier and later
-// buttons' width, the move sheet and Undo message's placement and motion, and the list rows' left edge and status
-// columns. 44 px tap targets are .btn-touch (_base.scss).
+// buttons' width, the move sheet and Undo message's placement and motion, the list rows' left edge and status
+// columns, and the list and meeting side by side on a wide screen. 44 px tap targets are .btn-touch (_base.scss).
 
 // 15 px, between Bootstrap's 14 px .small and its 16 px body text: song titles, program names and speaker names beside
 // or above 14 px labels, and the date heading each meetings list row. At 16 px they looked oversized next to the
@@ -101,9 +101,17 @@
 
 // A meeting's row on the meetings list (meetings/_meeting). Its left border is 4 px on every row, so the text and icons
 // start in the same place on every row, and blue on the meetings the viewer schedules. Bootstrap's .border-4 would
-// make all four sides 4 px.
+// make all four sides 4 px. On a wide screen, the row of the meeting open beside the list is pale blue, as
+// .bg-primary-subtle and .border-primary-subtle would make it, which have no versions for wide screens only.
 .meeting-summary {
   border-left-width: 4px !important;
+
+  &[aria-current] {
+    @include media-breakpoint-up(lg) {
+      background-color: var(--bs-primary-bg-subtle) !important;
+      border-color: var(--bs-primary-border-subtle) !important;
+    }
+  }
 
   &.mine {
     border-left-color: var(--bs-primary) !important;
@@ -116,4 +124,36 @@
   display: grid;
   grid-template-columns: 6rem 6rem minmax(0, 1fr);
   column-gap: .25rem;
+}
+
+// On a wide screen, the meetings list (meetings/_list) is a column beside the open meeting. It stays in view as the
+// meeting scrolls, and its rows scroll by themselves below its header, so reaching a meeting far down the list leaves
+// the open one where it is. The meeting (meetings/_pane) is outlined, with a larger title, as Bootstrap's .border and
+// .fs-3 would make it, which have no versions for wide screens only.
+@include media-breakpoint-up(lg) {
+  // At most the window's height less the navigation bar and the space above the page (about 5 rem) and a little below,
+  // so the whole list fits in the window before the page is scrolled.
+  .meetings-list {
+    position: sticky;
+    top: $spacer;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 6rem);
+  }
+
+  .meetings-list-rows {
+    position: relative;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .meeting-pane {
+    border: var(--bs-border-width) solid var(--bs-border-color);
+
+    h1 {
+      // Over the title's .fs-4, the size on a phone.
+      @include font-size($h3-font-size !important);
+    }
+  }
 }

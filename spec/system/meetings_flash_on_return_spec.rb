@@ -2,7 +2,8 @@ require "rails_helper"
 
 # On the meetings list, the row of a meeting changed since the list was last viewed flashes pale blue and fades: on
 # the way back after changing the meeting, or live, when someone else changes it while the list is open. Each row
-# decides for itself (highlight_controller).
+# decides for itself (highlight_controller). On a phone, where the list and a meeting are pages of their own, so going
+# back to the list is a way back.
 describe "Changed meetings flashing on the meetings list", :js do
   include ActiveJob::TestHelper
 
@@ -11,10 +12,13 @@ describe "Changed meetings flashing on the meetings list", :js do
   let(:other) { unit.meetings.create!(date: Date.current + 14, meeting_type: :sacrament_meeting) }
 
   before do
+    page.current_window.resize_to(390, 844)
     login_as users(:sunny_bishopric), scope: :user
     meeting && other
     visit meetings_path
   end
+
+  after { page.current_window.resize_to(1536, 1152) }
 
   def dom_id(record)
     ActionView::RecordIdentifier.dom_id(record)

@@ -6,20 +6,28 @@
     <% if policy(talk).move? %>
       <span class="handle flex-shrink-0 text-body-tertiary" title="Drag to reorder"><i class="bi bi-grip-vertical" aria-hidden="true"></i></span>
     <% end %>
-    <div class="flex-grow-1 text-break">
-      <div class="fw-medium fs-value">
-        <% if current_user.access_to_lcr? && talk.member_id? %>
-          <%= link_to fa_icon("person"), member_path(talk.member_id), target: "_top",
-                      data: { "bs-toggle" => "tooltip" }, title: "Visit member page" %>
-        <% end %>
-        <%= talk.speaker_name %>
-        <% if current_user.access_to_lcr? && talk.meeting.not_yet_occurred? %>
-          <%= speaker_reminder_link(talk, class: "ms-1") %>
+    <%# The topic follows the purpose on a phone, and has a column of its own from a tablet's width. %>
+    <% topic = %("#{talk.topic}") if talk.topic? %>
+    <div class="flex-grow-1 row g-0 gx-md-3 align-items-md-center text-break">
+      <div class="col-md-4">
+        <div class="fw-medium fs-value">
+          <% if current_user.access_to_lcr? && talk.member_id? %>
+            <%= link_to fa_icon("person"), member_path(talk.member_id), target: "_top",
+                        data: { "bs-toggle" => "tooltip" }, title: "Visit member page" %>
+          <% end %>
+          <%= talk.speaker_name %>
+          <% if current_user.access_to_lcr? && talk.meeting.not_yet_occurred? %>
+            <%= speaker_reminder_link(talk, class: "ms-1") %>
+          <% end %>
+        </div>
+        <% if talk.purpose? || topic %>
+          <div class="small text-secondary">
+            <%= talk.purpose %><% if topic %><span class="d-md-none"><%= " · " if talk.purpose? %><%= topic %></span><% end %>
+          </div>
         <% end %>
       </div>
-      <% details = [talk.purpose, (%("#{talk.topic}") if talk.topic?)].compact_blank %>
-      <% if details.any? %>
-        <div class="small text-secondary"><%= details.join(" · ") %></div>
+      <% if topic %>
+        <div class="d-none d-md-block col-md-8 fs-value"><%= topic %></div>
       <% end %>
     </div>
     <% if policy(talk).update? || policy(talk).destroy? %>

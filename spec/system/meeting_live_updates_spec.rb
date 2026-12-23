@@ -47,7 +47,7 @@ describe "Live updates to meeting pages", :js do
     visit meetings_path
     wait_for_listening
 
-    click_link "Add"
+    click_link "Add", href: new_meeting_path
     fill_in "meeting_date", with: "2/7/2027"
 
     change_elsewhere { meeting.talks.create!(speaker_name: "Smith, Jane") }

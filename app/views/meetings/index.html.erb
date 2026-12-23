@@ -3,19 +3,18 @@
     before the meeting was changed, so the list is current and its changed rows flash. %>
 <% turbo_exempts_page_from_cache %>
 
-<%= render partial: "meetings/list_header", locals: { view_object: @meetings_view_object, add: policy(::Meeting).create?, width: "mx-auto w-max-700" } %>
-
-<article data-controller="meetings">
-  <div id="meetings" class="d-flex flex-column gap-2 mx-auto w-max-700">
-    <% @meetings_view_object.meetings.each do |meeting| %>
-      <%= render "meetings/meeting", meeting: meeting, last_viewed_at: @last_viewed_at %>
-      <%# Below the soonest meeting still to come, the list scrolls to here (meetings_controller). %>
-      <% if @meetings_view_object.current_meeting_id == meeting.id %>
-        <div class="d-flex align-items-center gap-2 small text-secondary" data-meetings-target="todayIndicator">
-          <hr class="flex-grow-1 m-0 border-warning opacity-100">Today<hr class="flex-grow-1 m-0 border-warning opacity-100">
-        </div>
-      <% end %>
-    <% end %>
+<%# On a wide screen, the soonest meeting still to come opens beside the list, or the latest when none is to come. It
+    loads only once its column shows, so a phone never fetches it. %>
+<% open_id = @meetings_view_object.current_meeting_id || @meetings_view_object.meetings.first&.id %>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <%= render "meetings/list", view_object: @meetings_view_object, last_viewed_at: @last_viewed_at, selected_id: open_id %>
   </div>
-  <%= render "shared/pager", pagy: @meetings_view_object.pagy %>
-</article>
+  <% if open_id %>
+    <div class="col-lg-8 d-none d-lg-block">
+      <%= turbo_frame_tag "meeting_pane", src: meeting_path(open_id), loading: :lazy, refresh: :morph, target: "_top" %>
+    </div>
+  <% end %>
+</div>
+
+<%= render "meetings/move_sheet" %>

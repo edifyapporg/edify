@@ -150,18 +150,19 @@ module DropdownHelper
   end
 
   def meeting_view_dropdown(options = {})
-    title = action_name == "index" ? "Summary" : "Music"
+    music = controller_name == "meetings" && action_name == "music"
+    title = music ? "Music" : "Summary"
 
     dropdown_items = [
       {
         name: "Summary",
         link: meetings_path,
-        active: controller_name == "meetings" && action_name == "index",
+        active: !music,
       },
       {
         name: "Music",
         link: music_meetings_path,
-        active: controller_name == "meetings" && action_name == "music",
+        active: music,
       },
     ]
 
