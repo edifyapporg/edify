@@ -73,8 +73,12 @@ describe "The meetings list beside a meeting", :js do
 
   it "goes back to the meeting open before, with its row selected" do
     visit meeting_path(meeting)
+    page.execute_script("document.addEventListener('turbo:load', () => document.body.dataset.visited = 'true')")
     find("##{dom_id(later)}").click
     expect(page).to have_css("#meeting_pane ##{dom_id(later, :page)}")
+    # Turbo shows the meeting a moment before it finishes the visit (turbo:load). Back pressed in between, quicker than
+    # a person could, can leave this meeting showing under the earlier one's address.
+    expect(page).to have_css("body[data-visited]")
 
     page.go_back
 
