@@ -1,5 +1,6 @@
 class Song < ApplicationRecord
-  belongs_to :meeting
+  # Saving a song touches its meeting, so the meetings list sees it as changed.
+  belongs_to :meeting, touch: true
   has_one :unit, through: :meeting
 
   include RefreshesMeetingPages

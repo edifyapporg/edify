@@ -16,7 +16,9 @@
     <div class="collapse navbar-collapse" id="navbarMain">
       <ul class="navbar-nav me-auto mt-2 mt-md-0">
         <% if user_assigned_to_unit? %>
-          <%= link_to "Meetings", meetings_path, class: "nav-link #{active_link_class(meetings_path)}" %>
+          <%# Not prefetched: the meetings list flashes the meetings changed since it was last opened. %>
+          <%= link_to "Meetings", meetings_path, class: "nav-link #{active_link_class(meetings_path)}",
+                                                 data: { turbo_prefetch: false } %>
           <% if current_user.access_to_lcr? %>
             <%= link_to "Members", members_path, class: "nav-link #{active_link_class(members_path)}" %>
             <%= link_to "Talks", talks_path, class: "nav-link #{active_link_class(talks_path)}" %>

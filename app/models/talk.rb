@@ -15,7 +15,8 @@ class Talk < ApplicationRecord
     "Youth Speaker",
   ].freeze
 
-  belongs_to :meeting
+  # Saving a talk touches its meeting, and moving one touches both meetings, so the meetings list sees them as changed.
+  belongs_to :meeting, touch: true
   belongs_to :member, optional: true
   has_one :unit, through: :meeting
   acts_as_list scope: :meeting

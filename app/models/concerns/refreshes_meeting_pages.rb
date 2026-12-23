@@ -21,10 +21,16 @@ module RefreshesMeetingPages
   end
 
   included do
-    after_commit :refresh_meeting_pages
+    after_commit :refresh_meeting_pages, unless: :only_touched?
   end
 
   private
+
+  # A meeting touched by saving one of its talks or songs changed nothing of its own, and the talk's or song's refresh
+  # already covers it.
+  def only_touched?
+    saved_changes.empty? && !destroyed?
+  end
 
   # A talk or song whose meeting was deleted with it has no unit left to look up; the meeting's own refresh covers it.
   def refresh_meeting_pages

@@ -16,7 +16,14 @@ class MeetingsController < ApplicationController
     @meetings_view_object = ::MeetingsViewObject.new(@meetings, view_context, @pagy)
     # "Show More" asks for the next page as a stream to append. Any other request gets the list itself, including Turbo
     # following the redirect after a meeting is deleted from its page, which still asks for a stream.
-    render formats: :html unless params[:page]
+    return if params[:page]
+
+    # Each row flashes if its meeting changed since the list was last viewed (meeting_flash_data). The first view has
+    # no earlier one, so nothing flashes. Read the time before moving it on, so each change flashes once. A
+    # prefetch, as when the pointer rests on a link here, isn't a view, since no one has seen it yet.
+    @last_viewed_at = current_user.meetings_list_last_viewed_at || Time.current
+    update_list_last_viewed_at unless prefetch_request?
+    render formats: :html
   end
 
   # GET /meetings/1
@@ -147,6 +154,10 @@ class MeetingsController < ApplicationController
       # The meeting's page is shown again with the message.
       format.turbo_stream { redirect_to @meeting, alert: @message, status: :see_other }
     end
+  end
+
+  def update_list_last_viewed_at
+    current_user.update_column(:meetings_list_last_viewed_at, Time.current)
   end
 
   def set_meetings_and_pagy
