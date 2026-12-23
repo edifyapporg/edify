@@ -6,10 +6,7 @@
     come that the viewer schedules. A meeting the viewer changed since last on the list flashes pale blue once
     (highlight_controller). Streams and live refresh find the row by the meeting's dom_id. %>
 <% mine = meeting.scheduler_id == current_user.id && meeting.not_yet_occurred? %>
-<% flash_data = if changed
-                 { controller: "highlight", highlight_created_value: Time.current.to_i,
-                   highlight_on_class: "bg-primary-subtle" }
-               end %>
+<% flash_data = ({ controller: "highlight", highlight_created_value: Time.current.to_i } if changed) %>
 <%= link_to meeting_path(meeting), id: dom_id(meeting), data: flash_data,
             class: ["meeting-summary d-flex align-items-center gap-2 border rounded-3 py-2 ps-3 pe-2",
                     "text-reset text-decoration-none bg-body", { "mine" => mine }] do %>
