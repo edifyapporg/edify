@@ -12,11 +12,13 @@
       <% roles = Meeting::CONTRIBUTOR_TITLES.keys %>
       <% focus = roles.find { @meeting.public_send(it).blank? } || roles.first %>
       <% Meeting::CONTRIBUTOR_TITLES.each do |attribute, title| %>
-        <div class="d-grid align-items-center gap-2 py-1 border-bottom border-light-subtle meeting-page-row">
-          <%= form.label attribute, title.humanize, class: "small text-secondary" %>
-          <%= form.text_field attribute, list: "program_names_#{@meeting.id}", placeholder: "Last, First",
-                                         autocomplete: "off", autofocus: attribute == focus,
-                                         class: "form-control meeting-page-tap" %>
+        <div class="row g-2 py-1 border-bottom border-light-subtle">
+          <div class="col-4 align-self-start d-flex align-items-center btn-touch small text-secondary"><%= form.label attribute, title.humanize, class: "sentence-label" %></div>
+          <div class="col-8">
+            <%= form.text_field attribute, list: "program_names_#{@meeting.id}", placeholder: "Last, First",
+                                           autocomplete: "off", autofocus: attribute == focus,
+                                           class: "form-control btn-touch" %>
+          </div>
         </div>
       <% end %>
       <datalist id="program_names_<%= @meeting.id %>">

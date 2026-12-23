@@ -1,8 +1,8 @@
 <%# locals: (name:, duration:) -%>
 
-<div id="last_spoke_message" data-form-target="clear">
+<div id="last_spoke_message" data-form-target="clear" class="small text-secondary">
   <% if name.present? %>
-    <label class="mt-1">
+    <label class="mt-1 sentence-label">
       <% if duration.blank? %>
       <span>
         No record of this member having spoken before this meeting

@@ -10,6 +10,10 @@ $escaped-characters: (
   (")", "%29"),
 );
 
+// Secondary text (.text-body-secondary, on every page) in Bootstrap's $gray-700, darker than its default of 75% of the
+// body color, for more contrast. $gray-700 isn't defined until Bootstrap is imported, so its value is written here.
+$body-secondary-color: #495057;
+
 @import "bootstrap/scss/bootstrap";
 @import "bootstrap-icons/font/bootstrap-icons";
 @import "jumpstart/announcements";

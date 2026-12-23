@@ -11,17 +11,16 @@
                summary: "#{progress.have} of #{progress.need} assigned",
                action: if policy(meeting).edit_contributors?
                          link_to action, edit_contributors_meeting_path(meeting),
-                                 class: "d-inline-flex align-items-center px-1 text-decoration-none
-                                         meeting-page-tap meeting-page-text-15",
+                                 class: "btn btn-link btn-touch px-1 text-decoration-none",
                                  aria: { label: "#{action} program" }
                        end %>
     <% Meeting::CONTRIBUTOR_TITLES.each do |attribute, title| %>
-      <div class="d-grid gap-2 py-2 border-bottom border-light-subtle meeting-page-row">
-        <span class="small text-secondary"><%= title.humanize %></span>
+      <div class="row g-2 py-1 border-bottom border-light-subtle align-items-baseline">
+        <div class="col-4 small text-secondary"><%= title.humanize %></div>
         <% if (name = meeting.public_send(attribute)).present? %>
-          <span class="meeting-page-text-15"><%= name %></span>
+          <div class="col-8 fs-value"><%= name %></div>
         <% else %>
-          <span class="fw-semibold meeting-page-text-15 meeting-page-open-role">Not assigned</span>
+          <div class="col-8 fs-value fw-semibold text-warning-emphasis">Not assigned</div>
         <% end %>
       </div>
     <% end %>

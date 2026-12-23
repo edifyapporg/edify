@@ -7,7 +7,7 @@
   <%= text_field_tag "songs[#{song_type}][]", title,
                      id: "songs_#{song_type}_#{index}", list: "music_hymns_#{meeting.id}",
                      placeholder: "Title or hymn number", autocomplete: "off", autofocus: autofocus,
-                     class: "form-control meeting-page-tap",
+                     class: "form-control btn-touch",
                      data: { controller: "song-last-sung", action: "change->song-last-sung#update",
                              song_last_sung_date_value: meeting.date.to_s,
                              song_last_sung_message_id_value: message_id } %>

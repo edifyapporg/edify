@@ -1,8 +1,8 @@
 <%# locals: (title:, duration:, id: "last_sung_message") -%>
 
-<div id="<%= id %>" data-form-target="clear">
+<div id="<%= id %>" data-form-target="clear" class="small text-secondary">
   <% if title.present? %>
-    <label class="mt-1">
+    <label class="mt-1 sentence-label">
       <% if duration.blank? %>
       <span>
         No record of this song found before this meeting

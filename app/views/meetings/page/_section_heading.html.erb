@@ -1,13 +1,14 @@
-<%# locals: (meeting:, title:, progress:, summary:, compact: false, action: nil) %>
+<%# locals: (meeting:, title:, progress:, summary:, action: nil) %>
 
 <%# A section's heading row: its status icon, title and summary, such as "Talks 1 of 2 speakers", then the section's
-    action link, such as Edit, when it has one. A compact row is shorter. The status icon is left off once the meeting is
-    over, since what was missed can no longer be planned. %>
-<div class="d-flex align-items-center gap-2 border-bottom meeting-page-section-heading <%= 'compact' if compact %>">
+    action link, such as Edit, when it has one. A row without a link takes its height from its padding, and one with a
+    link from the link's 44 px. The status icon is left off once the meeting is over, since what was missed can no
+    longer be planned. %>
+<div class="d-flex align-items-center gap-2 border-bottom <%= 'py-2' unless action %>" data-section-heading>
   <% if meeting.still_to_plan? %>
     <%= progress_icon(progress.state) %>
   <% end %>
-  <h2 class="m-0 fw-bold text-uppercase meeting-page-text-gray"><%= title %></h2>
-  <span class="flex-grow-1 meeting-page-text-13 meeting-page-text-gray"><%= summary %></span>
+  <h2 class="m-0 small fw-bold text-uppercase text-body-secondary"><%= title %></h2>
+  <span class="flex-grow-1 small text-body-secondary"><%= summary %></span>
   <%= action %>
 </div>
