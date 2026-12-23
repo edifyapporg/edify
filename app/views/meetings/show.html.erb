@@ -1,13 +1,13 @@
 <%= listen_for_meeting_changes %>
 
-<%= render "meetings/page", meeting: @meeting %>
+<%# On a wide screen, the meetings list sits beside the meeting, with its row selected. %>
+<div class="row g-4">
+  <div class="col-lg-4 d-none d-lg-block">
+    <%= render "meetings/list", view_object: @meetings_view_object, last_viewed_at: @last_viewed_at, selected_id: @meeting.id %>
+  </div>
+  <div class="col-lg-8">
+    <%= render "meetings/pane", meeting: @meeting %>
+  </div>
+</div>
 
-<%# The "Move to another Sunday" sheet, outside the page so re-rendering the page leaves it be. A talk's menu loads the
-    meetings to choose from (talks/destinations) into its frame, which opens it (sheet_controller). %>
-<dialog class="w-100 mb-0 mb-md-auto p-0 border-0 rounded-top-4 shadow overflow-y-auto meeting-page-sheet"
-        aria-labelledby="move_sheet_title"
-        data-controller="sheet"
-        data-action="turbo:frame-load->sheet#open turbo:submit-start->sheet#close click->sheet#closeOnBackdrop
-                     cancel->sheet#cancel close->sheet#forget">
-  <%= turbo_frame_tag "move_sheet" %>
-</dialog>
+<%= render "meetings/move_sheet" %>

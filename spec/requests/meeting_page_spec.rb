@@ -355,11 +355,11 @@ RSpec.describe "Meeting page" do
         expect(form.at_css("a[data-escape-cancel-target='link']")["href"]).to eq(meeting_path(meeting))
       end
 
-      it "re-renders the whole page when saved from it, for a new date's earlier and later meetings" do
+      it "re-renders the whole page and its row in the list when saved from it, for a new date's earlier and later meetings" do
         patch meeting_path(meeting), params: { meeting: { meeting_type: "testimony_meeting" } },
                                      headers: stream_headers.merge(header_frame)
 
-        expect(stream_targets).to eq([["replace", "page_meeting_#{meeting.id}"]])
+        expect(stream_targets).to eq([["replace", "page_meeting_#{meeting.id}"], ["replace", "meeting_#{meeting.id}"]])
       end
 
       it "shows its errors in place of the page's heading" do

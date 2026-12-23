@@ -3,7 +3,7 @@
 <%# A meeting's page, where its talks, music and program are planned. Saving a talk, song or program role here replaces
     this element (see meetings/_page_stream), so the section statuses stay current. The frames
     inside keep the ids of the meetings list's card, which the inline forms and drag to reorder rely on. %>
-<div id="<%= dom_id(meeting, :page) %>" class="d-flex flex-column gap-3 mx-auto w-max-700 pb-4">
+<div id="<%= dom_id(meeting, :page) %>" class="d-flex flex-column gap-3 mx-auto w-max-700 pb-4 pb-lg-0">
   <%= render "meetings/page/navigation", meeting: meeting %>
   <%= render "meetings/page/header", meeting: meeting %>
 
@@ -12,10 +12,13 @@
     <% if flash[:undo_move] %>
       <%= render "meetings/page/undo_move", undo: flash[:undo_move] %>
     <% end %>
+    <%# Music and Program side by side, below Talks, from a tablet's width. %>
     <div class="d-flex flex-column gap-4 pt-2">
       <%= render "meetings/page/talks", meeting: meeting %>
-      <%= render "meetings/page/music", meeting: meeting %>
-      <%= render "meetings/page/program", meeting: meeting %>
+      <div class="row g-4">
+        <div class="col-md-6"><%= render "meetings/page/music", meeting: meeting %></div>
+        <div class="col-md-6"><%= render "meetings/page/program", meeting: meeting %></div>
+      </div>
     </div>
   <% else %>
     <p class="m-0 text-secondary"><%= t("views.meetings.page.planned_elsewhere.#{meeting.meeting_type}") %></p>

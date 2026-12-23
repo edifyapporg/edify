@@ -1,6 +1,7 @@
 <%# locals: (view_object:, add:, width:) -%>
-<%# The meetings list's header: its title with Add, the ward and count, then the view and type menus. %>
-<header class="<%= width %> mt-2 mt-md-4 mb-3">
+<%# The meetings list's header: its title with Add, the ward and count, then the view and type menus. Beside a meeting
+    on a wide screen, its top lines up with the meeting's. %>
+<header class="<%= width %> mt-2 mt-md-4 mt-lg-0 mb-3">
   <div class="d-flex align-items-center gap-2">
     <h1 class="m-0 me-auto fs-4 fw-semibold">Meetings</h1>
     <% if add %>

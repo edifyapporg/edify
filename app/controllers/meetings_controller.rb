@@ -8,7 +8,8 @@ class MeetingsController < ApplicationController
   before_action :set_meeting, only: %i[
     show edit update destroy edit_contributors update_contributors edit_music update_music
   ]
-  before_action :set_meetings_and_pagy, only: %i[index music]
+  before_action :set_meetings_and_pagy, only: %i[index music show], if: :list_shown?
+  before_action :set_list_last_viewed_at, only: %i[index show], if: :list_shown?
   after_action :verify_authorized
 
   # GET /meetings
@@ -18,16 +19,21 @@ class MeetingsController < ApplicationController
     # following the redirect after a meeting is deleted from its page, which still asks for a stream.
     return if params[:page]
 
-    # Each row flashes if its meeting changed since the list was last viewed (meeting_flash_data). The first view has
-    # no earlier one, so nothing flashes. Read the time before moving it on, so each change flashes once. A
-    # prefetch, as when the pointer rests on a link here, isn't a view, since no one has seen it yet.
-    @last_viewed_at = current_user.meetings_list_last_viewed_at || Time.current
-    update_list_last_viewed_at unless prefetch_request?
     render formats: :html
+  end
+
+  # PATCH /meetings/list_viewed
+  # The browser reports that the viewer saw the meetings list, when the list's page or a meeting's page opens or
+  # refreshes with the list showing (meetings_controller.js). A meeting's page shows it only on a wide screen, and only
+  # the browser knows the screen's width. Changes up to now no longer flash (meeting_flash_data).
+  def list_viewed
+    current_user.update_column(:meetings_list_last_viewed_at, Time.current)
+    head :no_content
   end
 
   # GET /meetings/1
   def show
+    @meetings_view_object = ::MeetingsViewObject.new(@meetings, view_context, @pagy) if @meetings
   end
 
   # GET /meetings/new
@@ -156,8 +162,17 @@ class MeetingsController < ApplicationController
     end
   end
 
-  def update_list_last_viewed_at
-    current_user.update_column(:meetings_list_last_viewed_at, Time.current)
+  # Whether the response shows the meetings list. A meeting's page shows it beside the meeting on a wide screen, but
+  # loaded into a frame, as the list's pane or to show one of the page's own frames again, it's only the meeting.
+  def list_shown?
+    !(action_name == "show" && turbo_frame_request?)
+  end
+
+  # Each row of the list flashes if its meeting changed since the list was last viewed (meeting_flash_data). The first
+  # view has no earlier one, so nothing flashes. Showing the list doesn't count as a view: the browser reports one when
+  # the list is on screen (list_viewed), which a prefetch, or a meeting's page on a phone, never is.
+  def set_list_last_viewed_at
+    @last_viewed_at = current_user.meetings_list_last_viewed_at || Time.current
   end
 
   def set_meetings_and_pagy

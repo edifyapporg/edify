@@ -45,13 +45,6 @@ class ApplicationController < ActionController::Base
     authorize controller_name.classify.constantize
   end
 
-  # Whether Turbo fetched this page ahead of a possible visit, as when the pointer rests on a link. No one has seen the
-  # response yet, so an action that records a view should skip that here. Turbo can't set the browser's own
-  # Sec-Purpose header from a fetch, so it sends X-Sec-Purpose.
-  def prefetch_request?
-    request.headers["X-Sec-Purpose"] == "prefetch"
-  end
-
   def turbo_frame_request_variant
     request.variant = :turbo_frame if turbo_frame_request?
   end

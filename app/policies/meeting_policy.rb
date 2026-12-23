@@ -40,6 +40,10 @@ class MeetingPolicy < ApplicationPolicy
     index?
   end
 
+  def list_viewed?
+    index?
+  end
+
   def edit_contributors?
     user.present?
   end

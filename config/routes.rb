@@ -49,6 +49,7 @@ Rails.application.routes.draw do
     end
     collection do
       get :music
+      patch :list_viewed
     end
     resources :talks, except: :index do
       patch :move, on: :member
