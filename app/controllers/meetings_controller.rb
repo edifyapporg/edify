@@ -1,4 +1,6 @@
 class MeetingsController < ApplicationController
+  include ChangedMeetings
+
   # The most meetings one page may hold. "Show More" records how many it has loaded as ?limit=, so a refresh fetches
   # them all (see shared/_pager).
   MOST_MEETINGS_PER_PAGE = 1000
@@ -16,7 +18,12 @@ class MeetingsController < ApplicationController
     @meetings_view_object = ::MeetingsViewObject.new(@meetings, view_context, @pagy)
     # "Show More" asks for the next page as a stream to append. Any other request gets the list itself, including Turbo
     # following the redirect after a meeting is deleted from its page, which still asks for a stream.
-    render formats: :html unless params[:page]
+    return if params[:page]
+
+    # The rows of the meetings changed since the list was last shown flash once. A prefetch, as when the pointer rests
+    # on a link here, leaves them for the visit itself.
+    @changed_meeting_ids = prefetch_request? ? [] : take_changed_meeting_ids
+    render formats: :html
   end
 
   # GET /meetings/1
@@ -53,6 +60,7 @@ class MeetingsController < ApplicationController
   # PATCH/PUT /meetings/1
   def update
     if @meeting.update(meeting_params)
+      record_changed_meetings(@meeting)
       respond_to do |format|
         format.html do
           redirect_to @meeting, notice: t("controllers.meetings_controller.updated")
@@ -102,6 +110,7 @@ class MeetingsController < ApplicationController
     respond_to do |format|
       format.turbo_stream do
         if @meeting.update(meeting_program_member_params)
+          record_changed_meetings(@meeting)
           render
         else
           render :edit_program, status: :unprocessable_content
@@ -126,6 +135,7 @@ class MeetingsController < ApplicationController
       @error = result.error
       render :edit_music, status: :unprocessable_content
     else
+      record_changed_meetings(@meeting)
       render
     end
   end
@@ -147,6 +157,10 @@ class MeetingsController < ApplicationController
       # The meeting's page is shown again with the message.
       format.turbo_stream { redirect_to @meeting, alert: @message, status: :see_other }
     end
+  end
+
+  def prefetch_request?
+    request.headers["X-Sec-Purpose"] == "prefetch"
   end
 
   def set_meetings_and_pagy

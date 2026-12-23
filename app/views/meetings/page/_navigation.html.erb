@@ -8,8 +8,10 @@
 <% pill = %w[btn btn-sm border rounded-pill link-primary btn-touch d-inline-flex align-items-center
             justify-content-center gap-1 meeting-page-pill].join(" ") %>
 <nav aria-label="Meeting navigation" class="d-flex align-items-center gap-2 py-1">
-  <%= link_to meetings_path, class: %w[btn btn-link btn-touch px-0 me-auto d-inline-flex align-items-center gap-1
-                                        text-decoration-none] do %>
+  <%# Not prefetched, so the list is fetched when it's opened and flashes the meetings changed here. %>
+  <%= link_to meetings_path, data: { turbo_prefetch: false },
+                             class: %w[btn btn-link btn-touch px-0 me-auto d-inline-flex align-items-center gap-1
+                                       text-decoration-none] do %>
     <i class="bi bi-chevron-left" aria-hidden="true"></i>Meetings
   <% end %>
   <% if earlier %>

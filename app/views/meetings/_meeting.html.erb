@@ -1,11 +1,16 @@
-<%# locals: (meeting:) %>
+<%# locals: (meeting:, changed: false) %>
 
 <%# A meeting's row on the meetings list: one link to its page, summing up what still needs doing. The date and type;
     then, while the ward still has it to plan, the scheduler and the talks, music and program, each done or needing
     attention; then the speakers. A conference says who plans it instead. A blue left edge marks the meetings still to
-    come that the viewer schedules. Streams and live refresh find the row by the meeting's dom_id. %>
+    come that the viewer schedules. A meeting the viewer changed since last on the list flashes pale blue once
+    (highlight_controller). Streams and live refresh find the row by the meeting's dom_id. %>
 <% mine = meeting.scheduler_id == current_user.id && meeting.not_yet_occurred? %>
-<%= link_to meeting_path(meeting), id: dom_id(meeting),
+<% flash_data = if changed
+                 { controller: "highlight", highlight_created_value: Time.current.to_i,
+                   highlight_on_class: "bg-primary-subtle" }
+               end %>
+<%= link_to meeting_path(meeting), id: dom_id(meeting), data: flash_data,
             class: ["meeting-summary d-flex align-items-center gap-2 border rounded-3 py-2 ps-3 pe-2",
                     "text-reset text-decoration-none bg-body", { "mine" => mine }] do %>
   <div class="flex-grow-1 overflow-hidden d-flex flex-column gap-1">

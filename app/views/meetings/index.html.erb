@@ -1,11 +1,14 @@
 <%= listen_for_meeting_changes %>
+<%# Going back to the list, as with the browser's back button, fetches it again rather than showing Turbo's copy from
+    before the meeting was changed, so the list is current and its changed rows flash. %>
+<% turbo_exempts_page_from_cache %>
 
 <%= render partial: "meetings/list_header", locals: { view_object: @meetings_view_object, add: policy(::Meeting).create?, width: "mx-auto w-max-700" } %>
 
 <article data-controller="meetings">
   <div id="meetings" class="d-flex flex-column gap-2 mx-auto w-max-700">
     <% @meetings_view_object.meetings.each do |meeting| %>
-      <%= render "meetings/meeting", meeting: meeting %>
+      <%= render "meetings/meeting", meeting: meeting, changed: @changed_meeting_ids.include?(meeting.id) %>
       <%# Below the soonest meeting still to come, the list scrolls to here (meetings_controller). %>
       <% if @meetings_view_object.current_meeting_id == meeting.id %>
         <div class="d-flex align-items-center gap-2 small text-secondary" data-meetings-target="todayIndicator">
