@@ -5,7 +5,8 @@
     attention; then the speakers. A conference says who plans it instead. A blue left edge marks the meetings still to
     come that the viewer schedules. Given when the viewer last viewed the list, the row flashes pale blue once
     if its meeting changed since (meeting_flash_data). On a wide screen, the selected row is the meeting open beside the
-    list. Streams and live refresh find the row by the meeting's dom_id. %>
+    list, and the row opens its meeting there (meetings_controller). Streams and live refresh find the row by the
+    meeting's dom_id. %>
 <% mine = meeting.scheduler_id == current_user.id && meeting.not_yet_occurred? %>
 <%= link_to meeting_path(meeting), id: dom_id(meeting), data: (meeting_flash_data(meeting, last_viewed_at) if last_viewed_at),
             aria: { current: ("true" if selected) },

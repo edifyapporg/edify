@@ -1,11 +1,13 @@
 <%# locals: (meeting:) %>
 
 <%# Back to the list, and steps to the unit's meetings either side of this one, so several weeks can be planned
-    without going back to the list. At either end of the range the step is shown disabled rather than left out, so
-    each button stays where it was: clicking "later" repeatedly never lands on "earlier". On a wide screen, where the
-    list is beside the meeting, there's no link back to it. %>
+    without going back to the list. A step loads the meeting into its frame (meetings/_pane), leaving the list beside it
+    on a wide screen as it is, and the address follows. At either end of the range the step is shown disabled rather
+    than left out, so each button stays where it was: clicking "later" repeatedly never lands on "earlier". On a wide
+    screen, where the list is beside the meeting, there's no link back to it. %>
 <% earlier = meeting.previous_meeting %>
 <% later = meeting.next_meeting %>
+<% step = { turbo_frame: "meeting_pane", turbo_action: "advance" } %>
 <% pill = %w[btn btn-sm border rounded-pill link-primary btn-touch d-inline-flex align-items-center
             justify-content-center gap-1 meeting-page-pill].join(" ") %>
 <nav aria-label="Meeting navigation" class="d-flex align-items-center justify-content-end gap-2 py-1">
@@ -18,7 +20,7 @@
   <% end %>
   <% if earlier %>
     <% label = "Earlier meeting, #{l(earlier.date, format: :weekday_and_full_date)}" %>
-    <%= link_to meeting_path(earlier), class: pill, aria: { label: label } do %>
+    <%= link_to meeting_path(earlier), class: pill, data: step, aria: { label: label } do %>
       <i class="bi bi-chevron-left" aria-hidden="true"></i><%= l(earlier.date, format: :day_and_month) %>
     <% end %>
   <% else %>
@@ -28,7 +30,7 @@
   <% end %>
   <% if later %>
     <% label = "Later meeting, #{l(later.date, format: :weekday_and_full_date)}" %>
-    <%= link_to meeting_path(later), class: pill, aria: { label: label } do %>
+    <%= link_to meeting_path(later), class: pill, data: step, aria: { label: label } do %>
       <%= l(later.date, format: :day_and_month) %><i class="bi bi-chevron-right" aria-hidden="true"></i>
     <% end %>
   <% else %>
