@@ -9,7 +9,7 @@ class MeetingsController < ApplicationController
     show edit update destroy edit_contributors update_contributors edit_music update_music
   ]
   before_action :set_meetings_and_pagy, only: %i[index music show], if: :list_shown?
-  before_action :set_list_last_viewed_at, only: %i[index show], if: :list_shown?, unless: -> { params[:page] }
+  before_action :set_list_last_viewed_at, only: %i[index show], if: :list_shown?
   after_action :verify_authorized
 
   # GET /meetings

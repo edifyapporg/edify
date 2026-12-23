@@ -1,7 +1,8 @@
 require "rails_helper"
 
 # Each row of the meetings list carries what it needs to flash itself if its meeting changed since the user last
-# viewed the list (MeetingsHelper#meeting_flash_data). The browser reports each view of the list (list_viewed). The browser flows are in spec/system/meetings_flash_on_return_spec.
+# viewed the list (MeetingsHelper#meeting_flash_data), and the browser reports each view (list_viewed). The browser
+# flows are in spec/system/meetings_flash_on_return_spec.
 RSpec.describe "Changed meetings on the meetings list" do
   let(:user) { users(:sunny_bishopric) }
   let(:unit) { units(:sunny_hills) }

@@ -3,6 +3,8 @@ require "rails_helper"
 # On a wide screen the meetings list sits on the left and a meeting on the right, on the list's page and on each
 # meeting's page alike. On a phone each is a page of its own. The browser's window is wide unless a spec narrows it.
 describe "The meetings list beside a meeting", :js do
+  include ListViewHelpers
+
   let(:unit) { units(:sunny_hills) }
   let(:meeting) { unit.meetings.create!(date: Date.current + 7, meeting_type: :sacrament_meeting) }
   let(:later) { unit.meetings.create!(date: Date.current + 14, meeting_type: :sacrament_meeting) }
@@ -14,14 +16,6 @@ describe "The meetings list beside a meeting", :js do
 
   def dom_id(record, prefix = nil)
     ActionView::RecordIdentifier.dom_id(record, prefix)
-  end
-
-  # The browser reports a view of the list once it shows (meetings_controller.js), after the page has loaded.
-  def wait_for_list_view_after(time)
-    user = users(:sunny_bishopric)
-    Timeout.timeout(Capybara.default_max_wait_time) do
-      sleep 0.05 until user.reload.meetings_list_last_viewed_at&.>=(time)
-    end
   end
 
   it "opens the soonest meeting still to come beside the list, and another meeting's page from its row" do
@@ -55,7 +49,7 @@ describe "The meetings list beside a meeting", :js do
 
     visit meeting_path(meeting)
     expect(page).to have_css("##{dom_id(later)}.bg-highlight-faded")
-    wait_for_list_view_after(opened)
+    wait_for_list_view_after(users(:sunny_bishopric), opened)
     visit meetings_path
 
     row = find("##{dom_id(later)}")
