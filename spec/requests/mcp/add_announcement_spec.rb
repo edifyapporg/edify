@@ -12,16 +12,29 @@ RSpec.describe "MCP add_announcement" do
 
   before { host! "localhost" }
 
-  def listed_tool_names
+  def listed_tools
     post "/mcp", params: { jsonrpc: "2.0", id: 1, method: "tools/list" }.to_json,
                  headers: McpHelpers::MCP_HEADERS.merge(auth)
-    response.parsed_body.dig("result", "tools").pluck("name")
+    response.parsed_body.dig("result", "tools")
   end
 
-  it "is listed for an admin, after the other tools" do
+  def listed_tool_names
+    listed_tools.pluck("name")
+  end
+
+  def tool_description(name)
+    listed_tools.find { it["name"] == name }["description"]
+  end
+
+  it "is listed for an admin, with list_announcements, after the other tools" do
     names = listed_tool_names
-    expect(names.last).to eq("add_announcement")
+    expect(names.last(2)).to eq(%w[list_announcements add_announcement])
     expect(names).to include("list_meetings")
+  end
+
+  it "tells the assistant to list the announcements first" do
+    description = tool_description("add_announcement")
+    expect(description).to include("Call list_announcements first")
   end
 
   it "previews by default" do
