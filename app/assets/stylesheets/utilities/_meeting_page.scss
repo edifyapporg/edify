@@ -234,3 +234,22 @@
     }
   }
 }
+
+// A meeting's row on the meetings list (meetings/_meeting). Its left border is 4 px on every row, so the text and icons
+// start in the same place on every row, and blue on the meetings the viewer schedules. Bootstrap's .border-4 would
+// make all four sides 4 px.
+.meeting-summary {
+  border-left-width: 4px !important;
+
+  &.mine {
+    border-left-color: var(--bs-primary) !important;
+  }
+}
+
+// Talks, Music and Program in fixed columns, so the icons line up from row to row. Bootstrap's grid columns are
+// fractions of the row, so they would move with its width. 6rem fits "Music 0/3" in 14 px text.
+.status-row {
+  display: grid;
+  grid-template-columns: 6rem 6rem minmax(0, 1fr);
+  column-gap: .25rem;
+}
