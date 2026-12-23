@@ -222,23 +222,6 @@ RSpec.describe "Meeting page" do
       expect(stream_targets).to include(["replace", "page_meeting_#{meeting.id}"])
     end
 
-    it "re-renders only the music section when a song is added, as on the meetings list" do
-      post meeting_songs_path(meeting), params: { song: { song_type: "opening_hymn", title: "Hymn #2" } },
-                                        headers: stream_headers
-
-      expect(stream_targets).to include(["replace", "page_music_meeting_#{meeting.id}"])
-      expect(stream_targets).not_to include(["replace", "page_meeting_#{meeting.id}"])
-    end
-
-    it "re-renders the whole page when a song is added to a conference, which has no music section" do
-      meeting.update!(meeting_type: :stake_conference)
-
-      post meeting_songs_path(meeting), params: { song: { song_type: "opening_hymn", title: "Hymn #2" } },
-                                        headers: stream_headers
-
-      expect(stream_targets).to include(["replace", "page_meeting_#{meeting.id}"])
-    end
-
     describe "the program's form" do
       let(:program_frame) { { "Turbo-Frame" => "page_program_meeting_#{meeting.id}" } }
 
@@ -295,6 +278,16 @@ RSpec.describe "Meeting page" do
         expect(html.at_css("template #songs_musical_number_NEW_FIELD")).to be_present
         expect(html.css("button[aria-label^='Another']").pluck("aria-label"))
           .to eq(["Another prelude", "Another congregational hymn", "Another musical number", "Another postlude"])
+      end
+
+      it "offers every hymn, in hymnbook order, on each song's field" do
+        get edit_music_meeting_path(meeting), headers: { "Turbo-Frame" => "page_music_meeting_#{meeting.id}" }
+
+        datalist = html.at_css("datalist#music_hymns_#{meeting.id}")
+        numbers = datalist.css("option").map { it["value"][/#(\d+)\z/, 1].to_i }
+        expect(numbers.size).to eq(::Edify::Hymns.database.size)
+        expect(numbers).to eq(numbers.sort)
+        expect(fields(:opening_hymn).pluck("list")).to eq(["music_hymns_#{meeting.id}"])
       end
 
       it "hides the empty rows of the song types a meeting often leaves out, behind a link for each" do

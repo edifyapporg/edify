@@ -54,7 +54,7 @@ RSpec.describe "Role permissions for talks and meetings" do
     end
 
     it "can't change songs" do
-      expect { post meeting_songs_path(meeting), params: { song: { song_type: "opening_hymn", title: "Hymn" } } }
+      expect { patch update_music_meeting_path(meeting), params: { songs: { opening_hymn: ["Hymn"] } } }
         .not_to change(::Song, :count)
     end
   end

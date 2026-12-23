@@ -1,3 +1,3 @@
-<%# The last-sung message under the song typed: the song form's, or one field's on the meeting page's Music form. %>
+<%# The last-sung message under the song typed in one field of the meeting page's Music form. %>
 <%= turbo_stream.replace @message_id, partial: "songs/last_sung",
                                       locals: { title: @title, duration: @duration, id: @message_id } %>

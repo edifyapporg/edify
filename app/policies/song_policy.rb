@@ -5,23 +5,12 @@ class SongPolicy < ApplicationPolicy
     user.assigned_to_unit?
   end
 
-  def new?
+  # Adding songs, as importing meetings does, and setting a meeting's songs, as the API does.
+  def create?
     user.music_editor?
   end
 
-  def create?
-    new?
-  end
-
-  def edit?
-    new?
-  end
-
   def update?
-    new?
-  end
-
-  def destroy?
-    new?
+    create?
   end
 end

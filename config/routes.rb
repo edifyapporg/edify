@@ -55,7 +55,6 @@ Rails.application.routes.draw do
       patch :reschedule, on: :member
       get :destinations, on: :member
     end
-    resources :songs, except: :index
   end
 
   resources :members do
