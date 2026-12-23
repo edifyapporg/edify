@@ -10,7 +10,7 @@
                     "text-reset text-decoration-none bg-body", { "mine" => mine }] do %>
   <div class="flex-grow-1 overflow-hidden d-flex flex-column gap-1">
     <div>
-      <span class="fw-semibold"><%= l(meeting.date, format: :weekday_day_and_month) %></span>
+      <span class="fw-semibold fs-value"><%= l(meeting.date, format: :weekday_day_and_month) %></span>
       <span class="small text-body-secondary ms-1"><%= meeting.meeting_type.humanize %></span>
     </div>
     <% if !meeting.planned_by_ward? %>

@@ -15,12 +15,12 @@
                                  aria: { label: "#{action} program" }
                        end %>
     <% Meeting::CONTRIBUTOR_TITLES.each do |attribute, title| %>
-      <div class="row g-2 py-2 border-bottom border-light-subtle align-items-baseline">
+      <div class="row g-2 py-1 border-bottom border-light-subtle align-items-baseline">
         <div class="col-4 small text-secondary"><%= title.humanize %></div>
         <% if (name = meeting.public_send(attribute)).present? %>
-          <div class="col-8"><%= name %></div>
+          <div class="col-8 fs-value"><%= name %></div>
         <% else %>
-          <div class="col-8 fw-semibold text-warning-emphasis">Not assigned</div>
+          <div class="col-8 fs-value fw-semibold text-warning-emphasis">Not assigned</div>
         <% end %>
       </div>
     <% end %>

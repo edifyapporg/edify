@@ -26,7 +26,10 @@
   <div class="d-flex justify-content-center">
     <div class="my-2 w-100" style="max-width: 700px;">
       <%= turbo_frame_tag :new_meeting do %>
-        <%= link_to fa_icon("plus", text: " Add"), new_meeting_path, data: { turbo_frame: "new_meeting" }, class: "btn btn-primary btn-sm" %>
+        <%= link_to new_meeting_path, data: { turbo_frame: "new_meeting" },
+                    class: "btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" do %>
+          <i class="bi bi-plus-lg" aria-hidden="true"></i>Add
+        <% end %>
       <% end %>
     </div>
   </div>

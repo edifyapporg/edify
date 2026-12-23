@@ -7,7 +7,7 @@
       <span class="handle flex-shrink-0 text-body-tertiary" title="Drag to reorder"><i class="bi bi-grip-vertical" aria-hidden="true"></i></span>
     <% end %>
     <div class="flex-grow-1 text-break">
-      <div class="fw-medium">
+      <div class="fw-medium fs-value">
         <% if current_user.access_to_lcr? && talk.member_id? %>
           <%= link_to fa_icon("person"), member_path(talk.member_id), target: "_top",
                       data: { "bs-toggle" => "tooltip" }, title: "Visit member page" %>
