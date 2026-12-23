@@ -53,6 +53,63 @@ describe "Leaving a page with unsaved changes", :js do
     expect(page).to have_current_path(meeting_path(later))
   end
 
+  it "doesn't ask when Escape cancels the changes" do
+    fill_in "Presiding", with: "Example, Presider"
+
+    find_field("Presiding").send_keys(:escape)
+
+    expect(page).to have_no_field("Presiding")
+  end
+
+  it "opens another section's form without asking, keeping the changed one" do
+    fill_in "Presiding", with: "Example, Presider"
+
+    find("a[aria-label='Add music']").click
+
+    expect(page).to have_css("form[action='#{update_music_meeting_path(meeting)}']")
+    expect(page).to have_field("Presiding", with: "Example, Presider")
+  end
+
+  # A link loading another meeting into the frame that holds this one, as on a wide screen the meetings list's rows
+  # will. The page has no such link of its own yet, so the spec adds one.
+  context "when a link loads the frame holding the changed form" do
+    def load_later_meeting_into_pane
+      page.execute_script(<<~JS)
+        const link = document.createElement("a")
+        link.href = "#{meeting_path(later)}"
+        link.dataset.turboFrame = "meeting_pane"
+        link.textContent = "Load later meeting"
+        document.querySelector("main").prepend(link)
+      JS
+      click_link "Load later meeting"
+    end
+
+    it "stays, keeping what was typed, when the viewer chooses not to leave" do
+      fill_in "Presiding", with: "Example, Presider"
+
+      dismiss_confirm(message) { load_later_meeting_into_pane }
+
+      expect(page).to have_field("Presiding", with: "Example, Presider")
+      expect(page).to have_no_css("#page_meeting_#{later.id}")
+    end
+
+    it "loads the meeting when the viewer confirms" do
+      fill_in "Presiding", with: "Example, Presider"
+
+      accept_confirm(message) { load_later_meeting_into_pane }
+
+      expect(page).to have_css("#meeting_pane #page_meeting_#{later.id}")
+    end
+
+    it "loads the meeting without asking when the open form is unchanged" do
+      expect(page).to have_field("Presiding")
+
+      load_later_meeting_into_pane
+
+      expect(page).to have_css("#meeting_pane #page_meeting_#{later.id}")
+    end
+  end
+
   it "leaves without asking from an unchanged form whose type picker opened on its first choice" do
     visit meetings_path
     click_link "Add"
