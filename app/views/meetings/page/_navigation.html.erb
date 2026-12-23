@@ -9,7 +9,8 @@
 <% pill = %w[btn btn-sm border rounded-pill link-primary btn-touch d-inline-flex align-items-center
             justify-content-center gap-1 meeting-page-pill].join(" ") %>
 <nav aria-label="Meeting navigation" class="d-flex align-items-center justify-content-end gap-2 py-1">
-  <%# Not prefetched, so the list is fetched when it's opened and flashes the meetings changed here. %>
+  <%# Not prefetched: a list fetched on hover could miss a change made here before the click, such as a talk dragged
+      to a new place, and so not flash it. %>
   <%= link_to meetings_path, data: { turbo_prefetch: false },
                              class: %w[btn btn-link btn-touch px-0 me-auto d-inline-flex d-lg-none align-items-center
                                        gap-1 text-decoration-none] do %>
