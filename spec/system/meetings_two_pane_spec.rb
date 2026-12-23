@@ -18,18 +18,114 @@ describe "The meetings list beside a meeting", :js do
     ActionView::RecordIdentifier.dom_id(record, prefix)
   end
 
-  it "opens the soonest meeting still to come beside the list, and another meeting's page from its row" do
+  # Set on the page's body before a click: still there afterwards if the click loaded only the pane, as Turbo replaces
+  # the body when it loads a whole page.
+  def mark_page
+    page.execute_script("document.body.dataset.samePage = 'true'")
+  end
+
+  def same_page?
+    page.evaluate_script("document.body.dataset.samePage === 'true'")
+  end
+
+  def step(direction)
+    find("a[aria-label^='#{direction} meeting']").click
+  end
+
+  def selected?(record)
+    page.has_css?("##{dom_id(record)}[aria-current]")
+  end
+
+  it "opens the soonest meeting still to come beside the list, and another meeting there from its row" do
     visit meetings_path
 
     expect(page).to have_css("#meeting_pane ##{dom_id(meeting, :page)}")
     expect(page).to have_css("##{dom_id(meeting)}[aria-current]")
 
+    mark_page
     find("##{dom_id(later)}").click
 
     expect(page).to have_current_path(meeting_path(later))
     expect(page).to have_css("#meeting_pane ##{dom_id(later, :page)}")
     expect(page).to have_css("##{dom_id(later)}[aria-current]")
     expect(page).to have_no_css("##{dom_id(meeting)}[aria-current]")
+    expect(same_page?).to be(true)
+  end
+
+  it "steps to the earlier and later meetings in the pane, the selected row following" do
+    visit meeting_path(meeting)
+    mark_page
+
+    step("Later")
+
+    expect(page).to have_current_path(meeting_path(later))
+    expect(page).to have_css("#meeting_pane ##{dom_id(later, :page)}")
+    expect(selected?(later)).to be(true)
+    expect(selected?(meeting)).to be(false)
+
+    step("Earlier")
+
+    expect(page).to have_current_path(meeting_path(meeting))
+    expect(page).to have_css("#meeting_pane ##{dom_id(meeting, :page)}")
+    expect(selected?(meeting)).to be(true)
+    expect(same_page?).to be(true)
+  end
+
+  it "goes back to the meeting open before, with its row selected" do
+    visit meeting_path(meeting)
+    find("##{dom_id(later)}").click
+    expect(page).to have_css("#meeting_pane ##{dom_id(later, :page)}")
+
+    page.go_back
+
+    expect(page).to have_current_path(meeting_path(meeting))
+    expect(page).to have_css("#meeting_pane ##{dom_id(meeting, :page)}")
+    expect(selected?(meeting)).to be(true)
+    expect(selected?(later)).to be(false)
+  end
+
+  it "scrolls the list to the selected row when a step goes past the rows in view" do
+    20.times { |weeks| unit.meetings.create!(date: Date.current - (7 * (weeks + 1)), meeting_type: :sacrament_meeting) }
+    rows = unit.meetings.order(date: :desc).limit(20).to_a
+    visit meeting_path(rows.first)
+    expect(page).to have_css("##{dom_id(rows.first)}[aria-current]")
+
+    rows.drop(1).each do |row|
+      step("Earlier")
+      expect(page).to have_css("##{dom_id(row)}[aria-current]")
+    end
+
+    in_view = page.evaluate_script(<<~JS)
+      (function() {
+        const row = document.getElementById("#{dom_id(rows.last)}").getBoundingClientRect()
+        return row.top >= 0 && row.bottom <= window.innerHeight
+      })()
+    JS
+    expect(in_view).to be(true)
+  end
+
+  context "when the open meeting has a form with unsaved changes" do
+    before do
+      visit meeting_path(meeting)
+      within("#meeting_pane") { click_link "Add talk" }
+      fill_in "Speaker", with: "Smith, Jane"
+    end
+
+    it "asks before a row opens another meeting, and stays when told to" do
+      dismiss_confirm(/unsaved changes/) { find("##{dom_id(later)}").click }
+
+      expect(page).to have_current_path(meeting_path(meeting))
+      expect(page).to have_field("Speaker", with: "Smith, Jane")
+      expect(selected?(meeting)).to be(true)
+    end
+
+    it "opens the other meeting when told to" do
+      accept_confirm(/unsaved changes/) { step("Later") }
+
+      expect(page).to have_css("#meeting_pane ##{dom_id(later, :page)}")
+      expect(page).to have_current_path(meeting_path(later))
+      expect(selected?(later)).to be(true)
+    end
   end
 
   it "keeps the meeting's row current as the meeting changes beside it" do
@@ -87,6 +183,17 @@ describe "The meetings list beside a meeting", :js do
 
       expect(page).to have_css("##{dom_id(meeting)}")
       expect(page).to have_no_css("##{dom_id(meeting, :page)}", visible: :all)
+    end
+
+    it "opens a meeting's page of its own from its row" do
+      visit meetings_path
+      mark_page
+
+      find("##{dom_id(later)}").click
+
+      expect(page).to have_css("##{dom_id(later, :page)}", visible: :visible)
+      expect(page).to have_current_path(meeting_path(later))
+      expect(same_page?).to be(false)
     end
   end
 end

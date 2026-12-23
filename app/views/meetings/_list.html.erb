@@ -2,14 +2,16 @@
 
 <%# The meetings list: its header, a row for each meeting and Show More. On a phone it's the list's own page. On a wide
     screen it's the column beside the open meeting (selected_id), on the list's page and each meeting's page alike, and
-    scrolls by itself, so the meeting stays in view. The list scrolls to the open meeting there, and to Today on a
-    phone, and reports each time it's seen, for the flash (meetings_controller). %>
+    scrolls by itself, so the meeting stays in view; a row opens its meeting there, and the selected row follows the
+    open meeting. The list scrolls to the open meeting there, and to Today on a phone, and reports each time it's
+    seen, for the flash (meetings_controller). %>
 <div class="meetings-list mx-auto w-max-700">
   <%= render partial: "meetings/list_header", locals: { view_object: view_object, add: policy(::Meeting).create?, width: "" } %>
 
   <article class="meetings-list-rows"
            data-controller="meetings" data-meetings-viewed-url-value="<%= list_viewed_meetings_path %>"
-           data-action="turbo:morph@document->meetings#reportViewed">
+           data-action="turbo:morph@document->meetings#reportViewed click->meetings#openInPane
+                       turbo:frame-load@document->meetings#selectOpen">
     <div id="meetings" class="d-flex flex-column gap-2">
       <% view_object.meetings.each do |meeting| %>
         <%= render "meetings/meeting", meeting: meeting, last_viewed_at: last_viewed_at, selected: meeting.id == selected_id %>

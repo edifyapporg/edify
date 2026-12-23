@@ -1,7 +1,8 @@
 <%# locals: (meeting:) %>
 
-<%# The meeting's page in the frame that holds it beside the list on a wide screen (meetings/index and show). Links in
-    the page that name no frame of their own open a whole page, as they do without the list. %>
+<%# The meeting's page in the frame that holds it beside the list on a wide screen (meetings/index and show). The list's
+    rows and the page's earlier and later steps load another meeting into it. Links in the page that name no frame of
+    their own open a whole page, as they do without the list. %>
 <%= turbo_frame_tag "meeting_pane", target: "_top" do %>
   <div class="meeting-pane rounded-3 p-lg-4">
     <%= render "meetings/page", meeting: meeting %>
