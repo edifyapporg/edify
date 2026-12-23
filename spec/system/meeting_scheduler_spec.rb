@@ -1,6 +1,6 @@
 require "rails_helper"
 
-describe "A meeting card shows its scheduler" do
+describe "A meeting's row on the meetings list shows its scheduler" do
   let(:unit) { units(:sunny_hills) }
   let(:bishopric_user) { users(:sunny_bishopric) }
   let!(:assigned) do
@@ -17,46 +17,29 @@ describe "A meeting card shows its scheduler" do
   context "when the user is in the bishopric" do
     let(:user) { bishopric_user }
 
-    it "names the scheduler, and links the flag on an unassigned meeting to its edit form" do
-      verify_scheduler_named
-      verify_conference_not_flagged
-
-      within("#meeting_#{unassigned.id}") { click_link "Unassigned" }
-
-      expect(page).to have_select("meeting_scheduler_id")
+    it "names the scheduler, flags an unassigned meeting, and says who plans a conference" do
+      expect(row(assigned)).to have_text("Scheduler: #{bishopric_user.name}")
+      expect(row(unassigned)).to have_text("Scheduler Unassigned")
+      expect(row(unassigned).find("[role=img]", match: :first)["aria-label"]).to eq("Needs attention")
+      expect(row(conference)).to have_text("Planned by the stake")
+      expect(row(conference)).to have_no_text("Unassigned")
     end
-  end
 
-  context "when the user is a clerk" do
-    let(:user) { users(:sunny_clerk) }
-
-    it "names the scheduler, and links the flag on an unassigned meeting" do
-      verify_scheduler_named
-      verify_conference_not_flagged
-
-      expect(page.find("#meeting_#{unassigned.id}")).to have_link("Unassigned", href: edit_meeting_path(unassigned))
+    it "marks the meetings the user schedules with a blue edge" do
+      expect(row(assigned)[:class].split).to include("mine")
+      expect(row(unassigned)[:class].split).not_to include("mine")
     end
   end
 
   context "when the user is a music person" do
     let(:user) { users(:sunny_music) }
 
-    it "names the scheduler, and flags an unassigned meeting without a link" do
-      verify_scheduler_named
-      verify_conference_not_flagged
-
-      card = page.find("#meeting_#{unassigned.id}")
-      expect(card).to have_text("Scheduler: Unassigned")
-      expect(card).to have_no_link("Unassigned")
+    it "flags an unassigned meeting the same way" do
+      expect(row(unassigned)).to have_text("Scheduler Unassigned")
     end
   end
 
-  def verify_scheduler_named
-    expect(page.find("#meeting_#{assigned.id}")).to have_text("Scheduler: #{bishopric_user.name}")
-    expect(page.find("#meeting_#{unassigned.id}")).to have_text("Scheduler: Unassigned")
-  end
-
-  def verify_conference_not_flagged
-    expect(page.find("#meeting_#{conference.id}")).to have_no_text("Unassigned")
+  def row(meeting)
+    page.find("#meeting_#{meeting.id}")
   end
 end

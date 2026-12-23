@@ -7,6 +7,22 @@ module MeetingsHelper
     turbo_stream_from(*::RefreshesMeetingPages.stream_for(current_unit))
   end
 
+  # A speaker's name as the meetings list shows it: a membership record's "Last, First" as "First L.", and a name typed
+  # any other way, such as "Sister Jones", as typed. Two speakers with the same short name aren't told apart; their full
+  # names are on the meeting's page.
+  #
+  #   short_speaker_name("Smith, Jane")  # => "Jane S."
+  #   short_speaker_name("Sister Jones") # => "Sister Jones"
+  #
+  # @param name [String]
+  # @return [String]
+  def short_speaker_name(name)
+    parts = name.to_s.split(",").map(&:strip).compact_blank
+    return name.to_s.strip if parts.size < 2
+
+    "#{parts.last} #{parts.first[0]}."
+  end
+
   def badge_for_meeting_type(meeting_type)
     text = meeting_badge_attributes.dig(meeting_type, :text)
     color = meeting_badge_attributes.dig(meeting_type, :color)

@@ -55,11 +55,8 @@ describe "Leaving a page with unsaved changes", :js do
 
   it "leaves without asking from an unchanged form whose type picker opened on its first choice" do
     visit meetings_path
-    within("#meeting_#{meeting.id}") do
-      click_button "Music"
-      click_link "Add song"
-    end
-    expect(page).to have_select("song_song_type", selected: "Opening Hymn")
+    click_link "Add"
+    expect(page).to have_select("meeting_meeting_type", selected: "Sacrament Meeting")
 
     within(".navbar") { click_link "Talks" }
 

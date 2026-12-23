@@ -64,27 +64,6 @@ describe "Buttons that change data", :js do
       expect(page).to have_no_text(note.content)
       expect(Note.exists?(note.id)).to be(false)
     end
-
-    it "deletes a song after asking" do
-      song = songs(:song_1)
-      frame = "#meeting_#{song.meeting.id}_song_#{song.id}"
-      visit meetings_path
-      find("#nav-music-tab-meeting_#{song.meeting.id}").click
-      delete_within(frame, confirm: "Delete this song?")
-
-      expect(page).to have_no_css(frame)
-      expect(Song.exists?(song.id)).to be(false)
-    end
-
-    it "deletes a talk after asking" do
-      talk = talks(:talk_1)
-      frame = "#meeting_#{talk.meeting.id}_talk_#{talk.id}"
-      visit meetings_path
-      delete_within(frame, confirm: "Delete this talk?")
-
-      expect(page).to have_no_css(frame)
-      expect(Talk.exists?(talk.id)).to be(false)
-    end
   end
 
   context "when pausing invitations for a member" do

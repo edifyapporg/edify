@@ -29,7 +29,7 @@ describe "Live updates to meeting pages", :js do
     expect(page).to have_text("End of List")
   end
 
-  def card
+  def row
     find("##{ActionView::RecordIdentifier.dom_id(meeting)}")
   end
 
@@ -42,18 +42,18 @@ describe "Live updates to meeting pages", :js do
     expect(find("##{ActionView::RecordIdentifier.dom_id(meeting, :page)}")).to have_text("Smith, Jane")
   end
 
-  it "shows a talk added elsewhere on the meetings list, keeping a talk form the viewer has open" do
+  it "shows a talk added elsewhere in the meeting's row on the meetings list, keeping a form the viewer has open" do
     meeting
     visit meetings_path
     wait_for_listening
 
-    within(card) { click_link "Add talk" }
-    fill_in "talk_speaker_name", with: "Lee, Ann"
+    click_link "Add"
+    fill_in "meeting_date", with: "2/7/2027"
 
     change_elsewhere { meeting.talks.create!(speaker_name: "Smith, Jane") }
 
-    expect(card).to have_text("Smith, Jane")
-    expect(page).to have_field("talk_speaker_name", with: "Lee, Ann")
+    expect(row).to have_text("Jane S.")
+    expect(page).to have_field("meeting_date", with: "2/7/2027")
   end
 
   it "marks a dragged talk's refresh so the page that moved it skips it" do
@@ -70,30 +70,19 @@ describe "Live updates to meeting pages", :js do
     end.to have_enqueued_job(::Turbo::Streams::BroadcastStreamJob).with(anything, content: a_string_including("request-id="))
   end
 
-  it "keeps the meeting tab the viewer chose on the meetings list" do
-    meeting
-    visit meetings_path
-    wait_for_listening
-
-    within(card) { click_button "Music" }
-    change_elsewhere { meeting.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2") }
-
-    expect(card).to have_text("The Spirit of God #2")
-    expect(card).to have_css("button.nav-link.active", text: "Music")
-  end
-
   # Bootstrap moves a tooltip's title into data-bs-original-title when it sets the tooltip up, and reads it from there.
   it "keeps tooltips working through a refresh, on talks already shown and talks added" do
     meeting.talks.create!(speaker_name: "Bartell, Randal", member: members(:bartell_randal))
-    visit meetings_path
+    visit meeting_path(meeting)
     wait_for_listening
-    expect(card).to have_css("a[data-bs-original-title='Visit member page']", count: 1)
+    meeting_page = find("##{ActionView::RecordIdentifier.dom_id(meeting, :page)}")
+    expect(meeting_page).to have_css("a[data-bs-original-title='Visit member page']", count: 1)
 
     change_elsewhere { meeting.talks.create!(speaker_name: "Predovic, Mohamed", member: members(:predovic_mohamed)) }
 
-    expect(card).to have_text("Predovic, Mohamed")
-    expect(card).to have_css("a[data-bs-original-title='Visit member page']", count: 2)
-    expect(card).to have_no_css("a[title='Visit member page']")
+    expect(meeting_page).to have_text("Predovic, Mohamed")
+    expect(meeting_page).to have_css("a[data-bs-original-title='Visit member page']", count: 2)
+    expect(meeting_page).to have_no_css("a[title='Visit member page']")
   end
 
   it "keeps a meeting's page in place, saying the meeting no longer exists, when it's deleted elsewhere" do
@@ -141,7 +130,7 @@ describe "Live updates to meeting pages", :js do
     oldest = unit.meetings.order(:date).first
     change_elsewhere { meeting.talks.create!(speaker_name: "Smith, Jane") }
 
-    expect(card).to have_text("Smith, Jane")
+    expect(row).to have_text("Jane S.")
     expect(page).to have_css("##{ActionView::RecordIdentifier.dom_id(oldest)}")
     expect(page).to have_text("End of List")
   end
