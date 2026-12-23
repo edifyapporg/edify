@@ -111,3 +111,25 @@ propose to fix it; if everything passes, say so in one line.
 - [ ] Description covers what, why, how to verify, and risk.
 - [ ] Rubocop is clean on every touched file, and specs pass.
 - [ ] No unrelated files, formatting churn, or stray debug code in the diff.
+
+## After a PR merges
+
+Once the developer says a PR has merged, clean up (switch to `master`, pull, delete the merged branch), then decide
+whether the change deserves an entry on the **What's New** page (`/announcements`), which every Edify user sees and
+which is marked unread for each of them until they visit it.
+
+- **Announce** what a ward leader would notice: a new feature, a change to how something works, or a fix to a
+  problem leaders ran into.
+- **Don't announce** refactors, tests, docs, dependency bumps, CI, migrations, admin-only tools, or anything else
+  leaders won't see. For one change split across several PRs, announce once, when the last one ships.
+- **Wait until it is live.** An entry is published the moment it is saved, so post it only after the deploy that
+  carries the change has finished.
+- **Use the MCP tools when you have them.** With the Edify MCP server connected as a site admin, call
+  `list_announcements` first, to avoid repeating an entry, to tell an `update` from something `new`, and to match the
+  usual length and wording. Then preview with `add_announcement` (`dry_run` defaults to true), show the developer the
+  preview, and save with `dry_run: false` only after the developer approves. Without those tools, give the developer
+  the drafted type, name and description to add in the admin dashboard.
+- **Write for ward leaders**, not developers: say what they can now do or what works better, in plain text, with no
+  issue numbers, code names or people's names.
+
+Either way, say in one line which you decided and why, so the developer can disagree.
