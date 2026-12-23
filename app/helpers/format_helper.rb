@@ -1,16 +1,4 @@
 module FormatHelper
-  # @param [Meeting] meeting
-  # @return [String (frozen), nil]
-  def callout_class(meeting)
-    return unless meeting.not_yet_occurred?
-
-    if meeting.scheduler_id == current_user.id
-      "callout callout-primary"
-    elsif meeting.needs_scheduler?
-      "callout callout-warning"
-    end
-  end
-
   # @param [Integer] filtered_count
   # @param [Integer] total_count
   # @param [String] model_name

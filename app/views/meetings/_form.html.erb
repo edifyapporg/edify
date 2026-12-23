@@ -1,7 +1,7 @@
 <%# locals: (meeting:, cancel_url:) %>
 
 <%# Adds or edits a meeting in the meeting page's style: on the meeting's page in place of its heading
-    (meetings/edit_header), on the meetings list in the new meeting's frame or the meeting's card, or on its own page.
+    (meetings/edit_header), on the meetings list in the new meeting's frame, or on its own page.
     Only those who may change the scheduler choose one; others see it as text. %>
 <%= form_with model: meeting, class: "py-1", data: { controller: "escape-cancel" } do |form| %>
   <% if meeting.errors.any? %>

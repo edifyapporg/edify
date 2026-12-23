@@ -1,4 +1,0 @@
-<%# Shown just above the meeting's card on the meetings list, where the user clicked. Turbo replaces an earlier copy
-    with the same id. %>
-<%= turbo_stream.before @meeting, partial: "meetings/destroy_refused",
-                                  locals: { meeting: @meeting, message: @message } %>

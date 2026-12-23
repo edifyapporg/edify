@@ -38,16 +38,9 @@ RSpec.describe "Talks" do
       response.parsed_body.at_css("[data-escape-cancel-target=link]")["href"]
     end
 
-    it "goes back to the page the frame was opened from" do
+    it "goes to the meeting's page from the page's frame, whatever page sent the request" do
       get edit_meeting_talk_path(meeting, talk),
           headers: { "Turbo-Frame" => "talk_frame", "Referer" => "http://www.example.com/meetings?limit=20" }
-
-      expect(cancel_href).to eq("http://www.example.com/meetings?limit=20")
-    end
-
-    it "goes to the meeting's page when the frame was opened from another site" do
-      get edit_meeting_talk_path(meeting, talk),
-          headers: { "Turbo-Frame" => "talk_frame", "Referer" => "https://elsewhere.example/meetings" }
 
       expect(cancel_href).to eq(meeting_path(meeting))
     end
