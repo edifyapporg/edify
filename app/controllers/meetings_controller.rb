@@ -162,10 +162,6 @@ class MeetingsController < ApplicationController
     last_viewed_at
   end
 
-  def prefetch_request?
-    request.headers["X-Sec-Purpose"] == "prefetch"
-  end
-
   def set_meetings_and_pagy
     @q = current_unit.meetings.ransack(params[:q])
     @q.sorts = ["date desc"] if @q.sorts.empty?
