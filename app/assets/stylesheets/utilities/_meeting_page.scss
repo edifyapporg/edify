@@ -131,14 +131,18 @@
 // the open one where it is. The meeting (meetings/_pane) is outlined, with a larger title, as Bootstrap's .border and
 // .fs-3 would make it, which have no versions for wide screens only.
 @include media-breakpoint-up(lg) {
-  // At most the window's height less the navigation bar and the space above the page (about 5 rem) and a little below,
-  // so the whole list fits in the window before the page is scrolled.
+  // The navigation bar's height, as Bootstrap sizes it: a link's height and the bar's padding. The bar stays at the
+  // top of the window on a wide screen (shared/_navbar).
+  $navbar-height: $nav-link-height + $navbar-padding-y * 2;
+
+  // Held just below the navigation bar. At most the window's height less the bar, the space above the page and a little
+  // below, so the whole list fits in the window before the page is scrolled.
   .meetings-list {
     position: sticky;
-    top: $spacer;
+    top: $navbar-height + $spacer;
     display: flex;
     flex-direction: column;
-    max-height: calc(100vh - 6rem);
+    max-height: calc(100vh - #{$navbar-height + map-get($spacers, 4) + $spacer});
   }
 
   .meetings-list-rows {

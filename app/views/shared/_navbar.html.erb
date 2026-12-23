@@ -5,7 +5,9 @@
   </div>
 <% end %>
 
-<nav class="navbar navbar-expand-md navbar-light bg-light">
+<%# On a wide screen the navigation bar stays at the top of the window as the page scrolls. On a phone it scrolls away,
+    leaving the room to the page. %>
+<nav class="navbar navbar-expand-md navbar-light bg-light sticky-lg-top">
   <div class="container mx-auto">
     <%= link_to Rails.configuration.application_name, root_path, class: "navbar-brand" %>
 
