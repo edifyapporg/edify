@@ -30,13 +30,15 @@ RSpec.describe "The meetings list beside a meeting" do
       expect(body.at_css("turbo-frame#meeting_pane[target=_top] #page_meeting_#{meeting.id}")).to be_present
     end
 
-    it "counts as viewing the list, so the list's rows flash only what changed since" do
+    it "gives the list's rows the last view of the list, leaving the browser to report this one if the list shows" do
       user.update_column(:meetings_list_last_viewed_at, 1.hour.ago)
 
       get meeting_path(meeting)
 
       expect(row(later)["data-highlight-since-value"].to_f).to be_within(1).of(1.hour.ago.to_f)
-      expect(user.reload.meetings_list_last_viewed_at).to be_within(1.second).of(Time.current)
+      expect(body.at_css("[data-meetings-viewed-url-value]")["data-meetings-viewed-url-value"])
+        .to eq(list_viewed_meetings_path)
+      expect(user.reload.meetings_list_last_viewed_at).to be_within(1).of(1.hour.ago)
     end
 
     it "names its view Summary, not Music" do
@@ -57,14 +59,11 @@ RSpec.describe "The meetings list beside a meeting" do
     end
 
     context "when loaded into the frame beside the list" do
-      it "sends only the meeting, and doesn't count as viewing the list" do
-        user.update_column(:meetings_list_last_viewed_at, 1.hour.ago)
-
+      it "sends only the meeting" do
         get meeting_path(meeting), headers: frame_headers
 
         expect(body.at_css("turbo-frame#meeting_pane #page_meeting_#{meeting.id}")).to be_present
         expect(body.at_css("#meetings")).to be_nil
-        expect(user.reload.meetings_list_last_viewed_at).to be_within(1).of(1.hour.ago)
       end
     end
   end

@@ -20,13 +20,32 @@ describe "Changed meetings flashing on the meetings list", :js do
 
   after { page.current_window.resize_to(1536, 1152) }
 
-  def dom_id(record)
-    ActionView::RecordIdentifier.dom_id(record)
+  def dom_id(record, prefix = nil)
+    ActionView::RecordIdentifier.dom_id(record, prefix)
+  end
+
+  # The browser reports a view of the list once it shows (meetings_controller.js), after the page has loaded.
+  def wait_for_list_view_after(time)
+    user = users(:sunny_bishopric)
+    Timeout.timeout(Capybara.default_max_wait_time) do
+      sleep 0.05 until user.reload.meetings_list_last_viewed_at&.>=(time)
+    end
   end
 
   # The flash is gone in half a second, so a row is checked for the fade that follows it.
   def have_flashed(record)
     have_css("##{dom_id(record)}.bg-highlight-faded")
+  end
+
+  it "flashes a change made elsewhere on the way back from a meeting's page, which holds the list hidden" do
+    wait_for_list_view_after(5.seconds.ago)
+    other.talks.create!(speaker_name: "Lee, Ann")
+
+    find("##{dom_id(meeting)}").click
+    expect(page).to have_css("##{dom_id(meeting, :page)}")
+    find("nav[aria-label='Meeting navigation'] a", text: "Meetings").click
+
+    expect(page).to have_flashed(other)
   end
 
   context "when a talk was just added on the meeting's page" do

@@ -22,6 +22,15 @@ class MeetingsController < ApplicationController
     render formats: :html
   end
 
+  # PATCH /meetings/list_viewed
+  # The browser reports that the viewer saw the meetings list, when the list's page or a meeting's page opens or
+  # refreshes with the list showing (meetings_controller.js). A meeting's page shows it only on a wide screen, and only
+  # the browser knows the screen's width. Changes up to now no longer flash (meeting_flash_data).
+  def list_viewed
+    current_user.update_column(:meetings_list_last_viewed_at, Time.current)
+    head :no_content
+  end
+
   # GET /meetings/1
   def show
     @meetings_view_object = ::MeetingsViewObject.new(@meetings, view_context, @pagy) if @meetings
@@ -160,16 +169,10 @@ class MeetingsController < ApplicationController
   end
 
   # Each row of the list flashes if its meeting changed since the list was last viewed (meeting_flash_data). The first
-  # view has no earlier one, so nothing flashes. A meeting's page shows the list too, beside it on a wide screen, so it
-  # counts as a view. Read the time before moving it on, so each change flashes once. A prefetch, as when the pointer
-  # rests on a link, isn't a view, since no one has seen it yet.
+  # view has no earlier one, so nothing flashes. Showing the list doesn't count as a view: the browser reports one when
+  # the list is on screen (list_viewed), which a prefetch, or a meeting's page on a phone, never is.
   def set_list_last_viewed_at
     @last_viewed_at = current_user.meetings_list_last_viewed_at || Time.current
-    update_list_last_viewed_at unless prefetch_request?
-  end
-
-  def update_list_last_viewed_at
-    current_user.update_column(:meetings_list_last_viewed_at, Time.current)
   end
 
   def set_meetings_and_pagy

@@ -16,6 +16,14 @@ describe "The meetings list beside a meeting", :js do
     ActionView::RecordIdentifier.dom_id(record, prefix)
   end
 
+  # The browser reports a view of the list once it shows (meetings_controller.js), after the page has loaded.
+  def wait_for_list_view_after(time)
+    user = users(:sunny_bishopric)
+    Timeout.timeout(Capybara.default_max_wait_time) do
+      sleep 0.05 until user.reload.meetings_list_last_viewed_at&.>=(time)
+    end
+  end
+
   it "opens the soonest meeting still to come beside the list, and another meeting's page from its row" do
     visit meetings_path
 
@@ -38,6 +46,20 @@ describe "The meetings list beside a meeting", :js do
 
     expect(find("##{dom_id(meeting)}")).to have_text("Jane S.")
     expect(page).to have_css("##{dom_id(meeting)}[aria-current]")
+  end
+
+  it "counts the list beside a meeting as seen, so a change flashes there and not again on the list's page" do
+    users(:sunny_bishopric).update_column(:meetings_list_last_viewed_at, 1.minute.ago)
+    later.talks.create!(speaker_name: "Lee, Ann")
+    opened = Time.current
+
+    visit meeting_path(meeting)
+    expect(page).to have_css("##{dom_id(later)}.bg-highlight-faded")
+    wait_for_list_view_after(opened)
+    visit meetings_path
+
+    row = find("##{dom_id(later)}")
+    expect(row["data-highlight-since-value"].to_f).to be >= row["data-highlight-created-value"].to_f
   end
 
   it "scrolls the list, not the page, to a meeting far down it" do
