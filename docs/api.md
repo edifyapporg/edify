@@ -222,11 +222,20 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `rename_speaker` (write) | no endpoint yet | bishopric, clerk |
 | `get_setup_status` | no endpoint yet | bishopric, clerk |
 | `plan_meetings` (write) | no endpoint yet | bishopric, clerk, music |
+| `add_announcement` (write) | no endpoint yet | site admin only (listed only for admins) |
 
 Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write scope and the role, and parses the date
 before running the write. `update_talk` empties a topic or purpose with `""`, while `set_songs` removes a type's songs
 with `null`, as the API does. `remove_talk`, `set_songs` and `delete_meeting`, which can delete, are annotated as
 destructive so clients can ask before calling them.
+
+**Admin tools.** `EdifyMcp::Server::ADMIN_TOOLS` are for site admins (`User#admin?`), who still need a unit to use
+`/mcp` at all. The server's `tools_list_handler` (`EdifyMcp::Server.tools_for`) adds them to `tools/list` only for an
+admin's token, and resolves `tools/call` against the same list, so for anyone else they are not listed and a call is
+`Tool not found`. Each also authorizes with its own policy. `add_announcement` (`Announcements::Create`,
+`AnnouncementPolicy#create?`) adds an entry to the What's New page, published now, and answers with `changes` and
+`announcement` (`AnnouncementSerializer`: type, name, description and `published_at`). An entry named like one already
+on the page, ignoring case, is refused, so a repeated call adds nothing.
 
 **Planning the coming Sundays.** `plan_meetings` (`Meetings::Plan`) creates a meeting on every Sunday from `from` to
 `to` that has none yet, up to 26 Sundays, each of `meeting_type` unless `exceptions` gives that Sunday its own. Edify

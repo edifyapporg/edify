@@ -26,6 +26,12 @@ module EdifyMcp
       Tools::PlanMeetings,
     ].freeze
 
+    # Tools for site admins (User#admin?) only. Other users neither see them in tools/list nor can call them: a call
+    # names a tool that isn't there.
+    ADMIN_TOOLS = [
+      Tools::AddAnnouncement,
+    ].freeze
+
     INSTRUCTIONS = <<~TEXT.squish.freeze
       Edify helps a ward's bishopric and clerks plan sacrament meeting speakers and music. Every tool answers for the
       signed-in leader's own ward only. Results include members' names, gender, age group, band (a youth quorum or
@@ -43,7 +49,18 @@ module EdifyMcp
 
     # @return [MCP::Server]
     def build
-      ::MCP::Server.new(name: "edify", title: "Edify", version: "1.0.0", instructions: INSTRUCTIONS, tools: TOOLS)
+      server = ::MCP::Server.new(name: "edify", title: "Edify", version: "1.0.0", instructions: INSTRUCTIONS,
+                                 tools: TOOLS)
+      # Answers tools/list, and finds the tool for tools/call, from the tools the caller may use.
+      server.tools_list_handler { |_params, server_context:| tools_for(server_context.auth_info) }
+      server
+    end
+
+    # @param auth_info [MCP::Server::OAuth::AccessToken] the verified token, whose subject is the user's id
+    # @return [Array<Class>] TOOLS, followed by ADMIN_TOOLS for a site admin
+    def tools_for(auth_info)
+      admin = ::User.exists?(id: auth_info.subject, admin: true)
+      admin ? TOOLS + ADMIN_TOOLS : TOOLS
     end
 
     # The transport answers one JSON-RPC POST with plain JSON: stateless, no server-sent events. It authenticates the
