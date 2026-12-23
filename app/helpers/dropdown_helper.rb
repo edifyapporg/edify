@@ -32,7 +32,7 @@ module DropdownHelper
     existing_meeting_type_filter = request_params.dig(:q, :meeting_type_eq).presence&.to_i
 
     title = if existing_meeting_type_filter.nil?
-              "Show All"
+              "All types"
             elsif existing_meeting_type_filter.in?(Meeting.meeting_types.values)
               Meeting.meeting_types.invert[existing_meeting_type_filter].humanize
             else

@@ -1,39 +1,6 @@
 <%= listen_for_meeting_changes %>
 
-<div class="row">
-  <div class="col-md">
-    <h2 class="mt-md-4 mt-2"><strong><%= "#{@meetings_view_object.unit_name} Meetings" %></strong></h2>
-  </div>
-  <div class="col-md">
-    <h5 class="mt-md-4 pt-md-3 text-md-end text-muted">
-      <%= filtered_and_total_count(@meetings_view_object.filtered_count, @meetings_view_object.total_count, "meeting") %>
-    </h5>
-  </div>
-</div>
-
-<hr/>
-<br/>
-
-<div class="row">
-  <div class="col-12 col-md-6 col-inline mt-1">
-    <%= meeting_view_dropdown(label: "View Style") %>
-    <%= filter_meetings_type_dropdown(request.params, label: "Meeting Type") %>
-  </div>
-</div>
-
-<hr/>
-<% if policy(::Meeting).create? %>
-  <div class="d-flex justify-content-center">
-    <div class="my-2 w-100" style="max-width: 700px;">
-      <%= turbo_frame_tag :new_meeting do %>
-        <%= link_to new_meeting_path, data: { turbo_frame: "new_meeting" },
-                    class: "btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" do %>
-          <i class="bi bi-plus-lg" aria-hidden="true"></i>Add
-        <% end %>
-      <% end %>
-    </div>
-  </div>
-<% end %>
+<%= render partial: "meetings/list_header", locals: { view_object: @meetings_view_object, add: policy(::Meeting).create?, width: "mx-auto w-max-700" } %>
 
 <article data-controller="meetings">
   <div id="meetings" class="d-flex flex-column gap-2 mx-auto w-max-700">

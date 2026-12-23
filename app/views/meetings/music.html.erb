@@ -1,29 +1,6 @@
 <%= listen_for_meeting_changes %>
 
-<div class="container">
-  <div class="row">
-    <div class="col-md">
-      <h2 class="mt-md-4 mt-2"><strong><%= "#{@meetings_view_object.unit_name} Meetings" %></strong></h2>
-    </div>
-    <div class="col-md">
-      <h5 class="mt-md-4 pt-md-3 text-md-end text-muted">
-        <%= filtered_and_total_count(@meetings_view_object.filtered_count, @meetings_view_object.total_count, "meeting") %>
-      </h5>
-    </div>
-  </div>
-
-  <hr/>
-  <br/>
-
-  <div class="row">
-    <div class="col-12 col-md-6 col-inline mt-1">
-      <%= meeting_view_dropdown(label: "View Style") %>
-      <%= filter_meetings_type_dropdown(request.params, label: "Meeting Type") %>
-    </div>
-  </div>
-
-  <hr/>
-</div>
+<%= render partial: "meetings/list_header", locals: { view_object: @meetings_view_object, add: false, width: "container" } %>
 
 <table class="table table-sm table-bordered">
   <thead>

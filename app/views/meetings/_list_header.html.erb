@@ -1,0 +1,23 @@
+<%# locals: (view_object:, add:, width:) -%>
+<%# The meetings list's header: its title with Add, the ward and count, then the view and type menus. %>
+<header class="<%= width %> mt-2 mt-md-4 mb-3">
+  <div class="d-flex align-items-center gap-2">
+    <h1 class="m-0 me-auto fs-4 fw-semibold">Meetings</h1>
+    <% if add %>
+      <%= link_to new_meeting_path, data: { turbo_frame: "new_meeting" },
+                  class: "btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" do %>
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>Add
+      <% end %>
+    <% end %>
+  </div>
+  <div class="small text-body-secondary">
+    <%= view_object.unit_name %> ·
+    <%= filtered_and_total_count(view_object.filtered_count, view_object.total_count, "meeting") %>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mt-2">
+    <%= meeting_view_dropdown(class: "btn-group-sm") %>
+    <%= filter_meetings_type_dropdown(request.params, class: "btn-group-sm") %>
+  </div>
+  <%# Add opens the new meeting form here; its Cancel empties the frame again. %>
+  <%= turbo_frame_tag :new_meeting, class: "d-block mt-2" if add %>
+</header>
