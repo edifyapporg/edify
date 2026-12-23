@@ -1,6 +1,4 @@
 class TalksController < ApplicationController
-  include ChangedMeetings
-
   # The most talks one page of the talks list may hold. "Show More" records how many it has loaded as ?limit=, so a
   # refresh fetches them all (see shared/_pager).
   MOST_TALKS_PER_PAGE = 1000
@@ -36,7 +34,6 @@ class TalksController < ApplicationController
     @talk = @meeting.talks.new(talk_params)
 
     if @talk.save
-      record_changed_meetings(@meeting)
       respond_to do |format|
         format.html do
           redirect_to @talk, notice: t("controllers.talks_controller.created")
@@ -52,7 +49,6 @@ class TalksController < ApplicationController
   # PATCH/PUT /meetings/1/talks/1
   def update
     if @talk.update(talk_params)
-      record_changed_meetings(@meeting)
       respond_to do |format|
         format.html do
           redirect_to @talk, notice: t("controllers.talks_controller.updated")
@@ -68,7 +64,6 @@ class TalksController < ApplicationController
   # DELETE /meetings/1/talks/1
   def destroy
     @talk.destroy
-    record_changed_meetings(@meeting)
 
     respond_to do |format|
       format.html do
@@ -86,7 +81,6 @@ class TalksController < ApplicationController
         position = params[:position]&.to_i
 
         if position.present? && @talk.insert_at(position)
-          record_changed_meetings(@meeting)
           head :ok
         else
           @talk.errors.add(:position, "was not provided") if position.nil?
@@ -114,12 +108,7 @@ class TalksController < ApplicationController
 
     if result.refused?
       redirect_back_or_to meeting_path(@meeting), alert: result.error
-      return
-    end
-
-    # The talk left one meeting and joined the other, so both have changed, whether moving or undoing a move.
-    record_changed_meetings(@meeting, destination)
-    if undoing
+    elsif undoing
       redirect_back_or_to meeting_path(@meeting), notice: moved_message("moved_back", destination)
     else
       flash[:undo_move] = undo.merge("message" => moved_message("rescheduled", destination))

@@ -1,9 +1,10 @@
 class MeetingsController < ApplicationController
-  include ChangedMeetings
-
   # The most meetings one page may hold. "Show More" records how many it has loaded as ?limit=, so a refresh fetches
   # them all (see shared/_pager).
   MOST_MEETINGS_PER_PAGE = 1000
+  # How recent a change to a meeting must be for the meetings list to flash it, so a return after a long while doesn't
+  # flash everything changed since.
+  CHANGES_FLASHED_FOR = 5.minutes
 
   before_action :authenticate_user!
   before_action :authorize_user
@@ -20,9 +21,7 @@ class MeetingsController < ApplicationController
     # following the redirect after a meeting is deleted from its page, which still asks for a stream.
     return if params[:page]
 
-    # The rows of the meetings changed since the list was last shown flash once. A prefetch, as when the pointer rests
-    # on a link here, leaves them for the visit itself.
-    @changed_meeting_ids = prefetch_request? ? [] : take_changed_meeting_ids
+    @changed_meeting_ids = changed_meeting_ids
     render formats: :html
   end
 
@@ -60,7 +59,6 @@ class MeetingsController < ApplicationController
   # PATCH/PUT /meetings/1
   def update
     if @meeting.update(meeting_params)
-      record_changed_meetings(@meeting)
       respond_to do |format|
         format.html do
           redirect_to @meeting, notice: t("controllers.meetings_controller.updated")
@@ -110,7 +108,6 @@ class MeetingsController < ApplicationController
     respond_to do |format|
       format.turbo_stream do
         if @meeting.update(meeting_program_member_params)
-          record_changed_meetings(@meeting)
           render
         else
           render :edit_program, status: :unprocessable_content
@@ -135,7 +132,6 @@ class MeetingsController < ApplicationController
       @error = result.error
       render :edit_music, status: :unprocessable_content
     else
-      record_changed_meetings(@meeting)
       render
     end
   end
@@ -157,6 +153,17 @@ class MeetingsController < ApplicationController
       # The meeting's page is shown again with the message.
       format.turbo_stream { redirect_to @meeting, alert: @message, status: :see_other }
     end
+  end
+
+  # The meetings on this page that anyone changed since the user last viewed the list, in the last few minutes. Their
+  # rows flash (meetings/_meeting). Saving a talk or song touches its meeting. Viewing the list moves the time on, so
+  # each change flashes once. A prefetch, as when the pointer rests on a link here, doesn't: no one has seen it yet.
+  def changed_meeting_ids
+    since = current_user.meetings_list_last_viewed_at&.then { [it, CHANGES_FLASHED_FOR.ago].max }
+    current_user.update_column(:meetings_list_last_viewed_at, Time.current) unless prefetch_request?
+    return [] unless since
+
+    @meetings.select { it.updated_at > since }.map(&:id)
   end
 
   def prefetch_request?
