@@ -22,7 +22,7 @@ class UnitsController < ApplicationController
     end
   end
 
-  # GET /unit/song_last_sung?title=SongTitle&date=2022-04-10&message_id=last_sung_message
+  # GET /unit/song_last_sung?title=SongTitle&date=2022-04-10&message_id=last_sung_opening_hymn_0
   # Replaces the message the field names, since a form may have several (the meeting page's Music form).
   def song_last_sung
     @title = params[:title]
