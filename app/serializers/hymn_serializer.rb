@@ -1,5 +1,5 @@
 # One hymn from the hymnbook (Edify::Hymns), for GET /api/v1/hymns and the search_hymns MCP tool, with when the unit
-# last sang it. See docs/api.md.
+# last sang it. See dev/api.md.
 class HymnSerializer
   # @param hymns [Array<Edify::Hymns::Hymn>]
   # @param unit [Unit] the unit whose meetings say when each hymn was last sung

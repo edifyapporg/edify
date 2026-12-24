@@ -1,7 +1,7 @@
 module EdifyMcp
   # Base for Edify's MCP tools. Each tool runs as the user who owns the API token, sees only that user's unit, is
   # authorized with the same Pundit policies as the API, and is logged with its arguments. Tools that change anything
-  # also need the token's write scope (see docs/api.md).
+  # also need the token's write scope (see dev/api.md).
   class Tool < ::MCP::Tool
     ISO_DATE_PATTERN = /\A\d{4}-\d{2}-\d{2}\z/
     # Schema properties every talk write tool shares.

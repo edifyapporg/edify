@@ -65,7 +65,7 @@ module Api
                      "This API token can only read. Create one with read and write access under Settings > API Tokens.")
       end
 
-      # Every write previews by default and saves only when the request sends dry_run as false (docs/api.md). Call it
+      # Every write previews by default and saves only when the request sends dry_run as false (dev/api.md). Call it
       # after authorizing and before building anything, so a bad value is refused before any work is done.
       # @return [Boolean] true when absent
       # @raise [InvalidRequest] when the value isn't in DRY_RUN_VALUES, so a bad value can never be read as false

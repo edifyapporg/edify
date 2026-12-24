@@ -14,7 +14,7 @@ Rails.application.config.filter_parameters += [
   :data_string,
   :otp,
   # MCP tool arguments (the JSON-RPC body's params.arguments), which can hold member names, talk topics and purposes.
-  # The [mcp] log line records each call deliberately; see docs/api.md. Matched by its whole path, so other
+  # The [mcp] log line records each call deliberately; see dev/api.md. Matched by its whole path, so other
   # parameters, and the arguments of queued jobs, are left alone.
   /\Aparams\.arguments\z/,
   :passw,

@@ -32,7 +32,7 @@ module Api
 
       # POST /api/v1/members/pause with member (the name), paused_until (a date, or null to end the pause) and dry_run
       # Pauses suggestions to invite the member to speak, or ends a pause. See Members::PauseInvitations and
-      # docs/api.md, "Writes".
+      # dev/api.md, "Writes".
       def pause
         authorize ::Member, :update?
         dry_run = dry_run?

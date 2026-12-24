@@ -1,6 +1,6 @@
 module Meetings
   # Enters many past meetings at once, with their talks and songs, so a ward new to Edify can bring in its history (see
-  # docs/api.md, "Writes"). The caller has already checked the write scope and that the leader may create meetings,
+  # dev/api.md, "Writes"). The caller has already checked the write scope and that the leader may create meetings,
   # talks and songs.
   #
   # Each meeting is built in memory with its talks and songs and checked before anything is saved, so a preview shows

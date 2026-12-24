@@ -1,5 +1,5 @@
 # A talk in a list of talks: the meeting's date, the speaker's name, purpose and topic. Never the linked member's id
-# or record. See TalkSerializer for a talk within its meeting, and docs/api.md.
+# or record. See TalkSerializer for a talk within its meeting, and dev/api.md.
 class TalkSummarySerializer
   # @param talk [Talk] with its meeting loaded
   # @return [Hash]

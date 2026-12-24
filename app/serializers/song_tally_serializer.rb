@@ -1,4 +1,4 @@
-# One hymn's tally in a list of recently sung songs (Songs::RecentlySung). See docs/api.md.
+# One hymn's tally in a list of recently sung songs (Songs::RecentlySung). See dev/api.md.
 class SongTallySerializer
   # @param tally [Songs::RecentlySung::Tally]
   # @return [Hash]

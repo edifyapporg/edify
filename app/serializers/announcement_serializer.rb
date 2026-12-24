@@ -1,4 +1,4 @@
-# An entry on the What's New page. See docs/api.md.
+# An entry on the What's New page. See dev/api.md.
 class AnnouncementSerializer
   # @param announcement [Announcement]
   # @return [Hash]
