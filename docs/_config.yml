@@ -1,0 +1,47 @@
+# Site settings
+title: Edify Help
+description: Guides for ward leaders using Edify to plan sacrament meeting speakers and music
+url: "https://docs.edifyapp.org"
+baseurl: ""
+
+# Theme
+theme: just-the-docs
+color_scheme: edify
+
+# Search
+search_enabled: true
+
+# Navigation
+nav_external_links:
+  - title: Open Edify
+    url: https://www.edifyapp.org
+
+# Footer
+footer_content: "&copy; 2026 Edify | <a href=\"https://github.com/edifyapporg/edify\">GitHub</a>"
+
+# Defaults
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+
+# Build settings
+permalink: pretty
+markdown: kramdown
+sass:
+  quiet_deps: true
+  silence_deprecations:
+    - import
+
+# Plugins
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+# Exclude from processing
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - vendor/
