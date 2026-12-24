@@ -13,5 +13,5 @@ These guides explain how to use it. More are on the way.
 
 ## Getting help
 
-If something in Edify doesn't work the way you expect, or you can't find what you need here, open an
-[issue on GitHub](https://github.com/edifyapporg/edify/issues).
+If something in Edify doesn't work the way you expect, or you can't find what you need here, write to
+[support@edifyapp.org](mailto:support@edifyapp.org).
