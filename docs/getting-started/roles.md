@@ -15,6 +15,7 @@ Each person in your ward has one role, which decides what they can see and chang
 | Delete meetings that have no talks | ✓ | ✓ | | |
 | Add, change and reorder talks | ✓ | ✓ | | |
 | Choose hymns and musical numbers | ✓ | | ✓ | |
+| Fill in the program (conducting, prayers and so on) | ✓ | ✓ | ✓ | ✓ |
 | See members and talks | ✓ | ✓ | | |
 | Import members | ✓ | ✓ | | |
 | Add, edit and delete members | ✓ | | | |

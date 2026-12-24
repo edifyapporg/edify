@@ -9,7 +9,13 @@ nav_order: 1
 Edify helps a ward's bishopric and clerks plan sacrament meeting speakers and music: who has spoken and when, who
 hasn't spoken in a while, which hymns the ward has sung lately, and the program for each meeting.
 
-These guides explain how to use it. More are on the way.
+These guides explain how to use it:
+
+- [Getting started](getting-started/): set up your ward or join one, give everyone the right access, and bring in your
+  members and past meetings.
+- [Planning meetings](planning-meetings/): plan each Sunday's talks, music and program.
+
+More are on the way.
 
 ## Getting help
 
