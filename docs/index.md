@@ -14,6 +14,8 @@ These guides explain how to use it:
 - [Getting started](getting-started/): set up your ward or join one, give everyone the right access, and bring in your
   members and past meetings.
 - [Planning meetings](planning-meetings/): plan each Sunday's talks, music and contributors.
+- [Members and speaking history](members/): find members, see who spoke when, and keep talks linked to the right
+  member.
 
 More are on the way.
 
