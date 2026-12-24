@@ -1,12 +1,12 @@
 <%# locals: (meeting:, part: :page) %>
 
 <%# Re-renders part of a meeting's page after a change made on it, so its section statuses stay current: the whole
-    page, or only its music list or program section, and its row in the meetings list beside it on a wide screen. A
+    page, or only its music or contributors section, and its row in the meetings list beside it on a wide screen. A
     conference's page has no sections, so it is re-rendered whole. The meeting is read afresh, since the change may
     have loaded its talks or songs before saving. %>
 <% meeting.reload %>
 <% part = :page unless meeting.planned_by_ward? %>
-<% partial = { page: "meetings/page", page_music: "meetings/page/music", page_program: "meetings/page/program" } %>
+<% partial = { page: "meetings/page", page_music: "meetings/page/music", page_contributors: "meetings/page/contributors" } %>
 <%= turbo_stream.replace dom_id(meeting, part), partial: partial.fetch(part), locals: { meeting: meeting } %>
 <%= turbo_stream.replace dom_id(meeting), partial: "meetings/meeting",
                                           locals: { meeting: meeting, selected: true,

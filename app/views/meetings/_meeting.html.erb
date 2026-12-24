@@ -1,7 +1,7 @@
 <%# locals: (meeting:, last_viewed_at: nil, selected: false) %>
 
 <%# A meeting's row on the meetings list: one link to its page, summing up what still needs doing. The date and type;
-    then, while the ward still has it to plan, the scheduler and the talks, music and program, each done or needing
+    then, while the ward still has it to plan, the scheduler and the talks, music and contributors, each done or needing
     attention; then the speakers. A conference says who plans it instead. A blue left edge marks the meetings still to
     come that the viewer schedules. Given when the viewer last viewed the list, the row flashes pale blue once
     if its meeting changed since (meeting_flash_data). On a wide screen, the selected row is the meeting open beside the
@@ -37,7 +37,7 @@
         <div class="status-row small">
           <%= progress_cell(meeting.talks_progress, "Talks") %>
           <%= progress_cell(meeting.music_progress, "Music") %>
-          <%= progress_cell(meeting.program_progress, "Program") %>
+          <%= progress_cell(meeting.contributors_progress, "Contributors") %>
         </div>
       <% end %>
       <% if meeting.talks.any? %>

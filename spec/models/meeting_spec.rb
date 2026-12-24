@@ -250,8 +250,8 @@ describe ::Meeting do
       end
     end
 
-    describe "#program_progress" do
-      let(:result) { meeting.program_progress }
+    describe "#contributors_progress" do
+      let(:result) { meeting.contributors_progress }
 
       context "when four of the six roles are filled" do
         before do
@@ -275,10 +275,10 @@ describe ::Meeting do
       context "when the meeting is a #{type}, which the ward doesn't plan" do
         let(:meeting_type) { type }
 
-        it "has no talks, music or program progress" do
+        it "has no talks, music or contributors progress" do
           expect(meeting.talks_progress).to be_nil
           expect(meeting.music_progress).to be_nil
-          expect(meeting.program_progress).to be_nil
+          expect(meeting.contributors_progress).to be_nil
         end
       end
     end
