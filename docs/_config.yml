@@ -11,6 +11,12 @@ color_scheme: edify
 # Search
 search_enabled: true
 
+# Callouts, used as {: .important } before a paragraph
+callouts:
+  important:
+    title: Important
+    color: blue
+
 # Navigation
 nav_external_links:
   - title: Open Edify

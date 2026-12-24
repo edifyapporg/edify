@@ -1,0 +1,38 @@
+---
+title: Joining your ward
+parent: Getting started
+nav_order: 3
+---
+
+# Joining your ward
+
+When your ward already uses Edify, you ask for access, and a member of the bishopric approves you.
+
+## Asking for access
+
+1. [Create an account](../creating-an-account/), using the email address on your membership record.
+2. Sign in and choose **Assign my Ward Unit**, then **My ward already uses Edify**.
+3. Start typing your ward's name and choose it from the list, then choose **Submit Request**.
+
+Edify sends your request to your ward's bishopric. Until one of them approves it, Edify shows that your request is
+pending. Once it's approved, your ward's pages appear the next time you open Edify.
+
+### If Edify can't find your email
+
+Edify only accepts a request when your account's email matches the email on a member record in the ward. If it doesn't,
+you'll see "We could not find [your email] in the roster". Either:
+
+- change your account's email to the one on your membership record: open the account menu, choose **Settings**, then
+  **Password**, and use **Change Email**, or
+- ask a member of your bishopric to put your email on your member record in Edify, then try again.
+
+## Approving a request
+
+Members of the bishopric get an email when someone asks to join, and can review requests at any time:
+
+1. Open the account menu (your name, at the top right) and choose **All Users**.
+2. Under **Access Requests**, choose **Review** next to the person's name.
+3. To approve, pick the person's [role](../roles/) and choose **Approve**. To turn the request down, choose **Reject**.
+
+Only approve people you know who have a real need for Edify in your ward. The bishopric and clerk roles can see private
+member information from Leader and Clerk Resources (LCR), so give them only to people who already have LCR access.
