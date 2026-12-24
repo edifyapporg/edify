@@ -57,14 +57,16 @@ describe "Live updates to meeting pages", :js do
   end
 
   it "marks a dragged talk's refresh so the page that moved it skips it" do
-    first = meeting.talks.create!(speaker_name: "Smith, Jane")
+    meeting.talks.create!(speaker_name: "Smith, Jane")
     second = meeting.talks.create!(speaker_name: "Lee, Ann")
     visit meeting_path(meeting)
     wait_for_listening
 
-    handle = find("[data-id='#{second.id}'] .handle")
+    # Pressed, moved and released as a person would: the drag listens to the pointer (drag_controller), and Capybara's
+    # drag_to imitates the browser's own drag and drop instead.
+    handle = find("[data-id='#{second.id}'] .handle").native
     expect do
-      handle.drag_to(find("[data-id='#{first.id}'] .handle"))
+      page.driver.browser.action.click_and_hold(handle).move_by(0, -10).move_by(0, -40).release.perform
       30.times { second.reload.position == 1 ? break : sleep(0.1) }
       expect(second.reload.position).to eq(1)
     end.to have_enqueued_job(::Turbo::Streams::BroadcastStreamJob).with(anything, content: a_string_including("request-id="))

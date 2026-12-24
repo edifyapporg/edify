@@ -5,3 +5,28 @@
 .handle:active {
   cursor: grabbing;
 }
+
+// While a talk on a meeting's page is dragged (drag_controller). Each talk is a frame holding one row, which these
+// style. The copy that follows the pointer is a card lifted off the page.
+.drag-card {
+  cursor: grabbing;
+
+  > * {
+    background-color: var(--bs-body-bg);
+    border: var(--bs-border-width) solid var(--bs-border-color) !important;
+    border-radius: var(--bs-border-radius-lg);
+    box-shadow: var(--bs-box-shadow);
+    padding-inline: .5rem;
+  }
+}
+
+// The place the dragged talk will land: an empty slot of the talk's size, outlined with dashes.
+.drag-slot > * {
+  background-color: var(--bs-tertiary-bg);
+  border: 2px dashed var(--bs-border-color) !important;
+  border-radius: var(--bs-border-radius-lg);
+
+  > * {
+    visibility: hidden;
+  }
+}
