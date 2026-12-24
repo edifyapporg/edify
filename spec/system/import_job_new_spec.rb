@@ -21,6 +21,7 @@ describe "Start a membership list import" do
     expect(page).to have_field("import_job_kind_both", type: "radio", checked: false, visible: :all)
     expect(page).to have_css("label[for=import_job_kind_both]", text: "Individuals + Households")
     expect(page).to have_content("If you import the tabs separately, import Individuals first")
+    expect(page).to have_link("Importing members", href: "https://docs.edifyapp.org/getting-started/importing-members/")
   end
 
   it "imports the Individuals tab" do
