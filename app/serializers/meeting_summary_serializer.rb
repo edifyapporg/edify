@@ -1,5 +1,5 @@
 # A meeting in a list of meetings: its date, type, scheduler, speakers and songs, enough to see which meetings still
-# need speakers or hymns. See MeetingSerializer for one meeting in full, and docs/api.md.
+# need speakers or hymns. See MeetingSerializer for one meeting in full, and dev/api.md.
 class MeetingSummarySerializer
   # @param meeting [Meeting] with talks, songs and scheduler loaded
   # @return [Hash]

@@ -1,4 +1,4 @@
-# A song within a meeting: its place in the program and its title. See docs/api.md.
+# A song within a meeting: its place in the program and its title. See dev/api.md.
 class SongSerializer
   # @param song [Song]
   # @return [Hash]

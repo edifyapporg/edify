@@ -31,7 +31,7 @@ module Api
       end
 
       # PUT /api/v1/meetings/2026-11-08/songs with songs ({ "opening_hymn": 116, "prelude": null }) and dry_run
-      # Sets or clears the meeting's songs of each type named. See Songs::Update and docs/api.md, "Writes".
+      # Sets or clears the meeting's songs of each type named. See Songs::Update and dev/api.md, "Writes".
       def update
         authorize ::Song, :update?
         dry_run = dry_run?

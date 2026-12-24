@@ -1,6 +1,6 @@
 require "rails_helper"
 
-# The write check every MCP write tool shares (docs/api.md, "Writes"), exercised through a stand-in write tool.
+# The write check every MCP write tool shares (dev/api.md, "Writes"), exercised through a stand-in write tool.
 RSpec.describe EdifyMcp::Tool do
   let(:tool) do
     Class.new(described_class) do

@@ -1,4 +1,4 @@
-# What every API write endpoint and MCP write tool shares (docs/api.md, "Writes"): the outcome of a write, the answer
+# What every API write endpoint and MCP write tool shares (dev/api.md, "Writes"): the outcome of a write, the answer
 # it gives whether previewed or committed, and the log line for a committed one.
 module ApiWrite
   # Why a write can be refused, by error code, with the HTTP status the API answers it with.

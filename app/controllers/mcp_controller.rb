@@ -3,7 +3,7 @@
 class McpController < ActionController::API
   REQUESTS_PER_MINUTE = 60
   # The rate limit's window. Its length also appears in words, as "a minute", in the 429 message below, in
-  # EdifyMcp::Server::INSTRUCTIONS and in docs/api.md; update those along with it.
+  # EdifyMcp::Server::INSTRUCTIONS and in dev/api.md; update those along with it.
   WINDOW = 1.minute
 
   # The transport reads the raw request body, so Rails' copy of the JSON-RPC body under an "mcp" key is never used,

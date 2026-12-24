@@ -39,7 +39,7 @@ module Api
       end
 
       # POST /api/v1/meetings with date, meeting_type, and optionally scheduler and dry_run
-      # Previews, or with dry_run false creates, one meeting. See Meetings::Create and docs/api.md, "Writes".
+      # Previews, or with dry_run false creates, one meeting. See Meetings::Create and dev/api.md, "Writes".
       def create
         authorize ::Meeting, :create?
         authorize ::Meeting, :change_scheduler? if params.key?(:scheduler)
@@ -59,7 +59,7 @@ module Api
 
       # PATCH /api/v1/meetings/2026-11-08 with any of meeting_type, scheduler and the contributors (presider, conductor,
       # chorister, organist, opening_prayer, closing_prayer), and dry_run
-      # Changes only the fields given. See Meetings::Update and docs/api.md, "Writes".
+      # Changes only the fields given. See Meetings::Update and dev/api.md, "Writes".
       def update
         authorize ::Meeting, :update?
         fields = ::Meetings::Update::FIELDS.select { params.key?(it) }.index_with { params[it] }
@@ -76,7 +76,7 @@ module Api
       end
 
       # DELETE /api/v1/meetings/2026-11-08 with dry_run
-      # Deletes the meeting and its songs; refused while it has talks. See Meetings::Destroy and docs/api.md, "Writes".
+      # Deletes the meeting and its songs; refused while it has talks. See Meetings::Destroy and dev/api.md, "Writes".
       def destroy
         authorize ::Meeting, :destroy?
         dry_run = dry_run?

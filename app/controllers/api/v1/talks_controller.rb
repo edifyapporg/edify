@@ -35,7 +35,7 @@ module Api
       end
 
       # POST /api/v1/meetings/2026-11-08/talks with speaker, and optionally topic, purpose and dry_run
-      # Adds a talk at the end of the program. See Talks::Add and docs/api.md, "Writes".
+      # Adds a talk at the end of the program. See Talks::Add and dev/api.md, "Writes".
       def create
         authorize ::Talk, :create?
         write(::Talks::Add, created_status: :created,

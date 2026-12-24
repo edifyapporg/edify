@@ -1,6 +1,6 @@
 module Songs
   # Sets or clears a meeting's songs by type, for PUT /api/v1/meetings/:date/songs and the set_songs MCP tool (see
-  # docs/api.md, "Writes"). The caller has already checked the write scope and SongPolicy, and parsed the date.
+  # dev/api.md, "Writes"). The caller has already checked the write scope and SongPolicy, and parsed the date.
   #
   # Each type named takes a hymn number, a title, a list of them in program order, or nil (or an empty list) to remove
   # that type's songs; Songs::Titles turns them into the titles to store. Each song created or retitled in a

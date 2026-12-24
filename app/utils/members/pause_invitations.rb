@@ -5,7 +5,7 @@ module Members
   #
   # A paused member is left out of the stale speakers list (Members::StaleSpeakers) until the pause ends. The member is
   # named as search_members gives the name; a name matching no member, or several, is refused. The answer gives only the
-  # member's name and pause date, never other member data (docs/api.md).
+  # member's name and pause date, never other member data (dev/api.md).
   class PauseInvitations
     # The furthest ahead a pause may end. The web app offers up to a year.
     LONGEST = 2.years

@@ -1,6 +1,6 @@
 # One meeting in full: what every role already sees on the meetings page (its type, its scheduler and the people
 # taking part by name, its talks and its songs). Never member ids, user records, contact details or notes. The
-# scheduler is the one user field the API returns, and only as the leader's name. See docs/api.md.
+# scheduler is the one user field the API returns, and only as the leader's name. See dev/api.md.
 class MeetingSerializer
   # @param meeting [Meeting]
   # @return [Hash]

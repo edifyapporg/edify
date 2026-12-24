@@ -1,6 +1,6 @@
 require "rails_helper"
 
-# The write helpers every write endpoint shares (docs/api.md, "Writes"), exercised through a stand-in write action.
+# The write helpers every write endpoint shares (dev/api.md, "Writes"), exercised through a stand-in write action.
 RSpec.describe Api::V1::BaseController, type: :controller do
   controller(described_class) do
     before_action :require_write_scope!

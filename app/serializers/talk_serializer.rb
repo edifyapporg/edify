@@ -1,5 +1,5 @@
 # A talk within a meeting: its place in the program, the speaker's name, purpose and topic. Never the linked member's
-# id or record. See docs/api.md.
+# id or record. See dev/api.md.
 class TalkSerializer
   # @param talk [Talk]
   # @return [Hash]

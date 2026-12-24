@@ -1,6 +1,6 @@
 # A member found by name: the member's name, gender, age group and band, and whether the member's speaking invitations
 # are paused. The band (Member#band) narrows an adult's age only to a decade. Never an age, birth year, birthdate,
-# contact details, notes or member id (#315). See docs/api.md.
+# contact details, notes or member id (#315). See dev/api.md.
 class MemberSerializer
   # Load the leader who set each pause with the members, so listing them adds no query per member.
   PRELOAD = [:pausing_user].freeze
