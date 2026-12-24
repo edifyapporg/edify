@@ -15,6 +15,7 @@ describe "Visit the home page" do
     expect(page).to have_link("Edify", href: root_path)
     expect(page).to have_link("Sign Up", href: new_user_registration_path)
     expect(page).to have_link("Login", href: new_user_session_path)
+    expect(page).to have_link("Help", href: "https://docs.edifyapp.org/")
   end
 
   scenario "The user is an admin user" do
@@ -41,6 +42,7 @@ describe "Visit the home page" do
     expect(page).to have_link("Members", href: members_path)
     expect(page).to have_link("Talks", href: talks_path)
     expect(page).to have_link("Imports", href: import_jobs_path)
+    expect(page).to have_link("Help", href: "https://docs.edifyapp.org/")
 
     verify_admin_links_absent
   end

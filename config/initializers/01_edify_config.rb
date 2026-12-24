@@ -29,6 +29,11 @@ class EdifyConfig
     "https://github.com/edifyapporg/edify-cli#readme"
   end
 
+  # The help site for ward leaders, built from the docs folder and served by GitHub Pages.
+  def self.docs_url
+    "https://docs.edifyapp.org"
+  end
+
   # The API's reference, for leaders writing their own scripts: endpoints, parameters, responses and errors.
   def self.api_reference_url
     "https://github.com/edifyapporg/edify/blob/master/dev/api.md"

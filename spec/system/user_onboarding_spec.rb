@@ -141,5 +141,6 @@ describe "Onboard a new user" do
     expect(page).to have_text("Assign My Ward Unit")
     expect(page).to have_link("My ward already uses Edify", href: new_access_request_path)
     expect(page).to have_link("I need to set up my ward", href: new_unit_path)
+    expect(page).to have_link("Read about getting started", href: "https://docs.edifyapp.org/getting-started/")
   end
 end
