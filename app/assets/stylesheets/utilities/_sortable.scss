@@ -7,7 +7,7 @@
 }
 
 // While a talk on a meeting's page is dragged (drag_controller). Each talk is a frame holding one row, which these
-// style. The copy that follows the pointer is a card lifted off the page, a little tilted.
+// style. The copy that follows the pointer is a card lifted off the page.
 .drag-card {
   cursor: grabbing;
 
@@ -17,7 +17,6 @@
     border-radius: var(--bs-border-radius-lg);
     box-shadow: var(--bs-box-shadow);
     padding-inline: .5rem;
-    transform: rotate(1deg);
   }
 }
 
