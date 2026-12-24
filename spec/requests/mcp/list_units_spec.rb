@@ -24,7 +24,7 @@ RSpec.describe "MCP list_units" do
     expect(content).to include("limit" => 100, "total" => 2)
     expect(content["units"].pluck("name")).to contain_exactly("Sunny Hills 3rd Ward", "Pleasant Forest Ward")
     expect(content["units"].map(&:keys)).to all(
-      eq(%w[name flags users_by_role member_count last_imported_on future_meeting_count])
+      eq(%w[name created_on flags users_by_role member_count last_imported_on future_meeting_count])
     )
   end
 

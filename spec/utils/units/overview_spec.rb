@@ -41,6 +41,11 @@ RSpec.describe Units::Overview do
                                              flags: %w[no_bishopric never_imported nothing_planned])
   end
 
+  it "gives the date the ward was created" do
+    unit = Unit.create!(name: "Brand New Ward", created_at: Time.zone.local(2026, 4, 2, 23, 30))
+    expect(row_for(unit).created_on).to eq(Date.new(2026, 4, 2))
+  end
+
   it "counts every member of a ward never imported" do
     unit = Unit.create!(name: "Brand New Ward")
     unit.members.create!(name: "Zz, Member", gender: :male, birth_year: 1970)

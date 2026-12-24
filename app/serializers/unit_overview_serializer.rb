@@ -6,6 +6,7 @@ class UnitOverviewSerializer
   def self.call(row)
     {
       name: row.name,
+      created_on: row.created_on.iso8601,
       flags: row.flags,
       users_by_role: row.users_by_role,
       member_count: row.member_count,

@@ -10,8 +10,10 @@ module Units
     # - nothing_planned: it has no meeting after today.
     FLAGS = %w[no_bishopric never_imported nothing_planned].freeze
 
-    # One ward. `users_by_role` has a count for every role, and `no_role` for users in the ward without one.
-    Row = ::Data.define(:name, :users_by_role, :member_count, :last_imported_on, :future_meeting_count) do
+    # One ward. `created_on` is when it was set up in Edify, which tells a new ward from a stuck one. `users_by_role`
+    # has a count for every role, and `no_role` for users in the ward without one.
+    Row = ::Data.define(:name, :created_on, :users_by_role, :member_count, :last_imported_on,
+                        :future_meeting_count) do
       # @return [Array<String>] the FLAGS that apply
       def flags
         raised = {
@@ -33,6 +35,7 @@ module Units
     def row(unit)
       Row.new(
         name: unit.name,
+        created_on: unit.created_at.to_date,
         users_by_role: users_by_role(unit),
         member_count: member_counts.fetch(unit.id, 0),
         last_imported_on: unit.last_synced_on,

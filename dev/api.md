@@ -256,7 +256,8 @@ answer for every ward, to show which ones need help, under stricter rules:
 
 `list_units` (`Units::Overview`, `UnitPolicy#index?`) lists every ward as
 `{ "limit": 100, "total": 2, "units": [ ... ] }`, up to `limit` (1-500, default 100), with `total` counting them all.
-Each ward (`UnitOverviewSerializer`) has its `name`, `flags`, `users_by_role` (every role, and `no_role`),
+Each ward (`UnitOverviewSerializer`) has its `name`, `created_on` (when it was set up in Edify, to tell a new ward from
+a stuck one), `flags`, `users_by_role` (every role, and `no_role`),
 `member_count` (members in the last import, or all of them if there has been none), `last_imported_on` and
 `future_meeting_count`. `flags` names what may be wrong: `no_bishopric`, `never_imported` or `nothing_planned`. Wards
 with a flag come first, so `limit` cuts off the ones that need help last.
