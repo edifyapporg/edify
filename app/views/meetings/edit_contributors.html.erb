@@ -1,10 +1,10 @@
-<%# The meeting page's form for its whole program, opened in the program section's frame in place of the section. It
-    saves through update_contributors. %>
-<%= turbo_frame_tag dom_id(@meeting, :page_program) do %>
-  <section class="d-flex flex-column" aria-label="Program">
-    <% progress = @meeting.program_progress %>
+<%# The meeting page's form for all of its contributors, opened in the Contributors section's frame in place of the
+    section. It saves through update_contributors. %>
+<%= turbo_frame_tag dom_id(@meeting, :page_contributors) do %>
+  <section class="d-flex flex-column" aria-label="Contributors">
+    <% progress = @meeting.contributors_progress %>
     <%= render "meetings/page/section_heading",
-               meeting: @meeting, title: "Program", progress: progress,
+               meeting: @meeting, title: "Contributors", progress: progress,
                summary: "#{progress.have} of #{progress.need} assigned" %>
     <%= form_with model: @meeting, url: update_contributors_meeting_path(@meeting),
                   data: { controller: "escape-cancel" } do |form| %>
@@ -15,13 +15,13 @@
         <div class="row g-2 py-1 border-bottom border-light-subtle">
           <div class="col-4 align-self-start d-flex align-items-center btn-touch small text-secondary"><%= form.label attribute, title.humanize, class: "sentence-label" %></div>
           <div class="col-8">
-            <%= form.text_field attribute, list: "program_names_#{@meeting.id}", placeholder: "Last, First",
+            <%= form.text_field attribute, list: "contributor_names_#{@meeting.id}", placeholder: "Last, First",
                                            autocomplete: "off", autofocus: attribute == focus,
                                            class: "form-control btn-touch" %>
           </div>
         </div>
       <% end %>
-      <datalist id="program_names_<%= @meeting.id %>">
+      <datalist id="contributor_names_<%= @meeting.id %>">
         <% @meeting.unit_members.alphabetized.each do |member| %>
           <option value="<%= member.name %>">
         <% end %>

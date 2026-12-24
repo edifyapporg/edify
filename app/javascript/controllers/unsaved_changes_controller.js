@@ -4,7 +4,7 @@ const MESSAGE = "You have unsaved changes. Leave this page and discard them?"
 // A form's Cancel link, which Escape also presses (escape_cancel_controller).
 const CANCEL_LINK = '[data-escape-cancel-target~="link"]'
 
-// Asks before leaving a page while a form the viewer opened in place (adding a talk, editing the program) holds changes
+// Asks before leaving a page while a form the viewer opened in place (adding a talk, editing the contributors) holds changes
 // that leaving would lose, and before a link loads a frame holding such a form, as another meeting into the pane beside
 // the meetings list. Each field remembers the value it opened with, so a form left as it opened, or a field added and
 // left blank, doesn't ask. Cancel and Escape replace the form's frame on purpose, so they don't ask either. The

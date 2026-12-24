@@ -96,25 +96,25 @@ describe "A meeting's page", :js do
     expect(meeting.songs.reload).to be_empty
   end
 
-  it "fills the program's roles in one form, counting them in the heading" do
-    find("a[aria-label='Add program']").click
+  it "fills the contributors in one form, counting them in the heading" do
+    find("a[aria-label='Add contributors']").click
     fill_in "Presiding", with: "Example, Presider"
     fill_in "Organist", with: "Example, Organist"
     click_button "Save"
 
-    expect(page).to have_section_heading("Program", "2 of 6 assigned")
+    expect(page).to have_section_heading("Contributors", "2 of 6 assigned")
     expect(page).to have_no_field("Presiding")
     expect(find(page_id)).to have_text("Example, Presider")
     expect(find(page_id)).to have_text("Example, Organist")
   end
 
-  it "closes the program's form without saving on Cancel" do
-    find("a[aria-label='Add program']").click
+  it "closes the contributors' form without saving on Cancel" do
+    find("a[aria-label='Add contributors']").click
     fill_in "Presiding", with: "Example, Presider"
     click_link "Cancel"
 
     expect(page).to have_no_field("Presiding")
-    expect(page).to have_section_heading("Program", "0 of 6 assigned")
+    expect(page).to have_section_heading("Contributors", "0 of 6 assigned")
     expect(meeting.reload.presider_name).to be_nil
   end
 

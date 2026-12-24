@@ -105,19 +105,18 @@ class MeetingsController < ApplicationController
   end
 
   # GET /meetings/1/edit_contributors
-  # The meeting page's form for its whole program.
+  # The meeting page's form for all of its contributors.
   def edit_contributors
-    render :edit_program
   end
 
   # PATCH/PUT /meetings/1/update_contributors
   def update_contributors
     respond_to do |format|
       format.turbo_stream do
-        if @meeting.update(meeting_program_member_params)
+        if @meeting.update(meeting_contributor_params)
           render
         else
-          render :edit_program, status: :unprocessable_content
+          render :edit_contributors, status: :unprocessable_content
         end
       end
     end
@@ -202,14 +201,9 @@ class MeetingsController < ApplicationController
     params.expect(meeting: fields)
   end
 
-  # Whether the form is for the meeting page's program section, which edits every role in one form, rather than for one
-  # role on the meetings list.
+  # Whether the form is for the meeting page's heading, which edits the meeting in place, rather than its own page.
   def header_request?
     turbo_frame_request_id == helpers.dom_id(@meeting, :page_header)
-  end
-
-  def program_section_request?
-    turbo_frame_request_id == helpers.dom_id(@meeting, :page_program)
   end
 
   # @return [Hash{String => Array<String>}] each song type's titles from the Music form, without its empty fields. A
@@ -219,7 +213,7 @@ class MeetingsController < ApplicationController
     ::Song.song_types.keys.index_with { |song_type| Array(songs[song_type]).compact_blank }
   end
 
-  def meeting_program_member_params
+  def meeting_contributor_params
     params.expect(meeting: [*Meeting::CONTRIBUTOR_TITLES.keys])
   end
 end

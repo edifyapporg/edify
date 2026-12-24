@@ -1,18 +1,18 @@
 <%# locals: (meeting:) %>
 
-<%# The Edit link opens the whole program's form (meetings/edit_program) in this frame. Saving it, or a role saved on
-    the meetings list, replaces the frame (see meetings/_page_stream). %>
-<% progress = meeting.program_progress %>
+<%# The Edit link opens the form for all of the contributors (meetings/edit_contributors) in this frame. Saving it
+    replaces the frame (see meetings/_page_stream). %>
+<% progress = meeting.contributors_progress %>
 <% action = progress.have.zero? ? "Add" : "Edit" %>
-<%= turbo_frame_tag dom_id(meeting, :page_program) do %>
-  <section class="d-flex flex-column" aria-label="Program">
+<%= turbo_frame_tag dom_id(meeting, :page_contributors) do %>
+  <section class="d-flex flex-column" aria-label="Contributors">
     <%= render "meetings/page/section_heading",
-               meeting: meeting, title: "Program", progress: progress,
+               meeting: meeting, title: "Contributors", progress: progress,
                summary: "#{progress.have} of #{progress.need} assigned",
                action: if policy(meeting).edit_contributors?
                          link_to action, edit_contributors_meeting_path(meeting),
                                  class: "btn btn-link btn-touch px-1 text-decoration-none",
-                                 aria: { label: "#{action} program" }
+                                 aria: { label: "#{action} contributors" }
                        end %>
     <% Meeting::CONTRIBUTOR_TITLES.each do |attribute, title| %>
       <div class="row g-2 py-1 border-bottom border-light-subtle align-items-baseline">

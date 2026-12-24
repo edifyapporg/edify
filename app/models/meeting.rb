@@ -162,9 +162,9 @@ class Meeting < ApplicationRecord
     Progress.counted(REQUIRED_SONG_TYPES.count { it.in?(present_types) }, REQUIRED_SONG_TYPES.size)
   end
 
-  # The program roles (CONTRIBUTOR_TITLES) that are filled, out of all of them. Nil for a conference.
+  # The contributors (CONTRIBUTOR_TITLES) that are filled in, out of all of them. Nil for a conference.
   # @return [Meeting::Progress, nil]
-  def program_progress
+  def contributors_progress
     return unless planned_by_ward?
 
     Progress.counted(CONTRIBUTOR_TITLES.keys.count { self[it].present? }, CONTRIBUTOR_TITLES.size)

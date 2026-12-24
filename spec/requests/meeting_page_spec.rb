@@ -1,6 +1,6 @@
 require "rails_helper"
 
-# The meeting's page (meetings/show), where its talks, music and program are planned.
+# The meeting's page (meetings/show), where its talks, music and contributors are planned.
 RSpec.describe "Meeting page" do
   before { login_as user, scope: :user }
 
@@ -27,7 +27,7 @@ RSpec.describe "Meeting page" do
   end
 
   describe "GET /meetings/:id" do
-    it "shows the type, the full date and the Talks, Music and Program sections with their status" do
+    it "shows the type, the full date and the Talks, Music and Contributors sections with their status" do
       meeting.talks.create!(speaker_name: "Smith, Jane", purpose: "Youth Speaker", topic: "Gratitude")
       meeting.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2")
       meeting.update!(presider_name: "Example, Presider")
@@ -36,7 +36,7 @@ RSpec.describe "Meeting page" do
 
       expect(page_element.at_css("h1").text).to eq("Sacrament meeting")
       expect(page_element.text).to include("Sunday, 11 March 2040")
-      expect(headings).to eq(["Talks 1 of 2 speakers", "Music 1 song", "Program 1 of 6 assigned"])
+      expect(headings).to eq(["Talks 1 of 2 speakers", "Music 1 song", "Contributors 1 of 6 assigned"])
       expect(heading_icons.pluck("aria-label")).to all(eq("Needs attention"))
       expect(page_element.text).to include('Youth Speaker · "Gratitude"')
       expect(page_element.css(".text-warning-emphasis").map(&:text)).to all(eq("Not assigned"))
@@ -75,13 +75,13 @@ RSpec.describe "Meeting page" do
         .to be_present
       expect(page_element.at_css("turbo-frame#new_meeting_#{meeting.id}_talk")).to be_present
       expect(page_element.at_css("turbo-frame#page_music_meeting_#{meeting.id}")).to be_present
-      expect(page_element.at_css("turbo-frame#page_program_meeting_#{meeting.id}")).to be_present
+      expect(page_element.at_css("turbo-frame#page_contributors_meeting_#{meeting.id}")).to be_present
     end
 
-    it "edits the whole program from one Add link in its heading, with no button on each role" do
+    it "edits every contributor from one Add link in its heading, with no button on each role" do
       get meeting_path(meeting)
 
-      expect(section_action("Program").text).to eq("Add")
+      expect(section_action("Contributors").text).to eq("Add")
       expect(page_element.css("a[href='#{edit_contributors_meeting_path(meeting)}']").size).to eq(1)
     end
 
@@ -99,13 +99,13 @@ RSpec.describe "Meeting page" do
       expect(response.parsed_body.css("section[aria-label='Music'] [data-bs-toggle='dropdown']")).to be_empty
     end
 
-    it "says Edit in the program's heading once a role is filled" do
+    it "says Edit in the Contributors heading once a role is filled" do
       meeting.update!(presider_name: "Example, Presider")
 
       get meeting_path(meeting)
 
-      expect(section_action("Program").text).to eq("Edit")
-      expect(section_action("Program")["aria-label"]).to eq("Edit program")
+      expect(section_action("Contributors").text).to eq("Edit")
+      expect(section_action("Contributors")["aria-label"]).to eq("Edit contributors")
     end
 
     it "offers to move each talk to another Sunday, in the page's sheet" do
@@ -201,10 +201,10 @@ RSpec.describe "Meeting page" do
         expect(section_action("Music")).to be_nil
       end
 
-      it "still lets the user fill in the program, as before" do
+      it "still lets the user fill in the contributors, as before" do
         get meeting_path(meeting)
 
-        expect(section_action("Program")["href"]).to eq(edit_contributors_meeting_path(meeting))
+        expect(section_action("Contributors")["href"]).to eq(edit_contributors_meeting_path(meeting))
       end
     end
   end
@@ -222,15 +222,15 @@ RSpec.describe "Meeting page" do
       expect(stream_targets).to include(["replace", "page_meeting_#{meeting.id}"])
     end
 
-    describe "the program's form" do
-      let(:program_frame) { { "Turbo-Frame" => "page_program_meeting_#{meeting.id}" } }
+    describe "the contributors' form" do
+      let(:contributors_frame) { { "Turbo-Frame" => "page_contributors_meeting_#{meeting.id}" } }
 
-      it "opens every role in one form when asked for from the program section" do
+      it "opens every role in one form when asked for from the Contributors section" do
         meeting.update!(presider_name: "Example, Presider")
 
-        get edit_contributors_meeting_path(meeting), headers: program_frame
+        get edit_contributors_meeting_path(meeting), headers: contributors_frame
 
-        form = html.at_css("turbo-frame#page_program_meeting_#{meeting.id} form")
+        form = html.at_css("turbo-frame#page_contributors_meeting_#{meeting.id} form")
         expect(form["action"]).to eq(update_contributors_meeting_path(meeting))
         expect(form.css("input[type=text]").pluck("name"))
           .to eq(Meeting::CONTRIBUTOR_TITLES.keys.map { "meeting[#{it}]" })
@@ -238,21 +238,21 @@ RSpec.describe "Meeting page" do
         expect(form.at_css("input[autofocus]")["name"]).to eq("meeting[conductor_name]")
       end
 
-      it "opens the same whole-program form when asked for outside the frame" do
+      it "opens the same form for every contributor when asked for outside the frame" do
         get edit_contributors_meeting_path(meeting)
 
         expect(html.css("form input[name^='meeting[']").pluck("name"))
           .to eq(Meeting::CONTRIBUTOR_TITLES.keys.map { "meeting[#{it}]" })
       end
 
-      it "saves every role at once and re-renders the program section" do
+      it "saves every role at once and re-renders the Contributors section" do
         patch update_contributors_meeting_path(meeting),
               params: { meeting: { presider_name: "Example, Presider", organist_name: "Example, Organist" } },
-              headers: stream_headers.merge(program_frame)
+              headers: stream_headers.merge(contributors_frame)
 
         expect(meeting.reload.slice(:presider_name, :organist_name).values)
           .to eq(["Example, Presider", "Example, Organist"])
-        expect(stream_targets).to include(["replace", "page_program_meeting_#{meeting.id}"])
+        expect(stream_targets).to include(["replace", "page_contributors_meeting_#{meeting.id}"])
       end
     end
 
@@ -336,11 +336,11 @@ RSpec.describe "Meeting page" do
       end
     end
 
-    it "re-renders the program section when a role is filled" do
+    it "re-renders the Contributors section when a role is filled" do
       patch update_contributors_meeting_path(meeting), params: { meeting: { presider_name: "Example, Presider" } },
                                                        headers: stream_headers
 
-      expect(stream_targets).to include(["replace", "page_program_meeting_#{meeting.id}"])
+      expect(stream_targets).to include(["replace", "page_contributors_meeting_#{meeting.id}"])
     end
 
     describe "the meeting's form" do

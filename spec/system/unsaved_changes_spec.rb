@@ -11,7 +11,7 @@ describe "Leaving a page with unsaved changes", :js do
   before do
     login_as users(:sunny_bishopric), scope: :user
     visit meeting_path(meeting)
-    find("a[aria-label='Add program']").click
+    find("a[aria-label='Add contributors']").click
   end
 
   def go_to_later_meeting

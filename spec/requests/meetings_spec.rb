@@ -42,7 +42,7 @@ RSpec.describe "Meetings" do
         meeting.talks.create!(speaker_name: "Sister Jones")
 
         expect(row(meeting)["href"]).to eq(meeting_path(meeting))
-        expect(cells(meeting)).to eq(["Done Talks", "Needs attention Music 2/3", "Needs attention Program 0/6"])
+        expect(cells(meeting)).to eq(["Done Talks", "Needs attention Music 2/3", "Needs attention Contributors 0/6"])
         expect(row(meeting).text.squish).to include("Jane S., Sister Jones")
       end
 
