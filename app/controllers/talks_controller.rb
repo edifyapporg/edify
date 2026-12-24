@@ -75,12 +75,14 @@ class TalksController < ApplicationController
   end
 
   # PATCH /meetings/1/talks/1/move
+  # Puts the talk in a new place in its meeting, for drag-to-reorder on the meeting's page. A talk dropped back in its
+  # own place is already where it was sent, so that succeeds too; insert_at would return nil there, without saving.
   def move
     respond_to do |format|
       format.json do
         position = params[:position]&.to_i
 
-        if position.present? && @talk.insert_at(position)
+        if position.present? && (position == @talk.position || @talk.insert_at(position))
           head :ok
         else
           @talk.errors.add(:position, "was not provided") if position.nil?

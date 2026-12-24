@@ -52,6 +52,40 @@ RSpec.describe "Talks" do
     end
   end
 
+  # Drag-to-reorder on the meeting's page (drag_controller) sends the talk's new place in its meeting.
+  describe "PATCH /meetings/:meeting_id/talks/:id/move" do
+    let(:meeting) { units(:sunny_hills).meetings.create!(date: Date.new(2027, 1, 3), meeting_type: :sacrament_meeting) }
+    let(:second) { meeting.talks.create!(speaker_name: "Lee, Ann") }
+
+    before do
+      meeting.talks.create!(speaker_name: "Smith, Jane")
+      second
+    end
+
+    def speakers = meeting.talks.order(:position).pluck(:speaker_name)
+
+    it "moves the talk to the place given" do
+      patch move_meeting_talk_path(meeting, second), params: { position: 1 }, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(speakers).to eq(["Lee, Ann", "Smith, Jane"])
+    end
+
+    it "succeeds, changing nothing, when the talk is dropped back in its own place" do
+      patch move_meeting_talk_path(meeting, second), params: { position: 2 }, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(speakers).to eq(["Smith, Jane", "Lee, Ann"])
+    end
+
+    it "refuses a move with no place given" do
+      patch move_meeting_talk_path(meeting, second), as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body).to eq(["Position was not provided"])
+    end
+  end
+
   describe "PATCH /meetings/:meeting_id/talks/:id/reschedule" do
     let(:unit) { units(:sunny_hills) }
     let(:from) { unit.meetings.create!(date: Date.new(2027, 1, 3), meeting_type: :sacrament_meeting) }
