@@ -24,11 +24,11 @@ Your ward can have only one meeting on each date.
 
 | Type | Talks | What Edify tracks |
 |:--|:--|:--|
-| Sacrament meeting | Needs two or more speakers | Talks, music and program |
-| Ward conference | Needs two or more speakers | Talks, music and program |
-| Testimony meeting | Optional | Music and program |
-| Primary program | Optional | Music and program |
-| Musical testimony | Optional | Music and program |
+| Sacrament meeting | Needs two or more speakers | Talks, music and contributors |
+| Ward conference | Needs two or more speakers | Talks, music and contributors |
+| Testimony meeting | Optional | Music and contributors |
+| Primary program | Optional | Music and contributors |
+| Musical testimony | Optional | Music and contributors |
 | Stake conference | None | Nothing: the stake plans it |
 | General conference | None | Nothing: the Church plans it |
 

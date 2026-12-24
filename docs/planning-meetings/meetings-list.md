@@ -17,9 +17,9 @@ phone, choosing a row opens the meeting's page, and **Meetings** at its top brin
 Each row shows the meeting's date and type and, for meetings still to come, what's left to plan:
 
 - **Scheduler:** the person finding speakers for the meeting, or **Unassigned** when no one has been chosen yet.
-- **Talks**, **Music** and **Program**, each with a check mark when it's done, or a mark when it still needs attention.
-  Talks are done with at least two speakers. Music is done with an opening, sacrament and closing hymn. The program is
-  done when every role is filled.
+- **Talks**, **Music** and **Contributors**, each with a check mark when it's done, or a mark when it still needs
+  attention. Talks are done with at least two speakers. Music is done with an opening, sacrament and closing hymn.
+  Contributors are done when every role is filled.
 - The speakers' names, or **No speakers yet**.
 
 Rows for the meetings you're the scheduler for have a blue left edge, so you can find your own at a glance.

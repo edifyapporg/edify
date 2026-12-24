@@ -13,7 +13,7 @@ These guides explain how to use it:
 
 - [Getting started](getting-started/): set up your ward or join one, give everyone the right access, and bring in your
   members and past meetings.
-- [Planning meetings](planning-meetings/): plan each Sunday's talks, music and program.
+- [Planning meetings](planning-meetings/): plan each Sunday's talks, music and contributors.
 
 More are on the way.
 
