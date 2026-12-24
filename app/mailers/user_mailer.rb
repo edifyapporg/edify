@@ -1,4 +1,22 @@
 class UserMailer < ApplicationMailer
+  def access_request_approved_notification
+    @notification = params[:notification]
+    mail(
+      to: params[:recipient].email,
+      subject: @notification.subject,
+      template_name: "unit_access_notification",
+    )
+  end
+
+  def access_request_rejected_notification
+    @notification = params[:notification]
+    mail(
+      to: params[:recipient].email,
+      subject: @notification.subject,
+      template_name: "unit_access_notification",
+    )
+  end
+
   def incomplete_meeting_notification
     @notification = params[:notification]
     mail(

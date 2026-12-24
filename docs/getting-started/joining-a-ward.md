@@ -14,8 +14,12 @@ When your ward already uses Edify, you ask for access, and a member of the bisho
 2. Sign in and choose **Assign my Ward Unit**, then **My ward already uses Edify**.
 3. Start typing your ward's name and choose it from the list, then choose **Submit Request**.
 
-Edify sends your request to your ward's bishopric. Until one of them approves it, Edify shows that your request is
-pending. Once it's approved, your ward's pages appear the next time you open Edify.
+Edify sends your request to your ward's bishopric, and shows that it's pending until one of them answers. Edify
+emails you either way:
+
+- **Approved:** your ward's pages appear the next time you open Edify.
+- **Not approved:** Edify says so when you sign in. If you think that's a mistake, talk with a member of your bishopric,
+  then ask again or set up a new ward.
 
 ### If Edify can't find your email
 

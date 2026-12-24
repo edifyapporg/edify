@@ -97,6 +97,43 @@ describe "Onboard a new user" do
     end
   end
 
+  context "when the user's request was rejected" do
+    let(:requester) { users(:unassigned) }
+    let(:unit) { requester.access_request.unit }
+
+    before do
+      requester.access_request.update!(rejected_at: Time.current, rejected_by: users(:sunny_bishopric).id)
+    end
+
+    scenario "the user sees that the request wasn't approved and asks again" do
+      requester.update!(email: unit.members.last.email)
+      login_as requester, scope: :user
+      visit root_path
+
+      expect(page).to have_text("Your request to join #{unit.name} wasn't approved")
+      click_link "Assign my Ward Unit"
+      click_link "My ward already uses Edify"
+      fill_in :access_request_unit_name, with: unit.name
+      expect { click_button "Submit Request" }.not_to change(AccessRequest, :count)
+
+      expect(page).to have_text("Your request for access to #{unit.name} is pending")
+      expect(requester.reload.access_request).to be_pending
+    end
+
+    scenario "the user sets up a ward instead, and the rejected request goes away" do
+      login_as requester, scope: :user
+      navigate_to_onboard_page
+      click_link "I need to set up my ward"
+      fill_in :unit_name, with: "Fountain Valley Ward"
+      click_button "Create Ward"
+
+      expect(page).to have_text("Fountain Valley Ward")
+      requester.reload
+      expect(requester.unit.name).to eq("Fountain Valley Ward")
+      expect(requester.access_request).to be_nil
+    end
+  end
+
   def navigate_to_onboard_page
     visit root_path
     click_link "Assign my Ward Unit"

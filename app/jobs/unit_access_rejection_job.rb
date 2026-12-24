@@ -3,5 +3,6 @@ class UnitAccessRejectionJob < ::ApplicationJob
 
   def perform(unit:, user:)
     ::UnitAccessRejectionNotification.with(user: user).deliver(unit.users.approvers)
+    ::AccessRequestRejectedNotification.with(unit: unit).deliver(user)
   end
 end

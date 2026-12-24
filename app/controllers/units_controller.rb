@@ -16,6 +16,8 @@ class UnitsController < ApplicationController
     @unit.users << current_user
 
     if @unit.save
+      # A user who sets up a ward after a rejected request no longer needs that request.
+      current_user.access_request&.destroy!
       redirect_to root_path
     else
       render :new, status: :unprocessable_content

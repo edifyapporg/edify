@@ -5,6 +5,11 @@
     </div>
   </div>
 <% elsif user_needs_onboarding? %>
+  <% if current_user.access_request&.rejected? %>
+    <div class="alert alert-warning mt-md-4 mt-2 text-center">
+      <%= t("views.home.index.access_rejected", unit_name: current_user.access_request.unit_name) %>
+    </div>
+  <% end %>
   <div class="row">
     <h5 class="mt-md-4 mt-2 text-center">
       <strong>Looks like you aren't yet assigned to a Ward unit. Let's take care of that now.</strong>

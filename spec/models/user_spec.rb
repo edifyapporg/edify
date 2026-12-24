@@ -121,4 +121,26 @@ describe ::User do
       expect(users(:unassigned).api_write_access?).to be(false)
     end
   end
+
+  describe "#needs_onboarding?" do
+    let(:requester) { users(:unassigned) }
+
+    it "is true for a user with no ward and no request" do
+      expect(users(:new_unit).needs_onboarding?).to be(true)
+    end
+
+    it "is false while the user's request waits for an answer" do
+      expect(requester.needs_onboarding?).to be(false)
+    end
+
+    it "is true again once the user's request is rejected, so the user can ask again" do
+      requester.access_request.update!(rejected_at: Time.current, rejected_by: users(:sunny_bishopric).id)
+
+      expect(requester.needs_onboarding?).to be(true)
+    end
+
+    it "is false for a user in a ward" do
+      expect(users(:sunny_bishopric).needs_onboarding?).to be(false)
+    end
+  end
 end
