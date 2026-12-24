@@ -15,7 +15,8 @@ clients can rely on one shape and reviewers have something to check against.
   member privacy and AI tools (#369). Refer to the Handbook only generally and link its main page
   (`EdifyConfig.general_handbook_url`): never quote it or cite section numbers, which change without notice.
 - The user, and from the user the unit, come **only from the token**. No endpoint or tool takes a `unit_id`; tests
-  check that one supplied is ignored (API) or refused (MCP).
+  check that one supplied is ignored (API) or refused (MCP). The one exception is the site admins' MCP tools that
+  answer across wards, which still take no `unit_id` (see "Admin tools").
 - Every action is authorized with Pundit (`verify_authorized`), using the same policy the web UI uses for the same
   data. A role sees through the API exactly what it sees in the UI.
 - Every token has the `read` scope, which read endpoints require. Write endpoints and MCP write tools also require
@@ -134,7 +135,7 @@ so both front ends always agree.
   and music history are allowed. A band narrows an adult's age to a decade, which leaders already know of their own
   ward, and no further (#519). The user fields are a meeting's `scheduler`, the leader responsible for finding its
   speakers, and a member's `paused_by`, the leader who paused the member's invitations: each a name or `null`, never
-  an id or record.
+  an id or record. Site admins' tools that answer across wards may return much less (see "Admin tools").
 - The specs in `spec/serializers/` pin each serializer's exact output. Adding a field means changing its
   spec too, deliberately.
 
@@ -224,6 +225,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `plan_meetings` (write) | no endpoint yet | bishopric, clerk, music |
 | `list_announcements` | no endpoint yet | site admin only (listed only for admins) |
 | `add_announcement` (write) | no endpoint yet | site admin only (listed only for admins) |
+| `list_units` | no endpoint yet | site admin only (listed only for admins) |
 
 Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write scope and the role, and parses the date
 before running the write. `update_talk` empties a topic or purpose with `""`, while `set_songs` removes a type's songs
@@ -240,6 +242,24 @@ on the page, ignoring case, is refused, so a repeated call adds nothing.
 `list_announcements` (`AnnouncementPolicy#index?`) lists the page's entries newest first, up to `limit` (1-100,
 default 20), as `{ "limit": 20, "announcements": [ ... ] }` with the same serializer, so the assistant can check what
 is already there before adding one; `add_announcement`'s description tells it to.
+
+**Admin tools that answer across wards.** Every other tool answers for the token's own ward. A site admin's tool may
+answer for every ward, to show which ones need help, under stricter rules:
+
+- It returns only ward names, counts, dates and statuses. The one person it may name is the requester on an access
+  request, since a request can't be recognized without one.
+- It never returns members' names, talks, notes, contact details or email addresses, or text that could hold them,
+  such as an import's `logs`.
+- It has its own serializer, never one that leaders' tools use, so a field added for leaders can't reach it.
+- It only reads. Before adding one that looks up users' accounts or changes anything in another ward, add a separate
+  token scope for admin access, so a site admin chooses which connections get it.
+
+`list_units` (`Units::Overview`, `UnitPolicy#index?`) lists every ward as
+`{ "limit": 100, "total": 2, "units": [ ... ] }`, up to `limit` (1-500, default 100), with `total` counting them all.
+Each ward (`UnitOverviewSerializer`) has its `name`, `flags`, `users_by_role` (every role, and `no_role`),
+`member_count` (members in the last import, or all of them if there has been none), `last_imported_on` and
+`future_meeting_count`. `flags` names what may be wrong: `no_bishopric`, `never_imported` or `nothing_planned`. Wards
+with a flag come first, so `limit` cuts off the ones that need help last.
 
 **Planning the coming Sundays.** `plan_meetings` (`Meetings::Plan`) creates a meeting on every Sunday from `from` to
 `to` that has none yet, up to 26 Sundays, each of `meeting_type` unless `exceptions` gives that Sunday its own. Edify

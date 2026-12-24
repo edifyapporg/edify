@@ -1,4 +1,9 @@
 class UnitPolicy < ApplicationPolicy
+  # For the admin-only list_units MCP tool, which lists every ward.
+  def index?
+    user.admin?
+  end
+
   def new?
     user.needs_onboarding?
   end
