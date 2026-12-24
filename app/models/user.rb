@@ -103,8 +103,10 @@ class User < ApplicationRecord
     meeting_editor?
   end
 
+  # Whether the user still has to set up a ward or ask to join one: not in a ward, and with no request waiting for an
+  # answer. A rejected request doesn't count, so the user can ask again or set up a ward.
   def needs_onboarding?
-    unit_id.nil? && access_request.nil?
+    unit_id.nil? && (access_request.nil? || access_request.rejected?)
   end
 
   # devise-two-factor's name for whether sign-in needs an authenticator-app code.

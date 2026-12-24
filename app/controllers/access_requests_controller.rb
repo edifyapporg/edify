@@ -17,6 +17,7 @@ class AccessRequestsController < ApplicationController
 
     if @unit.present?
       if @unit.members.exists?(["email ilike ?", current_user.email])
+        discard_rejected_request
         @unit.access_requests.create(user: current_user)
         ::UnitAccessRequestJob.perform_later(unit: @unit, user: current_user)
 
@@ -64,6 +65,12 @@ class AccessRequestsController < ApplicationController
   end
 
   private
+
+  # A user whose request was rejected may ask again, of the same ward or another. A user has one request, so the
+  # rejected one goes first.
+  def discard_rejected_request
+    current_user.access_request&.destroy!
+  end
 
   def authorize_access_request
     authorize @access_request

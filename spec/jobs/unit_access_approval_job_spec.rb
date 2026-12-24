@@ -4,25 +4,30 @@ RSpec.describe UnitAccessApprovalJob, type: :job do
   subject { described_class.new }
 
   let(:unit) { units(:sunny_hills) }
-  let(:user) { users(:sunny_bishopric) }
+  let(:requester) { users(:unassigned) }
 
   it "enqueues the job" do
-    expect { described_class.perform_later(unit: unit, user: user) }.to have_enqueued_job(described_class)
+    expect { described_class.perform_later(unit: unit, user: requester) }.to have_enqueued_job(described_class)
   end
 
   describe "#perform" do
-    it "creates notifications for each approver" do
+    it "creates a notification for each approver and one for the requester" do
       expect do
-        subject.perform(unit: unit, user: user)
-      end.to change(Noticed::Notification, :count).by(unit.users.approvers.count)
+        subject.perform(unit: unit, user: requester)
+      end.to change(Noticed::Notification, :count).by(unit.users.approvers.count + 1)
     end
 
-    it "delivers to the correct recipients" do
-      subject.perform(unit: unit, user: user)
+    it "tells the approvers about the requester" do
+      subject.perform(unit: unit, user: requester)
 
-      approver_ids = unit.users.approvers.pluck(:id)
-      recipient_ids = Noticed::Notification.last(approver_ids.size).map(&:recipient_id)
-      expect(recipient_ids).to match_array(approver_ids)
+      recipient_ids = UnitAccessApprovalNotification.last.notifications.map(&:recipient_id)
+      expect(recipient_ids).to match_array(unit.users.approvers.pluck(:id))
+    end
+
+    it "tells the requester about the ward" do
+      subject.perform(unit: unit, user: requester)
+
+      expect(AccessRequestApprovedNotification.last.notifications.map(&:recipient)).to eq([requester])
     end
   end
 end

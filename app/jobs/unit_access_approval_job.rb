@@ -3,5 +3,6 @@ class UnitAccessApprovalJob < ::ApplicationJob
 
   def perform(unit:, user:)
     ::UnitAccessApprovalNotification.with(user: user).deliver(unit.users.approvers)
+    ::AccessRequestApprovedNotification.with(unit: unit).deliver(user)
   end
 end

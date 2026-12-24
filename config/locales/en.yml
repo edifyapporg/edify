@@ -90,6 +90,14 @@ en:
     meeting:
       date_not_unique: "has been taken; a meeting already exists for this date"
   notifiers:
+    access_request_approved_notification:
+      notification:
+        message: "Your request to join %{unit_name} in Edify was approved. Sign in to start using it."
+        subject: "You've joined %{unit_name} in Edify"
+    access_request_rejected_notification:
+      notification:
+        message: "Your request to join %{unit_name} in Edify wasn't approved. If you think that's a mistake, talk with a member of your bishopric. You can ask again, or set up a new ward, from Edify."
+        subject: "Your request to join %{unit_name} in Edify"
     incomplete_meeting_notification:
       notification:
         message:
@@ -126,7 +134,8 @@ en:
   views:
     home:
       index:
-        access_pending: "Your request for access to %{unit_name} is pending. You will receive a notification when access is approved."
+        access_pending: "Your request for access to %{unit_name} is pending. Edify will let you know when your bishopric responds."
+        access_rejected: "Your request to join %{unit_name} wasn't approved. If you think that's a mistake, talk with a member of your bishopric, then ask again or set up a new ward."
     meetings:
       row:
         planned_elsewhere:
