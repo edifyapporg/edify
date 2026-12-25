@@ -121,6 +121,10 @@ en:
       notification:
         message: "A new user has signed up for Edify."
         subject: "New user for Edify"
+    setup_reminder_notification:
+      notification:
+        message: "%{unit_name} is set up in Edify, but its members haven't been imported yet. Once they are, you can pick speakers by name and see when each last spoke. You'll need a computer and access to your ward's member list in LCR."
+        subject: "Next step for %{unit_name} in Edify: import your members"
     unit_access_approval_notification:
       notification:
         message: "%{user_name} was approved for access to your ward in Edify."

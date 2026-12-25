@@ -1,4 +1,6 @@
 class UserMailer < ApplicationMailer
+  helper DocsHelper
+
   def access_request_approved_notification
     @notification = params[:notification]
     mail(
@@ -42,6 +44,14 @@ class UserMailer < ApplicationMailer
   end
 
   def new_user_notification
+    @notification = params[:notification]
+    mail(
+      to: params[:recipient].email,
+      subject: @notification.subject,
+    )
+  end
+
+  def setup_reminder_notification
     @notification = params[:notification]
     mail(
       to: params[:recipient].email,

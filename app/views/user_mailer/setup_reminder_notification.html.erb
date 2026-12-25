@@ -1,0 +1,4 @@
+<p><%= @notification.message %></p>
+<p><%= link_to "Import your members", @notification.url %></p>
+<p>The help site shows how, step by step: <%= link_to "Importing members", docs_url("getting-started/importing-members") %>.</p>
+<p>If you get stuck, write to <%= mail_to "support@edifyapp.org" %>. Edify won't send this reminder again.</p>
