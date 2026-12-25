@@ -27,6 +27,8 @@ see them.
   **Text invitation**.
 - **Any message for a planned talk:** on the [Talks page](../../members/speaking-history/#the-talks-page), choose
   **Message** on an upcoming talk, then the text or email you want.
+
+  {% include screenshot.html src="notifications/message-menu.webp" alt="A youth speaker's upcoming talk on the Talks page, with the Message menu open: a text or an email for the invitation, preparation guidance or reminder." %}
 - **A quick reminder:** on a meeting's page, the paper airplane beside an upcoming speaker's name opens a reminder email.
 
 A talk only offers messages when it's [linked to a member](../../members/speaking-history/), since that's where the

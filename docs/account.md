@@ -11,6 +11,8 @@ To change your account, open the account menu (your picture, at the top right) a
 
 Under **Preferences**, change your full name and choose **Save Changes**.
 
+{% include screenshot.html src="account/settings.webp" alt="Settings, open at Preferences: the Full name field with Save Changes, and the Notification Preferences switch. The menu on the left also lists Avatar, Password, Connected Apps and API Tokens." %}
+
 Your name is how other leaders see you in Edify, such as a meeting's scheduler. Texts you send speakers from Edify use
 your last name, as in "this is Brother Smith from the bishopric," so keep your full name filled in. See
 [Inviting and reminding speakers](../notifications/speaker-messages/#who-its-from).
@@ -31,6 +33,8 @@ The change takes effect when you open the link. Until then, you still sign in wi
 **Password** page shows the change waiting to be confirmed. Choose **Cancel this change** there if you typed the wrong
 address or changed your mind; the link then stops working. If the link doesn't arrive, check the new address for
 typos and spam filtering, cancel, and try again.
+
+{% include screenshot.html src="account/password.webp" alt="The Password page: the address you sign in with, a notice that a new address is waiting to be confirmed with a Cancel this change button, the Change Email and Change Password forms, and Deactivate my account." %}
 
 If you get an email about a change you didn't make, someone may know your password. Sign in, cancel the change, and
 [change your password](#your-password).
