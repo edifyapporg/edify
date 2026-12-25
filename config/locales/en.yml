@@ -55,6 +55,8 @@ en:
     registrations_controller:
       flash:
         turnstile_unauthorized: "Unauthorized"
+    settings_controller:
+      email_change_cancelled: "The email change was cancelled. You still sign in with your current address."
     sign_in_codes:
       expired: "Your sign-in timed out. Enter your email address and password again."
       invalid_code: "That code didn't work. Check your authenticator app and try again."

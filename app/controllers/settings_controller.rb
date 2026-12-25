@@ -22,6 +22,16 @@ class SettingsController < ApplicationController
     redirect_to request.referrer, notice: message, status: :see_other
   end
 
+  # PUT /settings/cancel_email_change
+  #
+  # Drops a new email address that hasn't been confirmed, so its confirmation link stops working.
+  def cancel_email_change
+    current_user.update!(unconfirmed_email: nil, confirmation_token: nil) if current_user.pending_reconfirmation?
+
+    redirect_to settings_password_path, notice: t("controllers.settings_controller.email_change_cancelled"),
+                                        status: :see_other
+  end
+
   # DELETE /settings/remove_avatar
   def remove_avatar
     current_user.avatar.purge if current_user.avatar.attached?
@@ -39,7 +49,6 @@ class SettingsController < ApplicationController
     params
       .expect(
         user: [:avatar,
-               :email,
                :name,
                :notification_preference_email]
       )

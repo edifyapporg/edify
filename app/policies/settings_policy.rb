@@ -15,6 +15,10 @@ class SettingsPolicy < ApplicationPolicy
     preferences?
   end
 
+  def cancel_email_change?
+    preferences?
+  end
+
   def remove_avatar?
     preferences?
   end

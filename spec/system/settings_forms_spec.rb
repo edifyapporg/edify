@@ -42,14 +42,21 @@ describe "Settings forms submitted through Turbo", :js do
   end
 
   describe "email address" do
-    it "saves the new address" do
+    it "asks for the password, then waits for the new address to be confirmed" do
       visit settings_password_path
-      fill_in "Email Address", with: "new-address@example.com"
-      within(find_field("Email Address").ancestor("form")) { click_button "Save Changes" }
+      within("#change_email_form") do
+        fill_in "New email address", with: "new-address@example.com"
+        fill_in "Current password", with: "password"
+        click_button "Change Email"
+      end
 
-      expect_form_reloaded("user_email")
       expect(page).to have_current_path(settings_password_path)
-      expect(user.reload.email).to eq("new-address@example.com")
+      expect(page).to have_text("Waiting for you to confirm new-address@example.com")
+      expect(user.reload.unconfirmed_email).to eq("new-address@example.com")
+
+      click_button "Cancel this change"
+      expect(page).to have_text("The email change was cancelled")
+      expect(page).to have_no_css("#pending_email_change")
     end
   end
 

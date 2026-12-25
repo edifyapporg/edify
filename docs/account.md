@@ -24,8 +24,16 @@ and beside the imports you start. **Remove avatar** goes back to the default.
 
 ## Your email address
 
-Under **Password**, enter a new address in **Change Email** and choose **Save Changes**. You sign in with the new address
-from then on.
+Under **Password**, enter the new address and your current password in **Change Email**, then choose **Change Email**.
+Edify emails a confirmation link to the new address, and lets your current address know about the change.
+
+The change takes effect when you open the link. Until then, you still sign in with your current address, and the
+**Password** page shows the change waiting to be confirmed. Choose **Cancel this change** there if you typed the wrong
+address or changed your mind; the link then stops working. If the link doesn't arrive, check the new address for
+typos and spam filtering, cancel, and try again.
+
+If you get an email about a change you didn't make, someone may know your password. Sign in, cancel the change, and
+[change your password](#your-password).
 
 Use the email address on your membership record. That's how Edify finds you on your ward's member list when you
 [ask to join a ward](../getting-started/joining-a-ward/).

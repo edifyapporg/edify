@@ -46,7 +46,7 @@ describe "Onboard a new user" do
     end
 
     context "when the user is on the existing ward roster" do
-      before { new_unit_user.update(email: existing_unit.members.last.email) }
+      before { new_unit_user.tap(&:skip_reconfirmation!).update!(email: existing_unit.members.last.email) }
 
       scenario "the user requests access to an existing ward unit" do
         login_as new_unit_user, scope: :user
@@ -71,7 +71,7 @@ describe "Onboard a new user" do
 
     context "when the user is on the existing ward roster but email case is inconsistent" do
       before do
-        new_unit_user.update(email: existing_unit.members.last.email)
+        new_unit_user.tap(&:skip_reconfirmation!).update!(email: existing_unit.members.last.email)
         existing_unit.members.last.update(email: existing_unit.members.last.email.upcase)
       end
 
@@ -106,7 +106,7 @@ describe "Onboard a new user" do
     end
 
     scenario "the user sees that the request wasn't approved and asks again" do
-      requester.update!(email: unit.members.last.email)
+      requester.tap(&:skip_reconfirmation!).update!(email: unit.members.last.email)
       login_as requester, scope: :user
       visit root_path
 

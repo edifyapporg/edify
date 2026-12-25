@@ -1,5 +1,18 @@
-<p>Welcome <%= @resource.first_name %>!</p>
+<% if @resource.pending_reconfirmation? %>
+  <p>Hello <%= @resource.first_name %>!</p>
 
-<p>You can confirm your account by clicking the link below:</p>
+  <p>
+    Someone asked to change the email address for an Edify account to this one. If it was you, confirm this address
+    to finish the change. Until you do, the account keeps its current address.
+  </p>
 
-<p><%= link_to "Confirm my account", confirmation_url(@resource, confirmation_token: @token) %></p>
+  <p><%= link_to "Confirm my new email address", confirmation_url(@resource, confirmation_token: @token) %></p>
+
+  <p>If you didn't ask for this, you can ignore this email. Nothing changes unless the link is used.</p>
+<% else %>
+  <p>Welcome <%= @resource.first_name %>!</p>
+
+  <p>You can confirm your account by clicking the link below:</p>
+
+  <p><%= link_to "Confirm my account", confirmation_url(@resource, confirmation_token: @token) %></p>
+<% end %>
