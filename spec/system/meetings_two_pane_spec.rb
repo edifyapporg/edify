@@ -36,6 +36,26 @@ describe "The meetings list beside a meeting", :js do
     page.has_css?("##{dom_id(record)}[aria-current]")
   end
 
+  # Holds back every request for the meeting's page while the block runs, as a slow network does.
+  def while_loading(record)
+    asked = Queue.new
+    sent = Queue.new
+    allow(MeetingsController).to receive(:new).and_wrap_original do |new|
+      new.call.tap do |controller|
+        allow(controller).to receive(:show).and_wrap_original do |show|
+          if controller.params[:id] == record.id.to_s
+            asked << true
+            sent.pop(timeout: 10)
+          end
+          show.call
+        end
+      end
+    end
+    yield(-> { asked.pop(timeout: 5) || raise("The meeting wasn't asked for") })
+  ensure
+    sent.close
+  end
+
   # The narrowest screen with the list beside the meeting, a wider one, and a phone. The list hides what runs off a row.
   # The width is emulated, since Chrome's window can't be made as narrow as a phone.
   [992, 1200, 390].each do |width|
@@ -67,6 +87,29 @@ describe "The meetings list beside a meeting", :js do
     expect(page).to have_css("##{dom_id(later)}[aria-current]")
     expect(page).to have_no_css("##{dom_id(meeting)}[aria-current]")
     expect(same_page?).to be(true)
+  end
+
+  it "opens a meeting clicked while the list's first one is still loading, and keeps it once that one arrives" do
+    while_loading(meeting) do |wait_until_asked|
+      visit meetings_path
+      wait_until_asked.call
+
+      find("##{dom_id(later)}").click
+
+      expect(page).to have_css("#meeting_pane ##{dom_id(later, :page)}")
+      expect(page).to have_current_path(meeting_path(later))
+      expect(page).to have_css("##{dom_id(later)}[aria-current]")
+    end
+
+    # Long enough for the first meeting to arrive.
+    sleep 0.5
+    expect(page).to have_css("#meeting_pane ##{dom_id(later, :page)}")
+
+    page.go_back
+
+    expect(page).to have_current_path(meetings_path)
+    expect(page).to have_css("#meeting_pane ##{dom_id(meeting, :page)}")
+    expect(page).to have_css("##{dom_id(meeting)}[aria-current]")
   end
 
   it "steps to the earlier and later meetings in the pane, the selected row following" do
