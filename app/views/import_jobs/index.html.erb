@@ -1,12 +1,16 @@
+<% no_imports = current_unit.import_jobs.none? %>
 <div class="row">
   <div class="col-md">
     <h2 class="mt-md-4 mt-2"><strong><%= "#{current_unit.name} Imports" %></strong></h2>
   </div>
   <div class="col-md text-end">
-    <%= link_to fa_icon("plus", text: " Import Members"),
-                new_import_job_path,
-                class: "btn btn-primary mt-4"
-    %>
+    <%# With no imports yet, the message below has the button. %>
+    <% unless no_imports %>
+      <%= link_to fa_icon("plus", text: " Import Members"),
+                  new_import_job_path,
+                  class: "btn btn-primary mt-4"
+      %>
+    <% end %>
   </div>
 </div>
 
@@ -31,6 +35,16 @@
     </thead>
 
     <tbody id="import_jobs">
+    <% if no_imports %>
+      <tr class="empty-state">
+        <td colspan="8" class="text-center py-4">
+          <%= render partial: "shared/empty_state", locals: {
+                message: "Import your members by copying their list from LCR and pasting it into Edify. Each import will show here with its results.",
+                link: link_to("Import Members", new_import_job_path, class: "btn btn-primary"),
+              } %>
+        </td>
+      </tr>
+    <% end %>
     <%= render partial: "import_job", collection: current_unit.import_jobs.most_recent_first %>
     </tbody>
   </table>

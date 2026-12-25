@@ -1,6 +1,16 @@
+<%# Goes by all of the ward's members, so a search that finds no one, or hiding moved members, doesn't look like a new ward. %>
+<% no_members = current_unit.members.none? %>
 <div id="members_and_pager">
   <div id="members">
+    <% if no_members %>
+      <div class="empty-state text-center py-4">
+        <%= render partial: "shared/empty_state", locals: {
+              message: "Copy your ward's member list from LCR to fill this page, so Edify can suggest speakers and show when each last spoke.",
+              link: (link_to("Import Members", new_import_job_path, class: "btn btn-primary") if policy(::ImportJob).new?),
+            } %>
+      </div>
+    <% end %>
     <%= render partial: "member", collection: members %>
   </div>
-  <%= render "shared/pager", pagy: pagy %>
+  <%= render "shared/pager", pagy: pagy unless no_members %>
 </div>
