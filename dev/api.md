@@ -122,6 +122,9 @@ Write endpoints and MCP write tools (#324) all work the same way:
   line has the tool, the user, the client and the tool's arguments (`import_meetings` logs only its dates). Rails' own
   "Parameters:" line for `/mcp` shows the JSON-RPC method and the tool's name, with `params.arguments` filtered, and
   `McpController` turns off parameter wrapping so the body isn't logged a second time under `mcp`.
+- **Parameters aren't logged.** `config/initializers/filter_parameter_logging.rb` filters the parameters that carry
+  member information, in the logs and in Scout's error reports. An endpoint that takes such information under a new
+  top-level name must add the name there and to `spec/requests/member_information_logging_spec.rb`.
 - **Shared pieces:** `ApiWrite::Result` carries a write's answer or refusal (with its code: `invalid_request`,
   `not_found` or `conflict`), `ApiWrite.change` builds each entry in `changes`, `ApiWrite.log` writes the log line,
   and API controllers answer a refusal with `render_refusal`. The write itself lives in one object under `app/utils/` (such as
