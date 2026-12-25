@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_060716) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_080000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -107,6 +107,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_060716) do
     t.datetime "updated_at", null: false
     t.index ["token_digest"], name: "index_api_tokens_on_token_digest", unique: true
     t.index ["user_id"], name: "index_api_tokens_on_user_id"
+  end
+
+  create_table "failed_access_requests", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "unit_id"
+    t.string "reason", null: false
+    t.datetime "created_at", null: false
+    t.index ["created_at"], name: "index_failed_access_requests_on_created_at"
+    t.index ["unit_id"], name: "index_failed_access_requests_on_unit_id"
+    t.index ["user_id"], name: "index_failed_access_requests_on_user_id"
   end
 
   create_table "friendly_id_slugs", force: :cascade do |t|
@@ -491,6 +501,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_060716) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "api_tokens", "users"
+  add_foreign_key "failed_access_requests", "units", on_delete: :nullify
+  add_foreign_key "failed_access_requests", "users", on_delete: :cascade
   add_foreign_key "household_members", "households"
   add_foreign_key "household_members", "members"
   add_foreign_key "households", "units"
