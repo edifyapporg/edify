@@ -12,6 +12,7 @@ class UnitOverviewSerializer
       member_count: row.member_count,
       last_imported_on: row.last_imported_on&.iso8601,
       future_meeting_count: row.future_meeting_count,
+      last_active_on: row.last_active_on&.iso8601,
     }
   end
 end

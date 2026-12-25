@@ -255,8 +255,10 @@ answer for every ward, to show which ones need help, under stricter rules:
 `{ "limit": 100, "total": 2, "units": [ ... ] }`, up to `limit` (1-500, default 100), with `total` counting them all.
 Each ward (`UnitOverviewSerializer`) has its `name`, `created_on` (when it was set up in Edify, to tell a new ward from
 a stuck one), `flags`, `users_by_role` (every role, and `no_role`),
-`member_count` (members in the last import, or all of them if there has been none), `last_imported_on` and
-`future_meeting_count`. `flags` names what may be wrong: `no_bishopric`, `never_imported` or `nothing_planned`. Wards
+`member_count` (members in the last import, or all of them if there has been none), `last_imported_on`,
+`future_meeting_count` and `last_active_on`. The last is the latest of when any of its users viewed the meetings list
+and when any of its meetings changed, or null. It is an estimate: sign-ins aren't recorded, views are known only since
+December 23, 2026, and a view while impersonating a leader counts. `flags` names what may be wrong: `no_bishopric`, `never_imported` or `nothing_planned`. Wards
 with a flag come first, so `limit` cuts off the ones that need help last.
 
 `list_access_requests` (`AccessRequests::Pending`, `AccessRequestPolicy#index?`) lists the requests to join any ward

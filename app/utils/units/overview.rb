@@ -11,9 +11,10 @@ module Units
     FLAGS = %w[no_bishopric never_imported nothing_planned].freeze
 
     # One ward. `created_on` is when it was set up in Edify, which tells a new ward from a stuck one. `users_by_role`
-    # has a count for every role, and `no_role` for users in the ward without one.
+    # has a count for every role, and `no_role` for users in the ward without one. `last_active_on` is the last sign
+    # that anyone used the ward (nil if none), an estimate, since sign-ins aren't recorded.
     Row = ::Data.define(:name, :created_on, :users_by_role, :member_count, :last_imported_on,
-                        :future_meeting_count) do
+                        :future_meeting_count, :last_active_on) do
       # @return [Array<String>] the FLAGS that apply
       def flags
         raised = {
@@ -39,7 +40,8 @@ module Units
         users_by_role: users_by_role(unit),
         member_count: member_counts.fetch(unit.id, 0),
         last_imported_on: unit.last_synced_on,
-        future_meeting_count: future_meeting_counts.fetch(unit.id, 0)
+        future_meeting_count: future_meeting_counts.fetch(unit.id, 0),
+        last_active_on: [last_views[unit.id], last_meeting_changes[unit.id]].compact.max&.to_date
       )
     end
 
@@ -64,6 +66,16 @@ module Units
 
     def future_meeting_counts
       @future_meeting_counts ||= ::Meeting.future.group(:unit_id).count
+    end
+
+    # When any of each ward's users last viewed the meetings list.
+    def last_views
+      @last_views ||= ::User.where.not(unit_id: nil).group(:unit_id).maximum(:meetings_list_last_viewed_at)
+    end
+
+    # When any of each ward's meetings last changed. Changing a talk or song touches its meeting.
+    def last_meeting_changes
+      @last_meeting_changes ||= ::Meeting.group(:unit_id).maximum(:updated_at)
     end
   end
 end
