@@ -65,6 +65,24 @@ describe "A meeting's page", :js do
     end
   end
 
+  # The name's column takes more of the row where the list sits beside the meeting (992 px) and leaves the row less room.
+  [768, 992, 1200].each do |width|
+    it "keeps a long speaker name on one line on a screen #{width} px wide" do
+      members(:predovic_mohamed).update!(name: "Robinson, Mackenzie")
+      talk = meeting.talks.create!(speaker_name: "Robinson, Mackenzie", topic: "Finding peace through the Savior")
+      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: 844,
+                                                                            deviceScaleFactor: 1, mobile: false)
+      visit meeting_path(meeting)
+
+      name = find("[data-id='#{talk.id}'] .fw-medium", text: "Robinson, Mackenzie")
+      expect(name).to have_css("a[aria-label='Visit member page']")
+      lines = name.evaluate_script("this.clientHeight / parseFloat(getComputedStyle(this).lineHeight)")
+      expect(lines).to be_within(0.2).of(1)
+    ensure
+      page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+    end
+  end
+
   context "with a talk" do
     let!(:talk) { meeting.talks.create!(speaker_name: "Smith, Jane", topic: "Gratitude") }
 
