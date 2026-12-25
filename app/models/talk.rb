@@ -19,7 +19,9 @@ class Talk < ApplicationRecord
   belongs_to :meeting, touch: true
   belongs_to :member, optional: true
   has_one :unit, through: :meeting
-  acts_as_list scope: :meeting
+  # Moving a talk leaves alone the updated_at of the talks that shift around it, so only the talk moved flashes on the
+  # meeting's page (MeetingsHelper#changed_row_data).
+  acts_as_list scope: :meeting, touch_on_update: false
 
   include RefreshesMeetingPages
 
