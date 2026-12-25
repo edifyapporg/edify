@@ -227,6 +227,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `add_announcement` (write) | no endpoint yet | site admin only (listed only for admins) |
 | `list_units` | no endpoint yet | site admin only (listed only for admins) |
 | `list_access_requests` | no endpoint yet | site admin only (listed only for admins) |
+| `list_import_jobs` | no endpoint yet | site admin only (listed only for admins) |
 
 Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write scope and the role, and parses the date
 before running the write. `update_talk` empties a topic or purpose with `""`, while `set_songs` removes a type's songs
@@ -250,7 +251,7 @@ answer for every ward, to show which ones need help, under stricter rules:
 - It returns only ward names, counts, dates and statuses. The one person it may name is the requester on an access
   request, since a request can't be recognized without one.
 - It never returns members' names, talks, notes, contact details or email addresses, or text that could hold them,
-  such as an import's `logs`.
+  such as an import's `logs` and `error_message`.
 - It has its own serializer, never one that leaders' tools use, so a field added for leaders can't reach it.
 - It only reads. Before adding one that looks up users' accounts or changes anything in another ward, add a separate
   token scope for admin access, so a site admin chooses which connections get it.
@@ -268,6 +269,14 @@ that have been neither approved nor rejected, as `{ "limit": 100, "total": 1, "a
 `limit` and `total` as for `list_units`. Each request (`PendingAccessRequestSerializer`) has its `unit_name`,
 `requester_name`, `requested_on`, `days_waiting` and `has_approver`: whether the ward has a bishopric user, since only
 they are told of a request and can answer it. Requests nobody can answer come first, then the longest waiting.
+
+`list_import_jobs` (`ImportJobPolicy#index_every_unit?`, since `index?` is a ward's own Imports page) lists every ward's
+membership imports, newest first, as `{ "outcome": null, "limit": 50, "total": 2, "import_jobs": [ ... ] }`, with
+`limit` from 1 to 200. `outcome` narrows them to `failed` or `unfinished` (waiting, running, or stopped partway), and
+`total` counts those that match. Each import (`ImportJobOverviewSerializer`) has its `unit_name`, `kind`, `status`,
+`row_count`, `succeeded_count`, `failed_count`, `ignored_count`, `created_at`, `started_at` and `elapsed_seconds`. An
+import with any row that couldn't be saved is `failed`, though the rest were saved. The reason for a failure is left
+out, since it holds the member's details.
 
 **Planning the coming Sundays.** `plan_meetings` (`Meetings::Plan`) creates a meeting on every Sunday from `from` to
 `to` that has none yet, up to 26 Sundays, each of `meeting_type` unless `exceptions` gives that Sunday its own. Edify

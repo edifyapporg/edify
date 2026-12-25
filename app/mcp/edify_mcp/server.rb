@@ -33,6 +33,7 @@ module EdifyMcp
       Tools::AddAnnouncement,
       Tools::ListUnits,
       Tools::ListAccessRequests,
+      Tools::ListImportJobs,
     ].freeze
 
     INSTRUCTIONS = <<~TEXT.squish.freeze

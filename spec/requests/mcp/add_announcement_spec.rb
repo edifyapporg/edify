@@ -28,7 +28,8 @@ RSpec.describe "MCP add_announcement" do
 
   it "is listed for an admin, with the other admin tools, after the leaders' tools" do
     names = listed_tool_names
-    expect(names.last(4)).to eq(%w[list_announcements add_announcement list_units list_access_requests])
+    expect(names.last(5)).to eq(%w[list_announcements add_announcement list_units list_access_requests
+                                   list_import_jobs])
     expect(names).to include("list_meetings")
   end
 
