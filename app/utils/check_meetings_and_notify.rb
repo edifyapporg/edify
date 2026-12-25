@@ -1,4 +1,7 @@
 class CheckMeetingsAndNotify
+  # How long after its last meeting a ward still gets reminders of Sundays without one.
+  REMINDED_FOR = 4.weeks
+
   def self.perform!(unit)
     new(unit).perform!
   end
@@ -9,13 +12,19 @@ class CheckMeetingsAndNotify
   end
 
   def perform!
-    notify_missing_dates if notifiable_missing_dates.present?
+    notify_missing_dates if plans_in_edify? && notifiable_missing_dates.present?
     notify_incomplete_meetings if notifiable_incomplete_meetings.present?
   end
 
   private
 
   attr_reader :unit, :today
+
+  # Whether the ward has a recent or future meeting. One that has never added a meeting, or has stopped adding them,
+  # would otherwise be reminded every day with no end.
+  def plans_in_edify?
+    unit.meetings.occurring_on_or_after(today - REMINDED_FOR).exists?
+  end
 
   def notify_missing_dates
     ::MissingMeetingsNotification.with(dates: notifiable_missing_dates).deliver(unit.users.meeting_schedulers)

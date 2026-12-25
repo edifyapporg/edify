@@ -33,6 +33,44 @@ describe CheckMeetingsAndNotify do
     end
   end
 
+  context "when the ward may not be planning in Edify" do
+    let(:unit) { Unit.create!(name: "Fountain Valley Ward") }
+    let(:scheduler) { users(:new_unit) }
+
+    before { scheduler.update!(unit: unit, role: :bishopric) }
+
+    # A Wednesday looks only at the coming Sunday, and a Saturday looks four Sundays ahead.
+    { "a Wednesday" => "2022-06-15", "a Saturday" => "2022-06-18" }.each do |day, date|
+      context "when it is #{day}" do
+        let(:test_date) { date }
+
+        def missing_meetings_recipients
+          subject.perform!
+          Noticed::Event.where(type: "MissingMeetingsNotification").flat_map { it.notifications.map(&:recipient) }
+        end
+
+        it "does not remind a ward that has never had a meeting" do
+          expect(missing_meetings_recipients).to be_empty
+        end
+
+        it "does not remind a ward whose last meeting was more than four weeks ago" do
+          unit.meetings.create!(date: Date.current - 29.days, meeting_type: :sacrament_meeting)
+          expect(missing_meetings_recipients).to be_empty
+        end
+
+        it "reminds a ward whose last meeting was four weeks ago" do
+          unit.meetings.create!(date: Date.current - 28.days, meeting_type: :sacrament_meeting)
+          expect(missing_meetings_recipients).to eq([scheduler])
+        end
+
+        it "reminds a ward whose only meeting is still to come" do
+          unit.meetings.create!(date: Date.current + 60.days, meeting_type: :sacrament_meeting)
+          expect(missing_meetings_recipients).to eq([scheduler])
+        end
+      end
+    end
+  end
+
   context "when there are incomplete meetings in the relevant timeframe" do
     let(:test_date) { "2022-04-30" }
     let(:incomplete_meeting) { unit.meetings.find_by(date: "2022-05-15") }
