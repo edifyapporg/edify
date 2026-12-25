@@ -47,6 +47,9 @@ export default class extends Controller {
     if (!row) return
 
     if (this.paneShown) {
+      // The pane on the list's page loads its first meeting lazily, so a phone never fetches it. Until that has loaded,
+      // Turbo ignores a lazy frame's new address, and the click would be lost.
+      document.getElementById(PANE).loading = "eager"
       row.dataset.turboFrame = PANE
       row.dataset.turboAction = "advance"
     } else {
