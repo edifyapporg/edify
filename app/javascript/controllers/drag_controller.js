@@ -1,7 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { fetch } from "@hotwired/turbo"
 import Sortable from "sortablejs"
-import { flash } from "../helpers/flash"
 
 // Drag-to-reorder for a meeting's talks, by each talk's handle. While a talk is dragged, the copy under the pointer or
 // finger is a lifted card (dragClass), and the place it will land is an empty dashed slot (ghostClass); see
@@ -38,12 +37,16 @@ export default class extends Controller {
                 "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content,
             },
         })
-        if (!response.ok || event.newIndex === event.oldIndex) return
+        if (response.ok && event.newIndex !== event.oldIndex) this.flash(event.item.firstElementChild)
+    }
 
-        // Flashed here, as this page skips the refresh. The blank version keeps the next refresh from flashing it again
-        // (changed_rows_controller).
-        const row = event.item.firstElementChild
-        row.dataset.rowVersion = ""
-        flash(row)
+    // The same pale blue, fading out, as highlight_controller's.
+    flash(row) {
+        row.classList.remove("bg-highlight-faded")
+        row.classList.add("bg-primary-subtle")
+        setTimeout(() => {
+            row.classList.remove("bg-primary-subtle")
+            row.classList.add("bg-highlight-faded")
+        }, 500)
     }
 }

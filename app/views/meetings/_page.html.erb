@@ -3,8 +3,7 @@
 <%# A meeting's page, where its talks, music and contributors are planned. Saving a talk, song or contributor here replaces
     this element (see meetings/_page_stream), so the section statuses stay current. The frames
     inside keep the ids of the meetings list's card, which the inline forms and drag to reorder rely on. %>
-<div id="<%= dom_id(meeting, :page) %>" class="d-flex flex-column gap-3 mx-auto w-max-700 pb-4 pb-lg-0"
-     data-controller="changed-rows">
+<div id="<%= dom_id(meeting, :page) %>" class="d-flex flex-column gap-3 mx-auto w-max-700 pb-4 pb-lg-0">
   <%= render "meetings/page/navigation", meeting: meeting %>
   <%= render "meetings/page/header", meeting: meeting %>
 

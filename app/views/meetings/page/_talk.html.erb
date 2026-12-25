@@ -2,7 +2,7 @@
 
 <%# The talk's frame and data-id are the ones the talk's edit form and drag to reorder use. %>
 <%= turbo_frame_tag "meeting_#{talk.meeting_id}_talk_#{talk.id}", data: { id: talk.id } do %>
-  <%= tag.div class: "d-flex align-items-center gap-2 py-1 border-bottom border-light-subtle", data: changed_row_data(talk) do %>
+  <%= tag.div class: "d-flex align-items-center gap-2 py-1 border-bottom border-light-subtle", data: row_flash_data(talk) do %>
     <% if policy(talk).move? %>
       <span class="handle flex-shrink-0 text-body-tertiary" title="Drag to reorder"><i class="bi bi-grip-vertical" aria-hidden="true"></i></span>
     <% end %>

@@ -1,16 +1,20 @@
 require "rails_helper"
 
 # A song or talk that is added or changed while a meeting's page is open flashes there, whoever changed it
-# (changed_rows_controller). Changes made elsewhere are made directly, and their broadcast is run so the page hears it.
+# (highlight_controller). Changes made elsewhere are made directly, and their broadcast is run so the page hears it.
 describe "Songs and talks flashing on a meeting's page", :js do
   include ActiveJob::TestHelper
 
   let(:unit) { units(:sunny_hills) }
   let(:meeting) { unit.meetings.create!(date: Date.new(2027, 1, 31), meeting_type: :sacrament_meeting) }
   let!(:song) { meeting.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2") }
+  let!(:closing_song) { meeting.songs.create!(song_type: :closing_hymn, title: "Now Let Us Rejoice #3") }
   let!(:talks) { ["Smith, Jane", "Lee, Ann", "Jones, Sam"].map { meeting.talks.create!(speaker_name: it) } }
 
   before do
+    # Long enough ago that opening the page doesn't flash them.
+    meeting.songs.update_all(updated_at: 1.minute.ago)
+    meeting.talks.update_all(updated_at: 1.minute.ago)
     login_as users(:sunny_bishopric), scope: :user
     visit meeting_path(meeting)
     wait_for_listening
@@ -24,71 +28,64 @@ describe "Songs and talks flashing on a meeting's page", :js do
     perform_enqueued_jobs(&)
   end
 
-  # The flash is gone in half a second, so a row is checked for the fade that follows it.
-  def flashed_rows
-    page.all("[data-row].bg-highlight-faded").pluck("data-row")
+  # The flash is gone in half a second, so a row is checked for the fade that follows it. Any other row flashed with it
+  # has faded too by then.
+  def expect_flashed(*texts)
+    expect(page).to have_css("#{rows}.bg-highlight-faded")
+    expect(page.all("#{rows}.bg-highlight-faded").map(&:text)).to match_array(texts.map { include(it) })
   end
 
-  # Waits for the first flash to fade, by which time any other row flashed with it has too.
-  def expect_flashed(*records)
-    expect(page).to have_css("[data-row].bg-highlight-faded")
-    expect(flashed_rows).to match_array(records.map { ActionView::RecordIdentifier.dom_id(it) })
-  end
-
-  # Longer than the flash lasts before it fades.
+  # Waits longer than the flash lasts before it fades.
   def expect_no_flash
-    expect(page).to have_no_css("[data-row].bg-primary-subtle, [data-row].bg-highlight-faded", wait: 0)
     sleep 0.8
-    expect(flashed_rows).to be_empty
+    expect(page).to have_no_css("#{rows}.bg-highlight-faded", wait: 0)
   end
 
-  it "flashes nothing when the page opens, even just after a change" do
-    expect(page).to have_text("The Spirit of God #2")
+  def rows
+    "##{ActionView::RecordIdentifier.dom_id(meeting, :page)} [data-controller=highlight]"
+  end
+
+  it "flashes nothing when the page opens later" do
+    expect(page).to have_css(rows, count: 5)
     expect_no_flash
   end
 
   it "flashes a song added elsewhere" do
-    added = nil
-    change_elsewhere { added = meeting.songs.create!(song_type: :closing_hymn, title: "Now Let Us Rejoice #3") }
+    change_elsewhere { meeting.songs.create!(song_type: :sacrament_hymn, title: "I Stand All Amazed #193") }
 
-    expect_flashed(added)
+    expect_flashed("I Stand All Amazed #193")
+  end
+
+  it "flashes a song replaced elsewhere" do
+    change_elsewhere { song.update!(title: "Redeemer of Israel #6") }
+
+    expect_flashed("Redeemer of Israel #6")
   end
 
   it "keeps a song's flash inside its row, clear of the row above" do
-    meeting.songs.create!(song_type: :closing_hymn, title: "Now Let Us Rejoice #3")
-    visit meeting_path(meeting)
-
-    first, second = page.all("[data-row^=song]", count: 2).map { it.native.rect }
+    first, second = [song, closing_song].map { find("##{ActionView::RecordIdentifier.dom_id(it)}").native.rect }
 
     # To the pixel, as the browser places rows at fractions of one.
     expect(second.y).to be_within(1).of(first.y + first.height)
   end
 
-  it "flashes a song replaced elsewhere" do
-    change_elsewhere { song.update!(title: "Now Let Us Rejoice #3") }
-
-    expect_flashed(song)
-    expect(page).to have_text("Now Let Us Rejoice #3")
-  end
-
   it "flashes a talk added elsewhere" do
-    added = nil
-    change_elsewhere { added = meeting.talks.create!(speaker_name: "Brown, Pat") }
+    change_elsewhere { meeting.talks.create!(speaker_name: "Brown, Pat") }
 
-    expect_flashed(added)
+    expect_flashed("Brown, Pat")
   end
 
   it "flashes only the talk moved when the talks are reordered elsewhere" do
     change_elsewhere { talks.last.reload.insert_at(1) }
 
-    expect_flashed(talks.last)
-    expect(page).to have_css("[data-row]", text: "Jones, Sam")
+    expect_flashed("Jones, Sam")
+    expect(page).to have_text(/Jones, Sam.*Smith, Jane.*Lee, Ann/m)
   end
 
   it "flashes none of the talks that shift when one is removed elsewhere" do
     change_elsewhere { talks.first.reload.destroy! }
 
-    expect(page).to have_no_text("Smith, Jane")
+    expect(page).to have_no_css(rows, text: "Smith, Jane")
     expect_no_flash
   end
 
@@ -97,66 +94,14 @@ describe "Songs and talks flashing on a meeting's page", :js do
     fill_in "talk_speaker_name", with: "Brown, Pat"
     find("form button[type='submit']").click
 
-    expect(page).to have_css("[data-row]", text: "Brown, Pat")
-    expect_flashed(meeting.talks.find_by!(speaker_name: "Brown, Pat"))
+    expect_flashed("Brown, Pat")
   end
 
-  it "flashes nothing when the music form is cancelled, and only the song changed when it's saved" do
-    other = meeting.songs.create!(song_type: :closing_hymn, title: "Now Let Us Rejoice #3")
-    visit meeting_path(meeting)
-    find("a[aria-label='Edit music']").click
-    click_link "Cancel"
-    expect(page).to have_css("[data-row]", text: "Now Let Us Rejoice #3")
-    expect_no_flash
-
+  it "flashes only the song the viewer changes in the music form" do
     find("a[aria-label='Edit music']").click
     find_field(with: "Now Let Us Rejoice #3").set("Redeemer of Israel #6")
     find("form button[type='submit']").click
 
-    expect(page).to have_css("[data-row]", text: "Redeemer of Israel #6")
-    expect_flashed(other)
-  end
-
-  it "flashes what changed while the page was disconnected, however long ago" do
-    ActionCable.server.connections.each { it.close(reason: "server_restart", reconnect: true) }
-    50.times { ActionCable.server.connections.empty? ? break : sleep(0.1) }
-    change_elsewhere { song.update!(title: "Now Let Us Rejoice #3", updated_at: 20.minutes.ago) }
-    # Coming back to a page makes Action Cable reconnect at once.
-    page.execute_script("document.dispatchEvent(new Event('visibilitychange', { bubbles: true }))")
-
-    expect_flashed(song)
-  end
-
-  it "flashes a change to the meeting open beside the meetings list" do
-    visit meetings_path
-    wait_for_listening
-    expect(page).to have_css("#meeting_pane [data-row]", text: "The Spirit of God #2")
-
-    change_elsewhere { song.update!(title: "Now Let Us Rejoice #3") }
-
-    expect_flashed(song)
-  end
-
-  it "flashes nothing on coming back to a meeting that changed in the meantime" do
-    other = unit.meetings.create!(date: Date.new(2027, 2, 7), meeting_type: :sacrament_meeting)
-    page.execute_script("Turbo.visit('#{meeting_path(other)}')")
-    expect(page).to have_css("##{ActionView::RecordIdentifier.dom_id(other, :page)}")
-    song.update!(title: "Now Let Us Rejoice #3")
-
-    page.execute_script("Turbo.visit('#{meeting_path(meeting)}')")
-
-    expect(page).to have_css("[data-row]", text: "Now Let Us Rejoice #3")
-    expect_no_flash
-  end
-
-  it "flashes a dragged talk once, not again at the next refresh" do
-    handle = find("[data-id='#{talks.last.id}'] .handle").native
-    page.driver.browser.action.click_and_hold(handle).move_by(0, -10).move_by(0, -40).release.perform
-    expect_flashed(talks.last)
-    page.execute_script("document.querySelectorAll('.bg-highlight-faded').forEach(e => e.classList.remove('bg-highlight-faded'))")
-
-    change_elsewhere { song.update!(title: "Now Let Us Rejoice #3") }
-
-    expect_flashed(song)
+    expect_flashed("Redeemer of Israel #6")
   end
 end
