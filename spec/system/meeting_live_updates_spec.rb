@@ -19,6 +19,20 @@ describe "Live updates to meeting pages", :js do
     perform_enqueued_jobs(&)
   end
 
+  # Drops the page's connection, as a deploy or a sleeping laptop does.
+  def drop_connection
+    ActionCable.server.connections.each { it.close(reason: "server_restart", reconnect: true) }
+    50.times { ActionCable.server.connections.empty? ? break : sleep(0.1) }
+    expect(ActionCable.server.connections).to be_empty
+    expect(page).to have_no_css("turbo-cable-stream-source[connected]", visible: :all)
+  end
+
+  # Coming back to a page makes Action Cable reconnect at once, rather than at its next check, seconds later. The
+  # stream source's connected attribute can't tell when it has, as the refresh that follows removes it.
+  def reconnect
+    page.execute_script("document.dispatchEvent(new Event('visibilitychange', { bubbles: true }))")
+  end
+
   # "Show More" loads the next page when the pager scrolls into view.
   def load_every_page
     5.times do
@@ -54,6 +68,46 @@ describe "Live updates to meeting pages", :js do
 
     expect(row).to have_text("Jane S.")
     expect(page).to have_field("meeting_date", with: "2/7/2027")
+  end
+
+  it "shows a song added elsewhere while the page was disconnected, once it reconnects" do
+    visit meeting_path(meeting)
+    wait_for_listening
+    drop_connection
+    change_elsewhere { meeting.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2") }
+    meeting_page = find("##{ActionView::RecordIdentifier.dom_id(meeting, :page)}")
+    expect(meeting_page).to have_no_text("The Spirit of God #2")
+
+    reconnect
+
+    expect(meeting_page).to have_text("The Spirit of God #2")
+  end
+
+  # The first refresh morphs the page, which mustn't make it forget that it was connected before.
+  it "catches up each time the connection drops, keeping a form the viewer has open" do
+    visit meeting_path(meeting)
+    wait_for_listening
+    click_link "Add talk"
+    fill_in "talk_speaker_name", with: "Lee, Ann"
+    meeting_page = find("##{ActionView::RecordIdentifier.dom_id(meeting, :page)}")
+
+    { opening_hymn: "The Spirit of God #2", closing_hymn: "Now Let Us Rejoice #3" }.each do |song_type, title|
+      drop_connection
+      change_elsewhere { meeting.songs.create!(song_type: song_type, title: title) }
+      reconnect
+      expect(meeting_page).to have_text(title)
+    end
+
+    expect(page).to have_field("talk_speaker_name", with: "Lee, Ann")
+  end
+
+  it "doesn't refresh when it first connects" do
+    visit meeting_path(meeting)
+    wait_for_listening
+    sleep 0.5 # Longer than Turbo waits before it refreshes.
+
+    fetches = page.evaluate_script("performance.getEntriesByName(window.location.href, 'resource').length")
+    expect(fetches).to eq(0)
   end
 
   it "marks a dragged talk's refresh so the page that moved it skips it" do
