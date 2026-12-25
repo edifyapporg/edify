@@ -53,14 +53,14 @@ RSpec.describe "Account change emails" do
       mails = deliveries_to(old_email)
       expect(mails.map(&:subject)).to eq(["Email Changed"])
       expect(mails.first.body.encoded).to include("new-address@example.com", "mailto:help@example.com")
-      expect(deliveries_to("new-address@example.com")).to be_empty
+      expect(deliveries_to("new-address@example.com").map(&:subject)).to eq(["Confirmation instructions"])
     end
 
     it "points to the bishopric when no support address is set" do
       allow(::EdifyConfig).to receive(:support_email_address).and_return(nil)
       change_email
 
-      expect(deliveries_to(old_email).first.body.encoded).to include("Ask your bishopric")
+      expect(deliveries_to(old_email).first.body.encoded).to include("ask your bishopric")
     end
   end
 
