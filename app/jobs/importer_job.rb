@@ -16,9 +16,11 @@ class ImporterJob < ::ApplicationJob
   # it reaches error tracking rather than being replaced by one from the next import.
   #
   # The next import is passed by id so that deleting its waiting row skips it, rather than discarding this job too.
+  #
+  # Each import's pasted text is deleted once it ends, however it ends.
   def perform(import_job:, next_import_job_id: nil)
     begin
-      ::Edify::Etl::ImportManager.perform!(import_job)
+      run(import_job)
     rescue StandardError
       skip_next(next_import_job_id, CRASHED_MESSAGE)
       raise
@@ -29,10 +31,16 @@ class ImporterJob < ::ApplicationJob
 
   private
 
+  def run(import_job)
+    ::Edify::Etl::ImportManager.perform!(import_job)
+  ensure
+    import_job.delete_pasted_text
+  end
+
   def run_or_skip(import_job, next_import_job_id)
     if import_job.reload.succeeded_count.positive?
       next_import_job = ::ImportJob.find_by(id: next_import_job_id)
-      ::Edify::Etl::ImportManager.perform!(next_import_job) if next_import_job
+      run(next_import_job) if next_import_job
     else
       skip_next(next_import_job_id, NOT_RUN_MESSAGE)
     end
@@ -41,6 +49,10 @@ class ImporterJob < ::ApplicationJob
   def skip_next(next_import_job_id, message)
     return unless next_import_job_id
 
-    ::ImportJob.find_by(id: next_import_job_id)&.update(status: :failed, error_message: [message].to_json)
+    next_import_job = ::ImportJob.find_by(id: next_import_job_id)
+    return unless next_import_job
+
+    next_import_job.update(status: :failed, error_message: [message].to_json)
+    next_import_job.delete_pasted_text
   end
 end

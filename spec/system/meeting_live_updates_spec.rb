@@ -158,7 +158,7 @@ describe "Live updates to meeting pages", :js do
   end
 
   it "marks a dragged talk's refresh so the page that moved it skips it" do
-    meeting.talks.create!(speaker_name: "Smith, Jane")
+    first = meeting.talks.create!(speaker_name: "Smith, Jane")
     second = meeting.talks.create!(speaker_name: "Lee, Ann")
     visit meeting_path(meeting)
     wait_for_listening
@@ -167,6 +167,7 @@ describe "Live updates to meeting pages", :js do
     handle = find("[data-id='#{second.id}'] .handle")
     expect do
       press_and_move(handle, [0, -10], [0, -40])
+      expect_talk_above(second, first)
       release_mouse
       30.times { second.reload.position == 1 ? break : sleep(0.1) }
       expect(second.reload.position).to eq(1)

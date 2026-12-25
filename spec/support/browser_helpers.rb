@@ -35,6 +35,12 @@ module BrowserHelpers
     end
   end
 
+  # Waits for a dragged talk to take its new place in the list. Sortable moves it on a timer, up to 50 ms after the
+  # pointer moves, so a mouse released sooner drops the talk back where it started.
+  def expect_talk_above(upper, lower)
+    expect(page).to have_css("[data-id='#{upper.id}'] ~ [data-id='#{lower.id}']")
+  end
+
   def release_mouse
     mouse.up
   end
