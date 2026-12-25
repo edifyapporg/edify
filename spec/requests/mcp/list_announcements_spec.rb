@@ -31,6 +31,12 @@ RSpec.describe "MCP list_announcements" do
     )
   end
 
+  it "still lists an entry too old for the page" do
+    ::Announcement.create!(name: "Long ago", description: "Third.", published_at: 2.years.ago)
+    mcp_call("list_announcements")
+    expect(mcp_result.dig("structuredContent", "announcements").pluck("name")).to include("Long ago")
+  end
+
   it "returns at most limit announcements" do
     mcp_call("list_announcements", limit: 1)
     expect(mcp_result.dig("structuredContent", "announcements").pluck("name")).to eq(["Newer"])
