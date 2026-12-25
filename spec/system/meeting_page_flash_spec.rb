@@ -60,7 +60,8 @@ describe "Songs and talks flashing on a meeting's page", :js do
 
     first, second = page.all("[data-row^=song]", count: 2).map { it.native.rect }
 
-    expect(second.y).to be >= first.y + first.height
+    # To the pixel, as the browser places rows at fractions of one.
+    expect(second.y).to be_within(1).of(first.y + first.height)
   end
 
   it "flashes a song replaced elsewhere" do
