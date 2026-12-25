@@ -158,7 +158,11 @@ jobs:
         env:
           RAILS_ENV: test
           POSTGRES_PORT: ${{ job.services.postgres.ports[5432] }}
+        # In the test environment, Rails writes a random key to tmp/local_secret.txt the first time it boots. Booting
+        # once first means the parallel setup's processes all find the key written, rather than racing to write it and
+        # reading the file while it's still empty.
         run: |
+          bin/rails runner "Rails.application.secret_key_base"
           bin/rails "parallel:setup[$SPEC_PROCESSES]"
 
       # How long each spec file took in an earlier run, which parallel_rspec uses to give each process an equal share.
