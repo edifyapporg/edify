@@ -22,7 +22,7 @@ class MeetingsViewObject
 
   # @return [Integer]
   def total_count
-    current_unit.meeting_count
+    @total_count ||= current_unit.meeting_count
   end
 
   private

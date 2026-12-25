@@ -9,3 +9,13 @@
   min-width: 44px;
   min-height: 44px;
 }
+
+// The message in a list with nothing in it yet (shared/_empty_state). It goes away when the first item is added to the
+// list, as a live update or a form does without reloading the page. In a table, the column headings wait until then.
+.empty-state:not(:only-child) {
+  display: none;
+}
+
+table:has(.empty-state:only-child) thead {
+  display: none;
+}

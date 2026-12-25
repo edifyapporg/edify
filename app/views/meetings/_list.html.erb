@@ -13,6 +13,18 @@
            data-action="turbo:morph@document->meetings#reportViewed click->meetings#openInPane
                        turbo:frame-load@document->meetings#selectOpen">
     <div id="meetings" class="d-flex flex-column gap-2">
+      <% if view_object.total_count.zero? %>
+        <div class="empty-state text-center py-4">
+          <% if policy(::Meeting).create? %>
+            <%= render partial: "shared/empty_state", locals: {
+                  message: "Plan each Sunday here: its speakers, its music, and who presides, conducts and prays.",
+                  link: link_to("Add your first meeting", new_meeting_path, data: { turbo_frame: "new_meeting" }, class: "btn btn-primary"),
+                } %>
+          <% else %>
+            <%= render partial: "shared/empty_state", locals: { message: "Your ward's meetings will show here once a leader adds them." } %>
+          <% end %>
+        </div>
+      <% end %>
       <% view_object.meetings.each do |meeting| %>
         <%= render "meetings/meeting", meeting: meeting, last_viewed_at: last_viewed_at, selected: meeting.id == selected_id %>
         <%# Below the soonest meeting still to come. %>
@@ -24,8 +36,10 @@
       <% end %>
     </div>
     <%# Show More asks the list's page for the next page, with the list's filter and page size, from a meeting's page too. %>
-    <%= render "shared/pager", pagy: view_object.pagy,
-                               link_params: request.query_parameters.symbolize_keys.slice(:q, :limit)
-                                                   .merge(controller: "/meetings", action: :index) %>
+    <% unless view_object.total_count.zero? %>
+      <%= render "shared/pager", pagy: view_object.pagy,
+                                 link_params: request.query_parameters.symbolize_keys.slice(:q, :limit)
+                                                     .merge(controller: "/meetings", action: :index) %>
+    <% end %>
   </article>
 </div>
