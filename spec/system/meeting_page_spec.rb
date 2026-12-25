@@ -49,19 +49,17 @@ describe "A meeting's page", :js do
     it "keeps the email button beside the talk's menu, and the topics in line, on a screen #{width} px wide" do
       emailed = meeting.talks.create!(speaker_name: "Predovic, Mohamed", topic: "Faith")
       other = meeting.talks.create!(speaker_name: "Smith, Jane", topic: "Gratitude")
-      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: 844,
-                                                                            deviceScaleFactor: 1, mobile: false)
-      visit meeting_path(meeting)
+      at_screen_width(width) do
+        visit meeting_path(meeting)
 
-      email = find("a[aria-label$='a reminder']").native.rect
-      menu = find("button[aria-label='Talk actions for #{emailed.speaker_name}']").native.rect
-      expect(email.x + email.width).to be_between(menu.x - 10, menu.x)
-      expect(email.y + (email.height / 2)).to be_within(1).of(menu.y + (menu.height / 2))
+        email = rect_of(find("a[aria-label$='a reminder']"))
+        menu = rect_of(find("button[aria-label='Talk actions for #{emailed.speaker_name}']"))
+        expect(email.x + email.width).to be_between(menu.x - 10, menu.x)
+        expect(email.y + (email.height / 2)).to be_within(1).of(menu.y + (menu.height / 2))
 
-      widths = [emailed, other].map { |talk| find("[data-id='#{talk.id}'] .row").native.rect.width }
-      expect(widths.uniq.size).to eq(1)
-    ensure
-      page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+        widths = [emailed, other].map { |talk| rect_of(find("[data-id='#{talk.id}'] .row")).width }
+        expect(widths.uniq.size).to eq(1)
+      end
     end
   end
 
@@ -70,16 +68,14 @@ describe "A meeting's page", :js do
     it "keeps a long speaker name on one line on a screen #{width} px wide" do
       members(:predovic_mohamed).update!(name: "Robinson, Mackenzie")
       talk = meeting.talks.create!(speaker_name: "Robinson, Mackenzie", topic: "Finding peace through the Savior")
-      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: 844,
-                                                                            deviceScaleFactor: 1, mobile: false)
-      visit meeting_path(meeting)
+      at_screen_width(width) do
+        visit meeting_path(meeting)
 
-      name = find("[data-id='#{talk.id}'] .fw-medium", text: "Robinson, Mackenzie")
-      expect(name).to have_css("a[aria-label='Visit member page']")
-      lines = name.evaluate_script("this.clientHeight / parseFloat(getComputedStyle(this).lineHeight)")
-      expect(lines).to be_within(0.2).of(1)
-    ensure
-      page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+        name = find("[data-id='#{talk.id}'] .fw-medium", text: "Robinson, Mackenzie")
+        expect(name).to have_css("a[aria-label='Visit member page']")
+        lines = name.evaluate_script("this.clientHeight / parseFloat(getComputedStyle(this).lineHeight)")
+        expect(lines).to be_within(0.2).of(1)
+      end
     end
   end
 

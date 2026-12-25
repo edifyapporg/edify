@@ -63,7 +63,7 @@ describe "Songs and talks flashing on a meeting's page", :js do
   end
 
   it "keeps a song's flash inside its row, clear of the row above" do
-    first, second = [song, closing_song].map { find("##{ActionView::RecordIdentifier.dom_id(it)}").native.rect }
+    first, second = [song, closing_song].map { rect_of(find("##{ActionView::RecordIdentifier.dom_id(it)}")) }
 
     # To the pixel, as the browser places rows at fractions of one.
     expect(second.y).to be_within(1).of(first.y + first.height)

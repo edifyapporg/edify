@@ -163,11 +163,11 @@ describe "Live updates to meeting pages", :js do
     visit meeting_path(meeting)
     wait_for_listening
 
-    # Pressed, moved and released as a person would: the drag listens to the pointer (drag_controller), and Capybara's
-    # drag_to imitates the browser's own drag and drop instead.
-    handle = find("[data-id='#{second.id}'] .handle").native
+    # Pressed, moved and released as a person would, since the drag listens to the pointer (drag_controller).
+    handle = find("[data-id='#{second.id}'] .handle")
     expect do
-      page.driver.browser.action.click_and_hold(handle).move_by(0, -10).move_by(0, -40).release.perform
+      press_and_move(handle, [0, -10], [0, -40])
+      release_mouse
       30.times { second.reload.position == 1 ? break : sleep(0.1) }
       expect(second.reload.position).to eq(1)
     end.to have_enqueued_job(::Turbo::Streams::BroadcastStreamJob).with(anything, content: a_string_including("request-id="))
