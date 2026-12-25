@@ -16,9 +16,6 @@
                         data: { "bs-toggle" => "tooltip" }, title: "Visit member page" %>
           <% end %>
           <%= talk.speaker_name %>
-          <% if current_user.access_to_lcr? && talk.meeting.not_yet_occurred? %>
-            <%= speaker_reminder_link(talk, class: "ms-1") %>
-          <% end %>
         </div>
         <% if talk.purpose? || topic %>
           <div class="small text-secondary">
@@ -30,6 +27,11 @@
         <div class="d-none d-md-block col-md-8 fs-value"><%= topic %></div>
       <% end %>
     </div>
+    <%# A speaker without an email address has a blank the button's size, so the topics line up from talk to talk. %>
+    <% if current_user.access_to_lcr? && talk.meeting.not_yet_occurred? %>
+      <%= speaker_reminder_link(talk, class: "flex-shrink-0") ||
+          tag.span(fa_icon("paper-plane"), class: "btn btn-sm flex-shrink-0 invisible", aria: { hidden: true }) %>
+    <% end %>
     <% if policy(talk).update? || policy(talk).destroy? %>
       <div class="dropdown">
         <button type="button" data-bs-toggle="dropdown" aria-expanded="false"
