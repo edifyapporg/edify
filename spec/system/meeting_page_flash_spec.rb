@@ -54,6 +54,15 @@ describe "Songs and talks flashing on a meeting's page", :js do
     expect_flashed(added)
   end
 
+  it "keeps a song's flash inside its row, clear of the row above" do
+    meeting.songs.create!(song_type: :closing_hymn, title: "Now Let Us Rejoice #3")
+    visit meeting_path(meeting)
+
+    first, second = page.all("[data-row^=song]", count: 2).map { it.native.rect }
+
+    expect(second.y).to be >= first.y + first.height
+  end
+
   it "flashes a song replaced elsewhere" do
     change_elsewhere { song.update!(title: "Now Let Us Rejoice #3") }
 
