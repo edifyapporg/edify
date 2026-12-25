@@ -1,2 +1,97 @@
-<h1>Privacy Policy</h1>
-<p class="lead">Use this for your Privacy Policy</p>
+<%# locals: () -%>
+
+<%# This must match what Edify does. Update it, and its date, along with any change to what Edify stores about people, who %>
+<%# can see it, which services receive it or how long it is kept. %>
+<article class="w-max-700 mx-auto">
+  <h1>Privacy Policy</h1>
+  <p class="text-muted">Effective December 25, 2026</p>
+
+  <p>
+    Edify helps leaders of a ward plan sacrament meetings. It is run by Mark Oveson, an individual, and is not an official
+    product of The Church of Jesus Christ of Latter-day Saints. Questions? Write to <%= mail_to "support@edifyapp.org" %>.
+  </p>
+
+  <h2 class="h4 mt-4">What Edify stores</h2>
+  <p>
+    <strong>About people with an account:</strong> name, email address, encrypted password, ward and role, sign-in security
+    settings, a picture if you add one, and some activity, such as when you last viewed the meetings list.
+  </p>
+  <p><strong>About ward members,</strong> entered or imported by ward leaders:</p>
+  <ul>
+    <li>name, gender, birth year, and whether the person is baptized</li>
+    <li>phone number and email address</li>
+    <li>household members, including children, with any ages the list shows, and the household's address, phone number and
+      email address</li>
+    <li>talks given, with dates and topics</li>
+    <li>notes leaders write, and any pause in speaking invitations</li>
+  </ul>
+  <p>
+    Leaders import members by pasting a list from the Church's Leader and Clerk Resources. That list includes full
+    birthdates. Edify keeps only the birth year, and deletes the pasted list once the import ends. It keeps a record of
+    each import, including the names on the list, so leaders can see what was imported.
+  </p>
+
+  <h2 class="h4 mt-4">How it's used</h2>
+  <p>
+    Only to run Edify: to plan meetings, contact speakers, send notices to leaders, keep accounts secure and fix problems.
+    Edify never sells information or uses it for advertising.
+  </p>
+
+  <h2 class="h4 mt-4">Who can see it</h2>
+  <ul>
+    <li><strong>Your ward's leaders.</strong> Bishopric members and clerks can see member information. Music and program
+      users see meetings, but not member records. Leaders can't see another ward's information.</li>
+    <li><strong>Edify's administrator,</strong> who can see all wards' information and can sign in as a user when needed
+      for support or to fix a problem.</li>
+    <li><strong>Apps a leader connects,</strong> such as an AI assistant. They can see members' names, gender, age group
+      and speaking history, along with meetings and music, but not contact details, notes or birth years. The app's own
+      privacy policy covers what it does with them.</li>
+  </ul>
+
+  <h2 class="h4 mt-4">Services Edify relies on</h2>
+  <ul>
+    <li>DigitalOcean and Hatchbox: hosting, database and backups</li>
+    <li>Amazon Web Services: uploaded files</li>
+    <li>Cloudflare: security and delivery</li>
+    <li>Mailgun: email</li>
+    <li>Scout: error and performance monitoring</li>
+    <li>Gravatar: default account pictures, found using a scrambled form of your email address</li>
+  </ul>
+  <p>Edify may also share information if the law requires it.</p>
+
+  <h2 class="h4 mt-4">Cookies</h2>
+  <p>Edify uses cookies to keep you signed in and protect your account, not for advertising.</p>
+
+  <h2 class="h4 mt-4">How long it's kept</h2>
+  <ul>
+    <li><strong>Accounts:</strong> until you deactivate yours under Settings &gt; Password. Meetings, talks and members you
+      entered stay with your ward.</li>
+    <li><strong>Member information:</strong> until a leader deletes it. Members who move out are marked as moved, but not
+      deleted.</li>
+    <li><strong>Failed requests to join a ward:</strong> 90 days.</li>
+    <li><strong>Backups:</strong> deleted information can remain in database backups for up to 7 days.</li>
+    <li><strong>Server logs:</strong> these record activity on Edify and can include names, such as when a connected app
+      makes a request. Older entries are deleted as newer ones replace them.</li>
+  </ul>
+
+  <h2 class="h4 mt-4">Your choices</h2>
+  <p>
+    If you're a ward member and want your information corrected or removed, ask your bishopric or write to
+    <%= mail_to "support@edifyapp.org" %>. We'll reply within 30 days. Your ward can add you again by importing its list.
+  </p>
+
+  <h2 class="h4 mt-4">Children</h2>
+  <p>
+    Accounts are for people 18 and older. Ward lists can include children, and leaders are responsible for entering only
+    what they need.
+  </p>
+
+  <h2 class="h4 mt-4">Security</h2>
+  <p>
+    Connections to Edify are encrypted, and access depends on each person's role. No system is perfectly secure. If we learn
+    that your information was exposed, we'll tell you or your ward's leaders promptly.
+  </p>
+
+  <h2 class="h4 mt-4">Changes</h2>
+  <p>We'll post changes here and announce important ones in Edify.</p>
+</article>
