@@ -1,6 +1,11 @@
 name: Verify
 on:
   pull_request:
+  # Tests master as merged. It also fills the caches: a pull request can read master's caches, but not those of other
+  # pull requests, so without this each new one would start by installing every gem.
+  push:
+    branches:
+      - master
 
 jobs:
   linters:
@@ -40,9 +45,12 @@ jobs:
         run: |
           yarn install --pure-lockfile
 
+      # The files the pull request changes or, on master, the files the push changed.
       - name: Run rubocop on changed files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          { git diff --name-only --diff-filter=d ${{ github.event.pull_request.base.sha }}...HEAD \
+          { git diff --name-only --diff-filter=d "$BASE_SHA"...HEAD \
             | grep -E '\.(rb|rake)$|(^|/)(Rakefile|Gemfile)$' || true; } \
             | xargs --no-run-if-empty bundle exec rubocop --force-exclusion
 
@@ -73,21 +81,42 @@ jobs:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: postgres
         ports: [ "5432:5432" ]
+        # Checks over TCP, since the image first runs a temporary server that only listens on a socket.
         options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 1s
           --health-timeout 5s
-          --health-retries 5
+          --health-retries 30
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
 
       # Active Storage resizes avatars with libvips, as in production. Without it, the avatar resize goes untested.
-      - name: Install libvips
+      # The packages are cached because the package mirrors are sometimes very slow. The key has the runner image's version,
+      # so they are downloaded again whenever the image, and with it the packages already installed, changes.
+      - name: Read runner image version
+        id: runner-image
+        run: echo "version=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+
+      - name: libvips package cache
+        id: cache-libvips
+        uses: actions/cache@v4
+        with:
+          path: ~/libvips-packages
+          key: libvips-${{ runner.arch }}-${{ steps.runner-image.outputs.version }}
+
+      - if: ${{ steps.cache-libvips.outputs.cache-hit != 'true' }}
+        name: Download libvips
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libvips
+          sudo apt-get clean
+          sudo apt-get install -y --no-install-recommends --download-only libvips
+          mkdir -p ~/libvips-packages
+          cp /var/cache/apt/archives/*.deb ~/libvips-packages/
+
+      - name: Install libvips
+        run: sudo apt-get install -y --no-install-recommends ~/libvips-packages/*.deb
 
       - name: Setup Ruby and install gems
         uses: ruby/setup-ruby@v1
