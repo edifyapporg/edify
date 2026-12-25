@@ -32,7 +32,7 @@ You don't need to trim anything. Edify ignores LCR's menus and headings.
 5. Choose **Import**.
 
 The import runs in the background. The **Imports** page shows its progress and, when it's done, how many rows were
-imported.
+imported. See [Checking an import](../checking-an-import/) for what the numbers mean and what to do if it fails.
 
 ### Households
 

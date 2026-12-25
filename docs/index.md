@@ -20,8 +20,7 @@ These guides explain how to use it:
   remind speakers.
 - [Connected apps, the API and the CLI](connected-apps/): connect an AI assistant such as Claude or ChatGPT, or use
   Edify from a terminal or your own scripts.
-
-More are on the way.
+- [Your account](account/): your name, picture, email and password, or deactivating your account.
 
 ## Getting help
 

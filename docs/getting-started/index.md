@@ -13,7 +13,7 @@ If your ward is new to Edify, a member of the bishopric usually does these steps
 
 1. [Create an account](creating-an-account/)
 2. [Set up your ward](setting-up-a-ward/)
-3. [Import your members](importing-members/)
+3. [Import your members](importing-members/), and [check that the import worked](checking-an-import/)
 4. [Enter past meetings](entering-past-meetings/), so Edify knows who has spoken and which hymns the ward has sung
 5. Invite the rest of the bishopric, clerks and music leaders to [join your ward](joining-a-ward/), and give each the
    right [role](roles/)
