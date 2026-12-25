@@ -18,6 +18,8 @@ These guides explain how to use it:
   member.
 - [Notifications and invitations](notifications/): the emails Edify sends you, and ready-made messages to invite and
   remind speakers.
+- [Connected apps, the API and the CLI](connected-apps/): connect an AI assistant such as Claude or ChatGPT, or use
+  Edify from a terminal or your own scripts.
 
 More are on the way.
 

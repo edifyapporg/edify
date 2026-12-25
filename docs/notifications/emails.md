@@ -50,4 +50,4 @@ Some emails come no matter what this switch says, because they're about your acc
 
 - the confirmation email when you sign up, and the welcome email after
 - password reset emails
-- a notice when you create an API token or connect an app such as Claude, so you'd know if someone else did
+- a notice when you create an API token or [connect an app](../../connected-apps/connecting-an-app/), so you'd know if someone else did

@@ -42,5 +42,5 @@ Choose the person icon to open the speaker's member page, or the calendar icon t
 
 The talk is now linked, and counts toward that member's history.
 
-If you've connected Claude to Edify, Claude can find the unmatched names for you and rename the talks in a batch,
-showing you each change before it saves.
+If you've [connected an AI assistant](../../connected-apps/connecting-an-app/), such as Claude or ChatGPT, it can find
+the unmatched names for you and rename the talks in a batch, showing you each change before it saves.
