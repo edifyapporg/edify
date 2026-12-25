@@ -11,37 +11,39 @@
 
 <%= render "member", member: @member %>
 
-<div class="d-flex justify-content-center">
-  <div class="card bg-light mt-2 w-100" style="max-width: 700px;">
-    <div class="card-header">
-      <h4>Pause Invitations</h4>
-    </div>
-    <div class="card-body">
-      <div class="row mb-2">
-        <h6>Don't suggest inviting this member to speak for:</h6>
+<% if policy(@member).update? %>
+  <div class="d-flex justify-content-center">
+    <div class="card bg-light mt-2 w-100" style="max-width: 700px;">
+      <div class="card-header">
+        <h4>Pause Invitations</h4>
       </div>
-      <div class="row">
-        <div class="col">
-          <div class="d-grid gap-2 d-md-block mx-3">
-            <%= button_to_pause(@member, "1 month") %>
-            <%= button_to_pause(@member, "3 months") %>
-            <%= button_to_pause(@member, "6 months") %>
-            <%= button_to_pause(@member, "1 year") %>
-          </div>
+      <div class="card-body">
+        <div class="row mb-2">
+          <h6>Don't suggest inviting this member to speak for:</h6>
         </div>
-        <div class="col-12 col-md-2 text-md-end mt-4 mt-md-0">
-          <div class="d-grid gap-2 d-md-block mx-3">
-            <%= button_to "Clear", member_path(@member),
-                          method: :patch,
-                          params: { member: { paused_until: nil, paused_on: nil, paused_by: nil } },
-                          class: "btn btn-primary",
-                          form: { class: "d-grid d-md-inline" } %>
+        <div class="row">
+          <div class="col">
+            <div class="d-grid gap-2 d-md-block mx-3">
+              <%= button_to_pause(@member, "1 month") %>
+              <%= button_to_pause(@member, "3 months") %>
+              <%= button_to_pause(@member, "6 months") %>
+              <%= button_to_pause(@member, "1 year") %>
+            </div>
+          </div>
+          <div class="col-12 col-md-2 text-md-end mt-4 mt-md-0">
+            <div class="d-grid gap-2 d-md-block mx-3">
+              <%= button_to "Clear", member_path(@member),
+                            method: :patch,
+                            params: { member: { paused_until: nil, paused_on: nil, paused_by: nil } },
+                            class: "btn btn-primary",
+                            form: { class: "d-grid d-md-inline" } %>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-</div>
+<% end %>
 
 <div class="d-flex justify-content-center">
   <div class="card bg-light mt-2 w-100" style="max-width: 700px;">
@@ -49,8 +51,10 @@
       <h4>Notes</h4>
     </div>
 
-    <%= turbo_frame_tag :new_note, target: "_top" do %>
-      <%= render partial: "notes/form", locals: { note: @member.notes.build } %>
+    <% if policy(::Note).create? %>
+      <%= turbo_frame_tag :new_note, target: "_top" do %>
+        <%= render partial: "notes/form", locals: { note: @member.notes.build } %>
+      <% end %>
     <% end %>
 
     <div class="card-body">

@@ -9,8 +9,12 @@
     </div>
 
     <div class="col-12 col-md-3 text-end">
-      <%= link_to_note_edit(note) %>
-      <%= button_to_note_delete(note) %>
+      <% if policy(note).update? %>
+        <%= link_to_note_edit(note) %>
+      <% end %>
+      <% if policy(note).destroy? %>
+        <%= button_to_note_delete(note) %>
+      <% end %>
     </div>
   </div>
   <hr/>

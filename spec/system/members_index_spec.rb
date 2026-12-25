@@ -30,10 +30,10 @@ describe "Visit the members index" do
   context "when the user is a clerk" do
     before { login_as clerk_user, scope: :user }
 
-    it "lists all members with edit tools" do
+    it "lists all members without edit tools" do
       visit members_path
       verify_members_present
-      verify_editing_tools_present
+      verify_editing_tools_absent
     end
   end
 
@@ -200,6 +200,16 @@ describe "Visit the members index" do
       member_card = page.find("#member_#{member.id}")
       expect(member_card).to have_link(href: edit_member_path(member))
       expect(member_card).to have_css("form[action='#{member_path(member)}']")
+    end
+  end
+
+  def verify_editing_tools_absent
+    expect(page).to have_no_link(href: new_member_path)
+
+    current_members.each do |member|
+      member_card = page.find("#member_#{member.id}")
+      expect(member_card).to have_no_link(href: edit_member_path(member))
+      expect(member_card).to have_no_css("form[action='#{member_path(member)}']")
     end
   end
 end

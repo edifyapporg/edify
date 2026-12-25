@@ -18,8 +18,12 @@
             </h6>
           </div>
           <div class="col-5 col-md-2 text-end">
-            <%= link_to_member_edit(member, class: "mt-1 mt-md-2") %>
-            <%= button_to_member_delete(member, class: "mt-1 mt-md-2") %>
+            <% if policy(member).update? %>
+              <%= link_to_member_edit(member, class: "mt-1 mt-md-2") %>
+            <% end %>
+            <% if policy(member).destroy? %>
+              <%= button_to_member_delete(member, class: "mt-1 mt-md-2") %>
+            <% end %>
           </div>
         </div>
       </div>
