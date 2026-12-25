@@ -29,6 +29,8 @@ en:
       kind_missing: "Choose which tab you copied before importing."
       paste_missing: "Paste the %{tab} tab before importing."
     madmin:
+      access_requests_controller:
+        already_answered: "This request has already been answered."
       application_controller:
         not_authorized: "Not authorized."
     meetings_controller:

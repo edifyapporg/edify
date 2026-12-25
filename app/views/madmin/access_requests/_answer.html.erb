@@ -1,0 +1,14 @@
+<%# locals: (access_request:) -%>
+
+<%= form_with url: approve_madmin_access_request_path(access_request), method: :put, class: "actions" do |form| %>
+  <%= form.select :role,
+                  AccessRequest::ASSIGNABLE_ROLES.map { |role| [role.titleize, role] },
+                  { prompt: "Select a role" },
+                  required: true, style: "width: auto;", "aria-label": "Role" %>
+  <%= form.submit "Approve", class: "btn btn-primary" %>
+<% end %>
+<%= button_to "Reject",
+              reject_madmin_access_request_path(access_request),
+              method: :put,
+              class: "btn btn-danger",
+              form: { data: { turbo_confirm: "Reject #{access_request.user_name}'s request to join #{access_request.unit_name}?" } } %>
