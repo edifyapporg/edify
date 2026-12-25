@@ -36,6 +36,7 @@ module EdifyMcp
       Tools::ListUnits,
       Tools::ListAccessRequests,
       Tools::ListImportJobs,
+      Tools::GetSystemStatus,
     ].freeze
 
     INSTRUCTIONS = <<~TEXT.squish.freeze
