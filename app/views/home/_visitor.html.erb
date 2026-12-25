@@ -1,0 +1,70 @@
+<%# locals: () -%>
+
+<%# What Edify is, for someone who isn't signed in. The screenshots show a made-up ward, never a real one. %>
+<% content_for :head do %>
+  <%= tag.meta name: "description", content: t("views.home.visitor.description") %>
+  <%= tag.meta property: "og:title", content: t("views.home.visitor.title") %>
+  <%= tag.meta property: "og:description", content: t("views.home.visitor.description") %>
+  <%= tag.meta property: "og:type", content: "website" %>
+  <%= tag.meta property: "og:url", content: root_url %>
+<% end %>
+
+<section class="text-center my-md-5 my-3">
+  <h1><%= t("views.home.visitor.title") %></h1>
+  <p class="lead mx-auto w-max-700"><%= t("views.home.visitor.description") %></p>
+  <div class="d-grid d-sm-flex justify-content-sm-center gap-2 mt-4">
+    <%= link_to "Sign Up", new_user_registration_path, class: "btn btn-lg btn-primary" %>
+    <%= link_to "Log in", new_user_session_path, class: "btn btn-lg btn-outline-primary" %>
+  </div>
+</section>
+
+<%# The wide screenshot is too small to read on a phone, so a phone gets one taken on a phone. %>
+<picture>
+  <source media="(max-width: 767.98px)" srcset="<%= image_path("front_page/meeting_phone.webp") %>" width="780" height="1360">
+  <%= image_tag "front_page/meetings.webp", width: 2400, height: 1640, class: "img-fluid d-block mx-auto border rounded shadow-sm",
+                                            alt: "A Sunday's sacrament meeting in Edify, with its speakers and their topics, and its hymns" %>
+</picture>
+
+<section class="row g-4 my-md-5 my-3" aria-label="What Edify does">
+  <div class="col-md-4">
+    <h2 class="h5"><i class="bi bi-people text-primary" aria-hidden="true"></i> See who has spoken, and when</h2>
+    <p>Find members who haven't spoken in a while, and see when each speaker last gave a talk.</p>
+  </div>
+  <div class="col-md-4">
+    <h2 class="h5"><i class="bi bi-calendar-check text-primary" aria-hidden="true"></i> Plan each Sunday in one place</h2>
+    <p>Keep the talks, hymns, prayers and conducting together, and see at a glance what still needs planning.</p>
+  </div>
+  <div class="col-md-4">
+    <h2 class="h5"><i class="bi bi-person-check text-primary" aria-hidden="true"></i> Share the work</h2>
+    <p>Give the bishopric, clerks, music leaders and whoever prints the program the access each one needs.</p>
+  </div>
+</section>
+
+<section class="card bg-light my-md-5 my-4" aria-labelledby="getting_started_title">
+  <div class="card-body">
+    <h2 id="getting_started_title" class="h4 card-title">Getting started</h2>
+    <p>Edify is for ward leaders and those who help them plan. After you sign up, you'll do one of two things:</p>
+    <div class="row g-4">
+      <div class="col-md-6">
+        <h3 class="h6">Set up your ward</h3>
+        <p class="mb-0">
+          If no one in your ward uses Edify yet, a member of the bishopric or a clerk can set it up and import the ward's
+          member list from Leader and Clerk Resources (LCR).
+          <%= link_to_docs "How to set up a ward", "getting-started/setting-up-a-ward" %>
+        </p>
+      </div>
+      <div class="col-md-6">
+        <h3 class="h6">Join your ward</h3>
+        <p class="mb-0">
+          If your ward already uses Edify, sign up with the email address on your membership record, then ask to join. A
+          member of the bishopric approves you.
+          <%= link_to_docs "How to join a ward", "getting-started/joining-a-ward" %>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<p class="text-center small text-body-secondary">
+  Edify is not an official product of The Church of Jesus Christ of Latter-day Saints.
+</p>

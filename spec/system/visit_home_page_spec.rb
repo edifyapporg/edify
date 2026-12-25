@@ -18,6 +18,20 @@ describe "Visit the home page" do
     expect(page).to have_link("Help", href: "https://docs.edifyapp.org/")
   end
 
+  scenario "The user is a visitor who doesn't know what Edify is" do
+    visit root_path
+
+    expect(page).to have_css("h1", text: "Plan sacrament meeting speakers and music")
+    expect(page).to have_css("img[alt*='sacrament meeting in Edify']")
+    expect(page).to have_link("How to set up a ward", href: "https://docs.edifyapp.org/getting-started/setting-up-a-ward/")
+    expect(page).to have_link("How to join a ward", href: "https://docs.edifyapp.org/getting-started/joining-a-ward/")
+    expect(page).to have_text("not an official product of The Church of Jesus Christ of Latter-day Saints")
+    expect(page).to have_text("Doctrine and Covenants 88:122")
+
+    within("main section", match: :first) { click_link "Sign Up" }
+    expect(page).to have_current_path(new_user_registration_path)
+  end
+
   scenario "The user is an admin user" do
     login_as admin, scope: :user
     visit root_path
