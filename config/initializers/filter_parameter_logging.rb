@@ -26,6 +26,24 @@ Rails.application.config.filter_parameters += [
   :username,
 ]
 
+# Member information, which must never reach the logs. Each name is filtered with everything inside it, so a field added
+# to a form later is filtered without anyone adding it here.
+#
+# - Forms: import_job (the pasted member list), meeting, member, note, talk and user. The API's JSON bodies are also
+#   logged under some of these names.
+# - Searches: q.
+# - The names, topics and purposes that the API and the "last spoke" lookup take on their own.
+#
+# Only a name at the top level counts, so params.name, the tool an MCP request calls, is still logged. A query string's
+# keys arrive as "q[name_cont]" or "q%5Bname_cont%5D". The "\\." makes Rails match against the whole path.
+member_information = %w[
+  import_job meeting member note talk user
+  q
+  name new_speaker purpose speaker topic
+  chorister closing_prayer conductor opening_prayer organist presider scheduler songs
+]
+Rails.application.config.filter_parameters << /\A(?:#{member_information.join('|')})(?:\.|\[|%5B|\z)/i
+
 # The OAuth authorization step redirects the browser to the client with the code in the query string. Log those
 # redirects as [FILTERED] rather than with a code a log reader could redeem.
 Rails.application.config.filter_redirect << /[?&]code=/
