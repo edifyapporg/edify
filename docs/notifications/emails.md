@@ -27,6 +27,11 @@ speakers. A Sunday with no meeting at all still counts as missing, even one with
 "Missing meetings" emails start once your ward has added a meeting. They stop if your ward has none planned and its last
 one was more than four weeks ago, and start again when you add one.
 
+## Setting up a new ward
+
+If a new ward hasn't [imported its members](../../getting-started/importing-members/) a few days after it's created, Edify
+emails its bishopric a reminder with a link to the import page. It's sent only once.
+
 ## Access requests
 
 When someone [asks to join your ward](../../getting-started/joining-a-ward/), every member of the bishopric gets an
