@@ -8,7 +8,6 @@ admin:
   announcements_last_read_at:
   confirmed_at: 2022-04-14 16:32:30.544225000 Z
   unit_id:
-  phone_number:
   notification_preference_email: true
   role: 1
   admin: true
@@ -21,7 +20,6 @@ sunny_bishopric:
   announcements_last_read_at:
   confirmed_at: 2022-04-15 16:32:30.827166000 Z
   unit_id: 1
-  phone_number:
   notification_preference_email: true
   role: 1
   admin: false
@@ -34,7 +32,6 @@ sunny_clerk:
   announcements_last_read_at:
   confirmed_at: 2022-04-16 16:32:31.078429000 Z
   unit_id: 1
-  phone_number:
   notification_preference_email: true
   role: 2
   admin: false
@@ -47,7 +44,6 @@ sunny_music:
   announcements_last_read_at:
   confirmed_at: 2022-04-16 16:32:31.078429000 Z
   unit_id: 1
-  phone_number:
   notification_preference_email: true
   role: 3
   admin: false
@@ -60,7 +56,6 @@ sunny_program:
   announcements_last_read_at:
   confirmed_at: 2022-04-16 16:32:31.078429000 Z
   unit_id: 1
-  phone_number:
   notification_preference_email: true
   role: 4
   admin: false
@@ -73,7 +68,6 @@ pleasant_one:
   announcements_last_read_at:
   confirmed_at: 2022-04-15 16:32:31.330726000 Z
   unit_id: 2
-  phone_number:
   notification_preference_email: true
   role: 1
   admin: false
@@ -86,7 +80,6 @@ pleasant_two:
   announcements_last_read_at:
   confirmed_at: 2022-04-16 16:32:31.582486000 Z
   unit_id: 2
-  phone_number:
   notification_preference_email: true
   role: 1
   admin: false
@@ -99,7 +92,6 @@ unassigned:
   announcements_last_read_at:
   confirmed_at: 2022-04-17 20:25:37.567363000 Z
   unit_id:
-  phone_number:
   notification_preference_email: true
   role:
   admin: false
@@ -112,7 +104,6 @@ new_unit:
   announcements_last_read_at:
   confirmed_at: 2022-05-27 04:56:17.484126000 Z
   unit_id:
-  phone_number:
   notification_preference_email: true
   role:
   admin: false

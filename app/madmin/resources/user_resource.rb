@@ -4,7 +4,6 @@ class UserResource < Madmin::Resource
   attribute :email, index: true
   attribute :first_name, index: true
   attribute :last_name, index: true
-  attribute :phone_number
   attribute :confirmed_at
   attribute :role, index: true
   attribute :admin
