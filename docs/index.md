@@ -16,6 +16,8 @@ These guides explain how to use it:
 - [Planning meetings](planning-meetings/): plan each Sunday's talks, music and contributors.
 - [Members and speaking history](members/): find members, see who spoke when, and keep talks linked to the right
   member.
+- [Notifications and invitations](notifications/): the emails Edify sends you, and ready-made messages to invite and
+  remind speakers.
 
 More are on the way.
 
