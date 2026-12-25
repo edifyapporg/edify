@@ -231,7 +231,8 @@ admin's token, and resolves `tools/call` against the same list, so for anyone el
 on the page, ignoring case, is refused, so a repeated call adds nothing.
 `list_announcements` (`AnnouncementPolicy#index?`) lists the page's entries newest first, up to `limit` (1-100,
 default 20), as `{ "limit": 20, "announcements": [ ... ] }` with the same serializer, so the assistant can check what
-is already there before adding one; `add_announcement`'s description tells it to.
+is already there before adding one; `add_announcement`'s description tells it to. It lists every entry, though the page
+itself hides those more than six months old (`Announcement.current`), so an old one can still be found and corrected.
 `update_announcement` (`Announcements::Update`, `AnnouncementPolicy#update?`) and `delete_announcement`
 (`Announcements::Destroy`, `AnnouncementPolicy#destroy?`) find an entry by its current `name`, ignoring case, and refuse
 a name that no entry has, or that two have because Madmin allows it. An update changes only the fields given

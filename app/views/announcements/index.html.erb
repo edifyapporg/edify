@@ -13,9 +13,9 @@
       <% end %>
 
       <div class="row announcement" id="<%= dom_id(announcement) %>">
-        <div class="col-sm-1 text-center">
+        <div class="col-sm-3 col-md-2 col-xl-1 text-center">
           <%= link_to announcements_path(anchor: dom_id(announcement)) do %>
-            <strong><%= announcement.published_at.strftime("%b %d") %></strong>
+            <strong><%= announcement_date(announcement.published_at) %></strong>
           <% end %>
         </div>
         <div class="col">

@@ -10,10 +10,11 @@ module EdifyMcp
       tool_name "list_announcements"
       title "List What's New announcements"
       description <<~DESC.squish
-        Lists the entries on Edify's What's New page, newest first, each with its announcement_type ("new", "update"
+        Lists every entry written for Edify's What's New page, newest first, each with its announcement_type ("new", "update"
         or "fix"), name, description and published_at. Call it before add_announcement, to see whether an entry
         already covers the change, whether the change follows up an earlier entry (then it is an "update"), and how
-        long entries usually are and how they are worded. It needs a site admin.
+        long entries usually are and how they are worded. Entries more than six months old are still listed here, but the
+        page no longer shows them, so there is no need to delete an entry for its age. It needs a site admin.
       DESC
       input_schema(
         properties: {

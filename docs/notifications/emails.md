@@ -37,7 +37,8 @@ haven't seen, and opening the page marks them as seen.
 
 The bell holds every notice, even when you've turned off emails.
 
-**What's New**, beside the bell, is different. It lists changes to Edify itself, for everyone who uses it.
+**What's New**, beside the bell, is different. It lists changes to Edify itself from the last six months, for everyone who
+uses it.
 
 ## Turning off emails
 
