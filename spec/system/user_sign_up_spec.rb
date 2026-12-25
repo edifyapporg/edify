@@ -65,7 +65,7 @@ describe "Visitor signs up" do
 
   def navigate_to_sign_up_page
     visit root_path
-    click_link "Sign Up"
+    within("nav") { click_link "Sign Up" }
     expect(page).to have_current_path(new_user_registration_path)
   end
 end

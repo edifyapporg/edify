@@ -144,6 +144,9 @@ en:
       index:
         access_pending: "Your request for access to %{unit_name} is pending. Edify will let you know when your bishopric responds."
         access_rejected: "Your request to join %{unit_name} wasn't approved. If you think that's a mistake, talk with a member of your bishopric, then ask again or set up a new ward."
+      visitor:
+        title: "Plan sacrament meeting speakers and music"
+        description: "Edify helps a ward's bishopric, clerks and music leaders plan each sacrament meeting together, and shows who has spoken and when."
     meetings:
       row:
         planned_elsewhere:
