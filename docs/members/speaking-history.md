@@ -36,6 +36,8 @@ Choose the person icon to open the speaker's member page, or the calendar icon t
 ## Fixing an unmatched talk
 
 1. On the Talks page, choose **Matching?**, then **Unmatched**.
+
+   {% include screenshot.html src="members/talks-unmatched.webp" alt="The Talks page showing 2 of 22 talks, filtered to Unmatched: a high council speaker and one typed as Bro. Walsh, each with its date and topic." %}
 2. Choose the calendar icon beside a talk to open its meeting.
 3. Open the talk's menu (the three dots), choose **Edit**, and pick the speaker's name from the suggestions.
 4. Choose **Save**.

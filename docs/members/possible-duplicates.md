@@ -19,6 +19,8 @@ talk:
 - **Keep**: the more current record, such as the one in your latest import.
 - **Remove**: the older record.
 
+{% include screenshot.html src="members/possible-duplicates.webp" alt="A possible duplicate: Sato, Mei Tanaka marked Keep and Sato, Mei marked Remove and Moved, both born in 1983 with the same phone and email, and Not a duplicate and Merge buttons." %}
+
 For each pair, choose one:
 
 - **Merge**: moves the removed record's talks and notes to the kept record, then deletes the removed record. This
