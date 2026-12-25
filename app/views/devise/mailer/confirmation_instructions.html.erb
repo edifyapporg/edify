@@ -12,7 +12,10 @@
 <% else %>
   <p>Welcome <%= @resource.first_name %>!</p>
 
-  <p>You can confirm your account by clicking the link below:</p>
+  <p>
+    Edify helps a ward's leaders plan sacrament meeting speakers and music. To finish creating your account, confirm
+    your email address:
+  </p>
 
   <p><%= link_to "Confirm my account", confirmation_url(@resource, confirmation_token: @token) %></p>
 <% end %>
