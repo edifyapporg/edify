@@ -1,0 +1,15 @@
+<%# locals: (submission:) -%>
+
+<%# Why a request to join a ward couldn't be made, and what to do next. %>
+<div class="alert alert-warning mx-auto w-max-700" role="alert">
+  <p>
+    <%= t("views.access_requests.failure.#{submission.failure}",
+          email: submission.user.email, unit_name: submission.unit&.name || submission.unit_name) %>
+  </p>
+  <p class="mb-0">
+    <% if submission.failure == :email_not_on_list %>
+      <%= link_to "Change my email", settings_password_path, class: "alert-link" %> &middot;
+    <% end %>
+    <%= link_to_docs "Help with joining a ward", "getting-started/joining-a-ward", class: "alert-link" %>
+  </p>
+</div>

@@ -40,8 +40,11 @@ describe "Onboard a new user" do
         expect(new_unit_user.role).to be_nil
         expect(new_unit_user.access_request).to be_nil
 
-        expect(page).to have_current_path(new_access_request_path)
-        expect(page).to have_text("We could not find #{new_unit_user.email} in the roster of #{existing_unit.name}")
+        expect(page).to have_text("#{new_unit_user.email} isn't on its member list")
+        expect(page).to have_field("Ward name", with: existing_unit.name)
+        expect(page).to have_link("Change my email", href: settings_password_path)
+        expect(page).to have_link("Help with joining a ward",
+                                  href: "https://docs.edifyapp.org/getting-started/joining-a-ward/")
       end
     end
 

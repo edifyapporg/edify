@@ -17,12 +17,10 @@ en:
       approve_failure: "Access request could not be approved. Something went wrong."
       approve_success: "Access request was approved."
       destroy_success: "Access request was destroyed."
-      email_not_found: "We could not find %{email} in the roster of %{unit_name}. Your Edify user email must be the same email that is on file with your member record in Edify."
       reject_failure: "Access request could not be rejected. Something went wrong."
       reject_success: "Access request was rejected."
       request_sent: "Your request will be delivered to existing users of the %{unit_name}."
       role_not_found: "The role %{role_name} could not be assigned. Please try again."
-      unit_not_found: "We could not find a ward by the name %{unit_name}. Please try again or go back to create a new ward."
     application_controller:
       not_authorized: "Not authorized."
     import_jobs_controller:
@@ -140,6 +138,11 @@ en:
         message: "%{user_name} has requested access to your ward in Edify. Click the link to approve or reject this request."
         subject: "Request for access to your ward in Edify"
   views:
+    access_requests:
+      failure:
+        email_not_on_list: "%{unit_name} is in Edify, but %{email} isn't on its member list. Change your account's email to the one on your membership record, or ask a member of the bishopric to add your email to your member record in Edify. Then try again."
+        ward_has_no_members: "%{unit_name} is in Edify, but its members haven't been imported yet, so Edify can't check that you belong to it. Ask a member of the bishopric to import them, then try again."
+        ward_not_found: "Edify has no ward named \"%{unit_name}\". Start typing your ward's name and choose it from the list. If it isn't there, no one has set it up yet: go back and choose \"I need to set up my ward\"."
     home:
       index:
         access_pending: "Your request for access to %{unit_name} is pending. Edify will let you know when your bishopric responds."

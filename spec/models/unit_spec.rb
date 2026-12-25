@@ -1,6 +1,33 @@
 require "rails_helper"
 
 describe ::Unit do
+  describe ".find_by_typed_name" do
+    let(:unit) { units(:sunny_hills) }
+
+    ["Sunny Hills 3rd Ward", "sunny hills 3rd ward", "  Sunny  Hills 3rd Ward "].each do |typed|
+      it "finds the ward by #{typed.inspect}" do
+        expect(described_class.find_by_typed_name(typed)).to eq(unit)
+      end
+    end
+
+    it "finds a ward whose own name has extra spaces" do
+      unit.update_column(:name, " Sunny  Hills 3rd Ward ")
+      expect(described_class.find_by_typed_name("Sunny Hills 3rd Ward")).to eq(unit)
+    end
+
+    it "prefers the exact name, then the oldest ward" do
+      exact = described_class.create!(name: "SUNNY HILLS 3RD WARD")
+      expect(described_class.find_by_typed_name("SUNNY HILLS 3RD WARD")).to eq(exact)
+      expect(described_class.find_by_typed_name("sunny hills 3rd ward")).to eq(unit)
+    end
+
+    [nil, "", "Sunny Hills", "Sunny Hills 3rd War%"].each do |typed|
+      it "finds nothing for #{typed.inspect}" do
+        expect(described_class.find_by_typed_name(typed)).to be_nil
+      end
+    end
+  end
+
   describe "#next_available_sunday" do
     let(:unit) { units(:sunny_hills) }
 
