@@ -23,6 +23,9 @@ class ImportJob < ApplicationRecord
     failed: 5
   }
 
+  # Imports waiting or still running, and those whose job stopped partway, which stay in the status they had reached.
+  scope :unfinished, -> { where.not(status: [:finished, :failed]) }
+
   def data_string=(string)
     @data_string = string
 
