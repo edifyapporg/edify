@@ -21,10 +21,14 @@ token.
    **Create Token**.
 6. Copy the token right away. Edify shows it only once.
 
+{% include screenshot.html src="connected-apps/new-api-token.webp" alt="The New API Token form: a name, Expires after 90 days, Access Read only, the box confirming you've reviewed the General Handbook's guidance, and Create Token." %}
+
 Edify emails you whenever a token is created on your account, so you'd know if someone else did it.
 
 Treat a token like a password: anyone who has it can use Edify as you. To stop a token working, choose **Revoke** beside
 it under **Your API Tokens**.
+
+{% include screenshot.html src="connected-apps/api-tokens.webp" alt="Your API Tokens: a read-and-write Laptop CLI token that expires in June and a read-only Hymn report script token that never expires, each with when it was created and last used, and a Revoke button." %}
 
 ## The command-line tool
 

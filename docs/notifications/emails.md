@@ -43,6 +43,8 @@ emails both the bishopric and the person who asked.
 Choose the bell at the top of any page to see your notices, newest first. The bell shows a dot when you have notices you
 haven't seen, and opening the page marks them as seen.
 
+{% include screenshot.html src="notifications/notices.webp" alt="Three notices, newest first: no meeting found for April 18, a sacrament meeting on March 21 with only one speaker, and a member asking for access to the ward, each with a link and when it came and was read." %}
+
 The bell holds every notice, even when you've turned off emails.
 
 **What's New**, beside the bell, is different. It lists changes to Edify itself from the last six months, for everyone who
@@ -52,6 +54,8 @@ uses it.
 
 1. Open the account menu (your picture, at the top right) and choose **Settings**.
 2. Under **Notification Preferences**, turn off the switch beside your email address.
+
+   {% include screenshot.html src="notifications/email-switch.webp" alt="The Notification Preferences card, with the Email notifications switch turned on beside the leader's email address." %}
 
 The change saves right away. Your notices still appear under the bell.
 

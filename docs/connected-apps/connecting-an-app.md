@@ -64,6 +64,8 @@ longer matches, look in the app's help for adding a custom MCP server or connect
 
 When an app connects, Edify asks whether to let it in. The page names the app and says what it will be able to do.
 
+{% include screenshot.html src="connected-apps/allow-access.webp" alt="Connect Claude to Edify? The page names the bishop and ward, says Claude will see the ward's members, talks, meetings and songs, warns not to allow a link someone else sent, and has a ticked box to also let it make changes, with Allow and Deny buttons." %}
+
 - **Allow** lets it read your ward's information, as your role allows.
 - To let it make changes too, tick **Also let it add, change and remove…** before choosing **Allow**. Leave it unticked
   to keep the app read-only. Only the bishopric, clerk and music roles see this box.
@@ -117,5 +119,7 @@ Some assistants may use your conversations to improve their models unless you tu
 
 It loses access at once, and has to ask you again to reconnect. The list also shows each app's access (read only, or
 read and write) and when it last connected.
+
+{% include screenshot.html src="connected-apps/connected-apps.webp" alt="Settings, open at Connected Apps: guides to connect Claude and ChatGPT, then a table of the two connected apps, ChatGPT read only and Claude read and write, with where each is from, when it last connected, and a Disconnect button." %}
 
 An app that goes unused for 30 days loses its access on its own. Connect it again the same way you did the first time.
