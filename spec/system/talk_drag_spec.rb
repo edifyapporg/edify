@@ -24,6 +24,7 @@ describe "Dragging a talk on a meeting's page", :js do
 
     expect(page).to have_css("body > .drag-card", text: "Smith, Jane")
     expect(page).to have_css("[data-id='#{first.id}'].drag-slot")
+    expect_talk_above(second, first)
 
     release_mouse
 
