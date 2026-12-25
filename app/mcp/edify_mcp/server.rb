@@ -31,6 +31,8 @@ module EdifyMcp
     ADMIN_TOOLS = [
       Tools::ListAnnouncements,
       Tools::AddAnnouncement,
+      Tools::UpdateAnnouncement,
+      Tools::DeleteAnnouncement,
       Tools::ListUnits,
       Tools::ListAccessRequests,
       Tools::ListImportJobs,
