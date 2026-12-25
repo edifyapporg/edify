@@ -1,7 +1,4 @@
 class User < ApplicationRecord
-  # Edify never used a user's own phone number, so the column is on its way out. Ignored until a migration drops it.
-  self.ignored_columns += ["phone_number"]
-
   devise :two_factor_authenticatable,
          :two_factor_backupable,
          :confirmable,
