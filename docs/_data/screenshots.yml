@@ -32,6 +32,18 @@ getting-started/sign-up.webp:
 getting-started/users.webp:
   width: 960
   height: 747
+members/member-page.webp:
+  width: 842
+  height: 1126
+members/members-list.webp:
+  width: 960
+  height: 1157
+members/possible-duplicates.webp:
+  width: 960
+  height: 446
+members/talks-unmatched.webp:
+  width: 984
+  height: 535
 planning-meetings/add-talk.webp:
   width: 590
   height: 365

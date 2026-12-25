@@ -17,6 +17,8 @@ Choose **Members** at the top of any page to see your ward's members. Each membe
 
 Choose the person icon beside a name to open the [member's page](../member-page/).
 
+{% include screenshot.html src="members/members-list.webp" alt="The members list: a notice that 1 possible duplicate was found, with a Review button, then the sort, ages and genders menus, the Hide moved members box and a search field. Below, members with their age, last talk date, phone and email; one has a New badge and one a Moved badge." %}
+
 ## Badges
 
 - **New**: the member joined the ward in the last year and hasn't spoken yet. Members who were there for your first

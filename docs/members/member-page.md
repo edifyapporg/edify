@@ -9,6 +9,8 @@ nav_order: 2
 Choose the person icon beside a member's name, on the members list, a meeting's page or the Talks page, to open their
 page. It shows the member's details, how many talks they've given, and:
 
+{% include screenshot.html src="members/member-page.webp" alt="A member's page: invitations paused until 26 May 2027, the member's last talk date and contact details, the Pause Invitations buttons, two dated notes, and a table of the member's two talks." %}
+
 ## Talks
 
 Every talk linked to the member, latest first, with its purpose and topic. Choose the calendar icon beside a date to
