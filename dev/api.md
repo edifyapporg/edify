@@ -226,6 +226,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `list_announcements` | no endpoint yet | site admin only (listed only for admins) |
 | `add_announcement` (write) | no endpoint yet | site admin only (listed only for admins) |
 | `list_units` | no endpoint yet | site admin only (listed only for admins) |
+| `list_access_requests` | no endpoint yet | site admin only (listed only for admins) |
 
 Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write scope and the role, and parses the date
 before running the write. `update_talk` empties a topic or purpose with `""`, while `set_songs` removes a type's songs
@@ -261,6 +262,12 @@ a stuck one), `flags`, `users_by_role` (every role, and `no_role`),
 `member_count` (members in the last import, or all of them if there has been none), `last_imported_on` and
 `future_meeting_count`. `flags` names what may be wrong: `no_bishopric`, `never_imported` or `nothing_planned`. Wards
 with a flag come first, so `limit` cuts off the ones that need help last.
+
+`list_access_requests` (`AccessRequests::Pending`, `AccessRequestPolicy#index?`) lists the requests to join any ward
+that have been neither approved nor rejected, as `{ "limit": 100, "total": 1, "access_requests": [ ... ] }`, with
+`limit` and `total` as for `list_units`. Each request (`PendingAccessRequestSerializer`) has its `unit_name`,
+`requester_name`, `requested_on`, `days_waiting` and `has_approver`: whether the ward has a bishopric user, since only
+they are told of a request and can answer it. Requests nobody can answer come first, then the longest waiting.
 
 **Planning the coming Sundays.** `plan_meetings` (`Meetings::Plan`) creates a meeting on every Sunday from `from` to
 `to` that has none yet, up to 26 Sundays, each of `meeting_type` unless `exceptions` gives that Sunday its own. Edify
