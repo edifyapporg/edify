@@ -98,7 +98,7 @@ describe "The meetings list beside a meeting", :js do
 
       expect(page).to have_css("#meeting_pane ##{dom_id(later, :page)}")
       expect(page).to have_current_path(meeting_path(later))
-      expect(page).to have_css("##{dom_id(later)}[aria-current]")
+      expect(page).to have_selected(later)
     end
 
     # Long enough for the first meeting to arrive.
@@ -109,7 +109,7 @@ describe "The meetings list beside a meeting", :js do
 
     expect(page).to have_current_path(meetings_path)
     expect(page).to have_css("#meeting_pane ##{dom_id(meeting, :page)}")
-    expect(page).to have_css("##{dom_id(meeting)}[aria-current]")
+    expect(page).to have_selected(meeting)
   end
 
   it "steps to the earlier and later meetings in the pane, the selected row following" do
