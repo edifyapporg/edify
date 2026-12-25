@@ -21,15 +21,26 @@ module RefreshesMeetingPages
   end
 
   included do
-    after_commit :refresh_meeting_pages, unless: :only_touched?
+    # The transaction whose commit is already to send this record's refresh.
+    attr_accessor :refresh_transaction_id
+    private :refresh_transaction_id, :refresh_transaction_id=
+
+    after_save :refresh_meeting_pages_on_commit, if: :saved_changes?
+    after_destroy :refresh_meeting_pages_on_commit
   end
 
   private
 
-  # A meeting touched by saving one of its talks or songs changed nothing of its own, and the talk's or song's refresh
-  # already covers it.
-  def only_touched?
-    saved_changes.empty? && !destroyed?
+  # Asked for by each save that changes something, rather than decided once at the commit, when only the last save's
+  # changes are known: moving a talk saves it twice, and the second save may change nothing. Sent once for the
+  # transaction, and dropped if it is rolled back. Touching a meeting, as saving one of its talks or songs does, runs no
+  # save callbacks, so the meeting asks for no refresh of its own; the talk's or song's already covers it.
+  def refresh_meeting_pages_on_commit
+    transaction = self.class.current_transaction
+    return if refresh_transaction_id == transaction.uuid
+
+    self.refresh_transaction_id = transaction.uuid
+    transaction.after_commit { refresh_meeting_pages }
   end
 
   # A talk or song whose meeting was deleted with it has no unit left to look up; the meeting's own refresh covers it.
