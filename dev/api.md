@@ -216,6 +216,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `list_units` | no endpoint yet | site admin only (listed only for admins) |
 | `list_access_requests` | no endpoint yet | site admin only (listed only for admins) |
 | `list_import_jobs` | no endpoint yet | site admin only (listed only for admins) |
+| `get_system_status` | no endpoint yet | site admin only (listed only for admins) |
 
 Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write scope and the role, and parses the date
 before running the write. `update_talk` empties a topic or purpose with `""`, while `set_songs` removes a type's songs
@@ -271,6 +272,20 @@ membership imports, newest first, as `{ "outcome": null, "limit": 50, "total": 2
 `row_count`, `succeeded_count`, `failed_count`, `ignored_count`, `created_at`, `started_at` and `elapsed_seconds`. An
 import with any row that couldn't be saved is `failed`, though the rest were saved. The reason for a failure is left
 out, since it holds the member's details.
+
+`get_system_status` (`SystemStatus`, `SystemStatusPolicy#show?`) reports on Edify itself rather than on wards, as
+`{ "recurring_jobs": [ ... ], "queue": { ... }, "notices": [ ... ], "sign_ups_without_ward": { ... } }`, with times and
+days in UTC. `SystemStatus` builds the answer field by field, so it needs no serializer.
+
+- `recurring_jobs`: each job in `config/recurring.yml`, with its `name`, `job_class`, `schedule`, `last_run_at` and
+  `last_run_status` (`finished`, `failed` or `unfinished`; both null if no run is on record).
+- `queue`: `failed_jobs` (`job_class`, `count` and `last_failed_at`), `overdue_count` (jobs due over an hour ago that
+  haven't started) and `worker_last_seen_at`. A failed job's error and arguments are left out, since they can hold
+  member data.
+- `notices`: for each of the last seven days, today first, its `date` and `counts` by kind, one per recipient. These
+  aren't counts of emails, since a user can turn emails off.
+- `sign_ups_without_ward`: `total` and `last_30_days`, the confirmed users with no ward and no pending request, not
+  counting site admins.
 
 **Planning the coming Sundays.** `plan_meetings` (`Meetings::Plan`) creates a meeting on every Sunday from `from` to
 `to` that has none yet, up to 26 Sundays, each of `meeting_type` unless `exceptions` gives that Sunday its own. Edify
