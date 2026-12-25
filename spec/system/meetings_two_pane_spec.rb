@@ -36,6 +36,23 @@ describe "The meetings list beside a meeting", :js do
     page.has_css?("##{dom_id(record)}[aria-current]")
   end
 
+  # The narrowest screen with the list beside the meeting, a wider one, and a phone. The list hides what runs off a row.
+  # The width is emulated, since Chrome's window can't be made as narrow as a phone.
+  [992, 1200, 390].each do |width|
+    it "fits each status inside the meeting's row on a screen #{width} px wide" do
+      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: 844,
+                                                                            deviceScaleFactor: 1, mobile: false)
+      visit meetings_path
+
+      statuses = find("##{dom_id(meeting)} .status-row")
+      expect(statuses).to have_text("Contributors 0/6", normalize_ws: true)
+      expect(page.evaluate_script("window.innerWidth")).to eq(width)
+      expect(statuses.evaluate_script("this.scrollWidth <= this.clientWidth")).to be(true)
+    ensure
+      page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+    end
+  end
+
   it "opens the soonest meeting still to come beside the list, and another meeting there from its row" do
     visit meetings_path
 
