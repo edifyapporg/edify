@@ -38,6 +38,7 @@ RSpec.describe ::Announcements::Create do
     result = nil
     expect { result = create(dry_run: false) }.not_to change(::Announcement, :count)
     expect(result.error).to start_with("What's New already has an announcement named Plan with Claude")
+    expect(result.error).to include("update_announcement")
   end
 
   it "refuses an unknown type" do

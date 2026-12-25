@@ -45,12 +45,12 @@ module Announcements
     attr_reader :user, :announcement_type, :name, :description, :dry_run, :via, :client
 
     def duplicate?(announcement)
-      ::Announcement.exists?(["lower(name) = ?", announcement.name.downcase])
+      ::Announcement.named(announcement.name).exists?
     end
 
     def duplicate_message(announcement)
-      "What's New already has an announcement named #{announcement.name}, so nothing was added. Change it in the " \
-        "admin dashboard, or give this one another name."
+      "What's New already has an announcement named #{announcement.name}, so nothing was added. Change it with " \
+        "update_announcement or in the admin dashboard, or give this one another name."
     end
 
     def commit(announcement)

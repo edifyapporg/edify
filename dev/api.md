@@ -211,14 +211,16 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `plan_meetings` (write) | no endpoint yet | bishopric, clerk, music |
 | `list_announcements` | no endpoint yet | site admin only (listed only for admins) |
 | `add_announcement` (write) | no endpoint yet | site admin only (listed only for admins) |
+| `update_announcement` (write) | no endpoint yet | site admin only (listed only for admins) |
+| `delete_announcement` (write, destructive) | no endpoint yet | site admin only (listed only for admins) |
 | `list_units` | no endpoint yet | site admin only (listed only for admins) |
 | `list_access_requests` | no endpoint yet | site admin only (listed only for admins) |
 | `list_import_jobs` | no endpoint yet | site admin only (listed only for admins) |
 
 Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write scope and the role, and parses the date
 before running the write. `update_talk` empties a topic or purpose with `""`, while `set_songs` removes a type's songs
-with `null`, as the API does. `remove_talk`, `set_songs` and `delete_meeting`, which can delete, are annotated as
-destructive so clients can ask before calling them.
+with `null`, as the API does. `remove_talk`, `set_songs`, `delete_meeting` and
+`delete_announcement`, which can delete, are annotated as destructive so clients can ask before calling them.
 
 **Admin tools.** `EdifyMcp::Server::ADMIN_TOOLS` are for site admins (`User#admin?`), who still need a unit to use
 `/mcp` at all. The server's `tools_list_handler` (`EdifyMcp::Server.tools_for`) adds them to `tools/list` only for an
@@ -230,6 +232,11 @@ on the page, ignoring case, is refused, so a repeated call adds nothing.
 `list_announcements` (`AnnouncementPolicy#index?`) lists the page's entries newest first, up to `limit` (1-100,
 default 20), as `{ "limit": 20, "announcements": [ ... ] }` with the same serializer, so the assistant can check what
 is already there before adding one; `add_announcement`'s description tells it to.
+`update_announcement` (`Announcements::Update`, `AnnouncementPolicy#update?`) and `delete_announcement`
+(`Announcements::Destroy`, `AnnouncementPolicy#destroy?`) find an entry by its current `name`, ignoring case, and refuse
+a name that no entry has, or that two have because Madmin allows it. An update changes only the fields given
+(`new_name`, `announcement_type`, `description`), refuses a `new_name` another entry has, and keeps `published_at`, so
+the page isn't marked unread again. Both answer as `add_announcement` does, with `announcement` null after a deletion.
 
 **Admin tools that answer across wards.** Every other tool answers for the token's own ward. A site admin's tool may
 answer for every ward, to show which ones need help, under stricter rules:
