@@ -53,6 +53,53 @@ RSpec.describe RefreshesMeetingPages do
     end
   end
 
+  describe "a talk saved more than once in a transaction" do
+    # Loaded afresh, as a request does, so its meeting carries no changes from being created here.
+    let(:talk) { ::Talk.find(meeting.talks.create!(speaker_name: "Smith, Jane").id) }
+
+    before { talk }
+
+    def one_refresh
+      have_enqueued_job(::Turbo::Streams::BroadcastStreamJob).once
+    end
+
+    # Moving a talk to another meeting saves it twice, and the second save may find it already in its place.
+    it "sends one refresh when the last save changes nothing" do
+      expect do
+        ::Talk.transaction do
+          talk.update!(topic: "Faith")
+          talk.save!
+        end
+      end.to one_refresh
+    end
+
+    it "sends one refresh when each save changes something, and another for the next transaction" do
+      expect do
+        ::Talk.transaction do
+          talk.update!(topic: "Faith")
+          talk.update!(topic: "Hope")
+        end
+      end.to one_refresh
+      expect { talk.update!(topic: "Charity") }.to one_refresh
+    end
+
+    it "still sends one when an earlier save was rolled back" do
+      expect do
+        ::Talk.transaction do
+          ::Talk.transaction(requires_new: true) do
+            talk.update!(topic: "Faith")
+            raise ::ActiveRecord::Rollback
+          end
+          talk.update!(topic: "Hope")
+        end
+      end.to one_refresh
+    end
+
+    it "sends none when no save changes anything" do
+      expect { talk.save! }.not_to have_enqueued_job(::Turbo::Streams::BroadcastStreamJob)
+    end
+  end
+
   describe "a song" do
     it "refreshes the unit's pages when added, changed or removed" do
       song = nil

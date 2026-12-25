@@ -71,5 +71,16 @@ RSpec.describe "Meeting page refreshes" do
       expect { set_songs }.to no_refresh
       expect(mcp_result["isError"]).to be(false)
     end
+
+    it "refreshes when a talk is moved to another meeting" do
+      meeting.talks.create!(speaker_name: "Smith, Jane")
+      unit.meetings.create!(date: Date.new(2027, 2, 7), meeting_type: :sacrament_meeting)
+
+      expect do
+        mcp_call("move_talk", date: "2027-01-31", position: 1, speaker: "Smith, Jane", new_date: "2027-02-07",
+                              dry_run: false)
+      end.to refresh
+      expect(mcp_result["isError"]).to be(false)
+    end
   end
 end
