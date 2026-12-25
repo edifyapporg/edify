@@ -108,7 +108,16 @@ Each git worktree has a test database of its own, so specs can run in several wo
 $ RAILS_ENV=test bin/rails db:prepare
 ```
 
-After removing a worktree, drop its database with `dropdb`. It is named `edify_test_` and then the worktree's folder.
+To run the whole suite faster, split it across several processes. Each process needs a database of its own, so create them first, and again whenever the schema changes:
+
+```bash
+$ bin/rails "parallel:setup[4]"
+$ bundle exec parallel_rspec -n 4
+```
+
+Each run records how long every spec file took, in `tmp/parallel_runtime_rspec.log`, and the next run uses that to give each process an equal share.
+
+After removing a worktree, drop its databases with `dropdb`. The first is named `edify_test_` and then the worktree's folder. Those for parallel runs have the same name with a number at the end, from 2 up.
 
 **Loading Test Fixtures**
 

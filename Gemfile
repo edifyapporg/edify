@@ -49,6 +49,7 @@ gem "strip_attributes"
 group :development, :test do
   gem "brakeman"
   gem "bundler-audit"
+  gem "parallel_tests"
   gem "rspec-rails"
   gem "rubocop-rails"
   gem "rubocop-rspec"

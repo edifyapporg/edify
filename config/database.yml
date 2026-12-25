@@ -62,7 +62,9 @@ test:
   host: localhost
   # Each git worktree has a test database of its own, named after its folder, since two spec runs sharing one interfere
   # with each other. (A worktree's .git is a file; the main checkout's is a folder.) See "Running the tests" in README.md.
-  database: <%= Rails.root.join(".git").file? ? "edify_test_#{Rails.root.basename.to_s.parameterize(separator: "_")}".first(63) : "edify_test" %>
+  # When the specs run in parallel, so does each process: parallel_tests numbers them in TEST_ENV_NUMBER, blank for the
+  # first. The number goes after the name is cut to leave room for it in PostgreSQL's limit of 63 characters.
+  database: <%= Rails.root.join(".git").file? ? "edify_test_#{Rails.root.basename.to_s.parameterize(separator: "_")}".first(60) : "edify_test" %><%= ENV["TEST_ENV_NUMBER"] %>
 
 # As with config/credentials.yml, you never want to store sensitive information,
 # like your database password, in your source code. If your source code is
