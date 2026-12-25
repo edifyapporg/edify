@@ -60,16 +60,14 @@ describe "The meetings list beside a meeting", :js do
   # The width is emulated, since Chrome's window can't be made as narrow as a phone.
   [992, 1200, 390].each do |width|
     it "fits each status inside the meeting's row on a screen #{width} px wide" do
-      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: 844,
-                                                                            deviceScaleFactor: 1, mobile: false)
-      visit meetings_path
+      at_screen_width(width) do
+        visit meetings_path
 
-      statuses = find("##{dom_id(meeting)} .status-row")
-      expect(statuses).to have_text("Contributors 0/6", normalize_ws: true)
-      expect(page.evaluate_script("window.innerWidth")).to eq(width)
-      expect(statuses.evaluate_script("this.scrollWidth <= this.clientWidth")).to be(true)
-    ensure
-      page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+        statuses = find("##{dom_id(meeting)} .status-row")
+        expect(statuses).to have_text("Contributors 0/6", normalize_ws: true)
+        expect(page.evaluate_script("window.innerWidth")).to eq(width)
+        expect(statuses.evaluate_script("this.scrollWidth <= this.clientWidth")).to be(true)
+      end
     end
   end
 

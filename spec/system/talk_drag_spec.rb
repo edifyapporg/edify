@@ -15,19 +15,17 @@ describe "Dragging a talk on a meeting's page", :js do
     visit meeting_path(meeting)
   end
 
-  def actions = page.driver.browser.action
-
-  def handle(talk) = find("[data-id='#{talk.id}'] .handle").native
+  def handle(talk) = find("[data-id='#{talk.id}'] .handle")
 
   def speakers = meeting.talks.reload.order(:position).pluck(:speaker_name)
 
   it "lifts the talk as a card over a slot where it will land, and flashes it once dropped in its new place" do
-    actions.click_and_hold(handle(first)).move_by(0, 10).move_by(0, 40).perform
+    press_and_move(handle(first), [0, 10], [0, 40])
 
     expect(page).to have_css("body > .drag-card", text: "Smith, Jane")
     expect(page).to have_css("[data-id='#{first.id}'].drag-slot")
 
-    actions.release.perform
+    release_mouse
 
     expect(page).to have_no_css(".drag-card")
     expect(page).to have_css("[data-id='#{first.id}'] > div.bg-primary-subtle, [data-id='#{first.id}'] > div.bg-highlight-faded")
@@ -36,7 +34,8 @@ describe "Dragging a talk on a meeting's page", :js do
   end
 
   it "doesn't flash a talk dropped back in its own place" do
-    actions.click_and_hold(handle(first)).move_by(0, 10).move_by(0, -10).release.perform
+    press_and_move(handle(first), [0, 10], [0, -10])
+    release_mouse
 
     expect(page).to have_no_css(".drag-card")
     expect(page).to have_no_css("[data-id='#{first.id}'] > div.bg-primary-subtle")
