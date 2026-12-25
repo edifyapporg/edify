@@ -14,9 +14,10 @@ read that name get the same instructions.
   the changed lines, so fix all offenses in each file you modify, including ones that were
   already there.
 - CI also runs `bin/brakeman -q -w2` and `bin/bundle-audit check --update`.
-- The JSON API (`/api/v1`) and MCP endpoint (`/mcp`) follow `dev/api.md`: response shapes, serializers as
-  field allowlists, what member data may never be returned, and the error format. Read it before adding or
-  changing an endpoint or MCP tool.
+- The JSON API (`/api/v1`) and MCP endpoint (`/mcp`) follow `dev/api.md`: response shapes, serializers as field
+  allowlists, what member data may never be returned, and the error format. Read it before adding or changing an
+  endpoint or MCP tool. The endpoints are documented for script writers on the help site, in
+  `docs/connected-apps/api-reference.md`; keep that page in step.
 
 ## Pull request discipline
 

@@ -34,9 +34,10 @@ class EdifyConfig
     "https://docs.edifyapp.org"
   end
 
-  # The API's reference, for leaders writing their own scripts: endpoints, parameters, responses and errors.
+  # The API's reference on the help site, for leaders writing their own scripts: endpoints, parameters, responses and
+  # errors.
   def self.api_reference_url
-    "https://github.com/edifyapporg/edify/blob/master/dev/api.md"
+    "#{docs_url}/connected-apps/api-reference/"
   end
 
   def self.email_sender_address

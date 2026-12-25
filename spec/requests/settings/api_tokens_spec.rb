@@ -18,6 +18,13 @@ RSpec.describe "Settings API tokens" do
         expect(response.body).to include(%(href="#{::EdifyConfig.general_handbook_url}"))
       end
 
+      it "links to the help site's pages on tokens and the API" do
+        get settings_api_tokens_path
+
+        expect(response.body).to include(%(href="https://docs.edifyapp.org/connected-apps/api-tokens-and-cli/"),
+                                         %(href="https://docs.edifyapp.org/connected-apps/api-reference/"))
+      end
+
       it "offers a choice of read-only or read-and-write access" do
         get settings_api_tokens_path
         expect(response.body).to include("api_token[access]", ">Read only<", ">Read and write<")

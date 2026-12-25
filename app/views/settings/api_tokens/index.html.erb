@@ -25,6 +25,10 @@
             information as you<%= ", and change it if you choose read and write access" if current_user.api_write_access? %>.
             It never gives access to member notes, phone numbers or email addresses.
           </p>
+          <p>
+            The help site has more on
+            <%= link_to_docs "API tokens and the command-line tool", "connected-apps/api-tokens-and-cli" %>.
+          </p>
           <%= render partial: "form", locals: { api_token: @api_token } %>
         </div>
       </div>
