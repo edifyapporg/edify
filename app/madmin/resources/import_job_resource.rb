@@ -13,7 +13,6 @@ class ImportJobResource < Madmin::Resource
   attribute :logs, index: false
   attribute :created_at, form: false
   attribute :updated_at, form: false
-  attribute :raw_data, index: false
 
   # Associations
   attribute :unit, index: true

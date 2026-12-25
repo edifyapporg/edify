@@ -31,3 +31,7 @@ production:
     class: "FailedAccessRequestSweepJob"
     queue: default
     schedule: at 4am every day
+  import_text_sweep:
+    class: "ImportTextSweepJob"
+    queue: default
+    schedule: at 4am every day

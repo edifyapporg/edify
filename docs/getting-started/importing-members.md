@@ -34,6 +34,8 @@ You don't need to trim anything. Edify ignores LCR's menus and headings.
 The import runs in the background. The **Imports** page shows its progress and, when it's done, how many rows were
 imported. See [Checking an import](../checking-an-import/) for what the numbers mean and what to do if it fails.
 
+Edify deletes the text you pasted once the import ends. It keeps each member's birth year, not the full birthdate.
+
 ### Households
 
 The **Households** tab adds who lives with whom, and family phone numbers and emails. To import it, copy that tab the

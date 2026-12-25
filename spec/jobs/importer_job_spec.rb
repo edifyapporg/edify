@@ -99,5 +99,43 @@ RSpec.describe ImporterJob, type: :job do
         expect(::Edify::Etl::ImportManager).to have_received(:perform!).with(individuals_job)
       end
     end
+
+    describe "the pasted text" do
+      let(:unit) { units(:sunny_hills) }
+      let(:individuals_job) { unit.import_jobs.create!(kind: :individuals, status: :waiting, data_string: "Members") }
+      let(:households_job) { unit.import_jobs.create!(kind: :households, status: :waiting, data_string: "Households") }
+      let(:perform_job) { subject.perform(import_job: individuals_job, next_import_job_id: households_job.id) }
+
+      def finish_individuals(saved:)
+        allow(::Edify::Etl::ImportManager).to receive(:perform!).with(individuals_job) do
+          expect(individuals_job.data_string).to eq("Members")
+          individuals_job.update!(status: saved.zero? ? :failed : :finished, succeeded_count: saved)
+        end
+      end
+
+      def expect_files_deleted(&)
+        files = [individuals_job, households_job].map { it.raw_data.blob }
+        perform_enqueued_jobs(&)
+
+        [individuals_job, households_job].each { expect(ImportJob.find(it.id).raw_data).not_to be_attached }
+        expect(ActiveStorage::Blob.where(id: files.map(&:id))).to be_empty
+        expect(files.map { it.service.exist?(it.key) }).to eq([false, false])
+      end
+
+      it "is deleted, file and all, after both imports run" do
+        finish_individuals(saved: 200)
+        expect_files_deleted { perform_job }
+      end
+
+      it "is deleted when the first import saves no one, so the next doesn't run" do
+        finish_individuals(saved: 0)
+        expect_files_deleted { perform_job }
+      end
+
+      it "is deleted when the first import raises" do
+        allow(::Edify::Etl::ImportManager).to receive(:perform!).with(individuals_job).and_raise(StandardError, "boom")
+        expect_files_deleted { expect { perform_job }.to raise_error(StandardError, "boom") }
+      end
+    end
   end
 end

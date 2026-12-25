@@ -1,6 +1,11 @@
 class ImportJob < ApplicationRecord
+  # The longest an import's pasted text is kept, if the import never ends (ImportTextSweepJob).
+  PASTED_TEXT_RETENTION = 1.day
+
   belongs_to :owner, class_name: "User", optional: true
   belongs_to :unit
+  # The text pasted from LCR, which holds more about members than Edify keeps, such as full birthdates. It is deleted
+  # when the import ends (#delete_pasted_text).
   has_one_attached :raw_data
   broadcasts_to :unit, inserts_by: :prepend
 
@@ -43,6 +48,11 @@ class ImportJob < ApplicationRecord
     # compares equal to the UTF-8 one the database returns for the same bytes -- nor can it be
     # transliterated, which duplicate detection relies on.
     @data_string = raw_data.download&.force_encoding(Encoding::UTF_8)
+  end
+
+  # Detaches the pasted text now and queues the deletion of its file.
+  def delete_pasted_text
+    raw_data.purge_later
   end
 
   # A regular update with callbacks will wipe out errors on the ImportJob object.
