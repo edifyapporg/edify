@@ -18,6 +18,10 @@ Others will find the ward by this name when they ask to join it, so use the name
 
 ## Next steps
 
+Until your ward has members and a meeting, Edify's home page shows the bishopric and clerks a short checklist: import
+your members, plan your first meeting, and invite others. Each step links to where you do it and is checked off once
+it's done.
+
 1. [Import your members](../importing-members/).
 2. [Enter past meetings](../entering-past-meetings/).
 3. Ask the rest of the bishopric, the clerks and the music leaders to create accounts and

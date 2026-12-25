@@ -1,0 +1,17 @@
+<%# locals: (checklist:) -%>
+
+<%# The first steps for a new ward (Units::SetupChecklist), shown to the leaders who can do them until the ward has
+    members and a meeting. %>
+<section class="card bg-light mx-auto my-4 w-max-700" aria-labelledby="setup_checklist_title">
+  <div class="card-body">
+    <h3 id="setup_checklist_title" class="h5 card-title">Finish setting up your ward</h3>
+    <ol class="list-unstyled mb-0">
+      <%= render partial: "home/setup_step", locals: { title: "Import your members", done: checklist.members_imported?, path: new_import_job_path, new_tab: false,
+                                                       description: "Copy your ward's member list from LCR, so Edify can suggest speakers and show when each last spoke." } %>
+      <%= render partial: "home/setup_step", locals: { title: "Plan your first meeting", done: checklist.meeting_added?, path: meetings_path, new_tab: false,
+                                                       description: "Add a Sunday, then its speakers and hymns." } %>
+      <%= render partial: "home/setup_step", locals: { title: "Invite your bishopric, clerks and music leaders", done: checklist.others_joined?, path: docs_url("getting-started/joining-a-ward"), new_tab: true,
+                                                       description: "Each person can ask to join once your member list has their email address." } %>
+    </ol>
+  </div>
+</section>
