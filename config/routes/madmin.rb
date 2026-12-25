@@ -4,7 +4,12 @@ namespace :madmin do
   namespace :analytics do
     resources :email_events
   end
-  resources :access_requests
+  resources :access_requests do
+    member do
+      put :approve
+      put :reject
+    end
+  end
   resources :import_jobs
   namespace :noticed do
     resources :events
