@@ -360,7 +360,6 @@ GEM
     pg (1.7.1-x86_64-darwin)
     pg (1.7.1-x86_64-linux)
     pg (1.7.1-x86_64-linux-musl)
-    phonelib (0.11.2)
     pp (0.6.4)
       prettyprint
     pretender (1.0.0)
@@ -605,7 +604,6 @@ DEPENDENCIES
   noticed (~> 2.0)
   pagy
   pg
-  phonelib
   pretender
   puma
   pundit
