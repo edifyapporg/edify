@@ -25,23 +25,24 @@ Each row shows:
 **Ignored** rows are members younger than 8, who are too young to be asked to speak. Edify leaves them out on
 purpose, so these numbers are normal.
 
-**Bad** rows couldn't be saved. Choose the import's number to open it. Under **Errors**, each bad row is listed with
-its row number and why it failed, and **Logs** lists every row as Saved, Ignored or Failed.
+**Bad** rows couldn't be saved. Choose the import's number to open it. The page says what was saved, and under
+**Problems** lists each row that couldn't be saved, with the member's name, what went wrong and what to do.
+**Every row of this import**, at the bottom, opens the full list of rows, each marked Saved, Ignored or Failed.
 
 ## When an import fails
 
 An import shows **Failed** when anything went wrong, even if most rows were saved. Two kinds of failure are common.
 
-**Nothing was saved.** The errors say what you pasted couldn't be read:
+**Nothing was saved.** The page says what was wrong with the paste:
 
-| The error says | What to do |
+| The page says | What to do |
 |:--|:--|
-| "has been filtered" | LCR's list was filtered or hadn't finished loading. Clear any search or filter in LCR, scroll to the very bottom, and copy it again. |
-| "could not be parsed" | Part of the list is missing, usually the top or the "Count:" line at the bottom. Copy the whole page again. |
-| "did not contain expected header" | The paste is missing a column Edify needs: Name, Gender, Birth Date, Phone Number or E-mail. Copy from the **Individuals** tab of the member list, with those columns showing. |
-| "did not look like the Households tab" | You chose **Households** but pasted another tab. Check which tab you copied. |
+| LCR's list was filtered or hadn't finished loading | Clear any search or filter in LCR, scroll to the very bottom, and copy it again. |
+| Part of the list is missing | The top of the list or the "Count:" line at the bottom didn't copy. Copy the whole page again. |
+| The paste is missing one of LCR's columns | Edify needs Name, Gender, Birth Date, Phone Number and E-mail. Copy the **Individuals** tab with those columns showing. |
+| The paste is from another tab | You chose **Households** but pasted another tab. Check which tab you copied. |
 
-**A few rows failed.** The rest were saved, and the errors name each member that wasn't:
+**A few rows failed.** The rest were saved, and **Problems** names each member that wasn't:
 
 - **"Gender can't be blank"** or **"Birth year can't be blank":** LCR's list didn't include that member's gender or
   birth date, so Edify can't add the member. You can

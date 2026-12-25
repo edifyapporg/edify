@@ -31,7 +31,7 @@ describe "Visit an import job show page" do
   context "when the user is a clerk" do
     before { login_as clerk_user, scope: :user }
 
-    it "lists all talks" do
+    it "shows the import job" do
       visit_page
       verify_expected_items_present
     end
@@ -80,6 +80,10 @@ describe "Visit an import job show page" do
   end
 
   def verify_expected_items_present
-    expect(page).to have_text("Import Job 7")
+    expect(page).to have_text("Import 7: Individuals tab")
+    expect(page).to have_text("Saved 9 members.")
+    expect(page).to have_text("1 member younger than 8 was left out on purpose")
+    expect(page).to have_link("how to check an import", href: "https://docs.edifyapp.org/getting-started/checking-an-import/")
+    expect(page).to have_no_css("#import_problems")
   end
 end
