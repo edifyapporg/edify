@@ -67,6 +67,9 @@ RSpec.configure do |config|
 
   config.global_fixtures = :all
 
+  # The help site's screenshots (spec/docs_screenshots) run only when asked for, with `bin/rake docs:screenshots`.
+  config.filter_run_excluding :docs_screenshots unless ENV["DOCS_SCREENSHOTS"]
+
   config.include ActiveJob::TestHelper
   config.include ActiveSupport::Testing::TimeHelpers
   config.include Warden::Test::Helpers

@@ -24,6 +24,8 @@ To remove a song, clear its field and save.
 Once you've chosen a song, Edify says when the ward last sang it before this meeting. If it was less than four weeks
 ago, the note turns red.
 
+{% include screenshot.html src="planning-meetings/music-form.webp" alt="The music form with an opening, sacrament and closing hymn chosen. Under each is when the ward last sang it, and the sacrament hymn's note is red because it was sung 21 days earlier. Links below add a prelude, congregational hymn, musical number or postlude." %}
+
 ## Seeing music for many meetings
 
 On the [meetings list](../meetings-list/), choose **Music** from the first menu under the title. It shows a table of

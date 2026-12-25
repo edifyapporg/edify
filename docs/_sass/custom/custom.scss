@@ -1,0 +1,16 @@
+// Screenshots from docs/_includes/screenshot.html: framed lightly, and never wider than the text.
+.screenshot {
+  margin: 1rem 0 1.5rem;
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid $border-color;
+    border-radius: 6px;
+  }
+}
+
+.screenshot-phone img {
+  max-width: min(100%, 300px);
+}

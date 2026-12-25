@@ -15,6 +15,8 @@ Each Sunday in Edify is a meeting, and its program has three parts to plan:
 The [meetings list](meetings-list/) shows at a glance which upcoming meetings still need something. Each meeting's
 page is where you fill it in.
 
+{% include screenshot.html src="planning-meetings/meeting-page.webp" alt="A meeting's page: the date and scheduler at the top, then its talks, with one speaker of two, and its music and contributors side by side, each with an Edit link." %}
+
 - [The meetings list](meetings-list/)
 - [Adding and changing meetings](adding-meetings/)
 - [Talks](talks/)

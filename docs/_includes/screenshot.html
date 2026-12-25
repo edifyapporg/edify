@@ -1,0 +1,12 @@
+{%- comment -%}
+  A screenshot from spec/docs_screenshots, shown at its size on screen.
+  Parameters:
+    src: its path under assets/images, such as "planning-meetings/meetings-list.webp"
+    alt: what it shows, for anyone who can't see it (required)
+    phone: true for a phone's screen, shown narrower so it doesn't fill the page
+{%- endcomment -%}
+{%- assign size = site.data.screenshots[include.src] -%}
+<figure class="screenshot{% if include.phone %} screenshot-phone{% endif %}">
+  <img src="{{ '/assets/images/' | append: include.src | relative_url }}" alt="{{ include.alt | escape }}"
+       {% if size %}width="{{ size.width }}" height="{{ size.height }}"{% endif %} loading="lazy">
+</figure>

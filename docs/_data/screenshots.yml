@@ -1,0 +1,28 @@
+# Written by spec/docs_screenshots: each screenshot's size on the page, in CSS pixels.
+planning-meetings/add-talk.webp:
+  width: 590
+  height: 365
+planning-meetings/contributors-form.webp:
+  width: 360
+  height: 440
+planning-meetings/meeting-page.webp:
+  width: 590
+  height: 595
+planning-meetings/meetings-list-phone.webp:
+  width: 390
+  height: 712
+planning-meetings/meetings-list.webp:
+  width: 1100
+  height: 819
+planning-meetings/move-talk.webp:
+  width: 480
+  height: 388
+planning-meetings/music-form.webp:
+  width: 360
+  height: 508
+planning-meetings/music-view.webp:
+  width: 1700
+  height: 676
+planning-meetings/new-meeting.webp:
+  width: 960
+  height: 287
