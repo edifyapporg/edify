@@ -13,6 +13,7 @@ class ImportJobsController < ApplicationController
 
   # GET /import_jobs/:id
   def show
+    @import = ::ImportJobViewObject.new(@import_job)
   end
 
   # GET /import_jobs/new

@@ -1,58 +1,82 @@
+<% noun = @import.row_noun %>
+
 <div class="row">
   <div class="col-md">
-    <h2 class="mt-md-4 mt-2"><strong><%= "Import Job #{@import_job.id}" %></strong></h2>
+    <h2 class="mt-md-4 mt-2"><strong><%= "Import #{@import_job.id}: #{@import.tab} tab" %></strong></h2>
+    <p class="text-muted mb-0">
+      <%= "Started by #{@import.owner_first_name} #{time_ago_in_words(@import.created_at)} ago" %>
+    </p>
   </div>
 </div>
 
 <hr/>
 
-<table class="table table-condensed table-striped">
-  <tbody>
-  <tr>
-    <td>Id</td>
-    <td><%= @import_job.id %></td>
-  </tr>
-  <tr>
-    <td>Created at</td>
-    <td><%= @import_job.created_at %></td>
-  </tr>
-  <tr>
-    <td>By</td>
-    <td><%= @import_job.owner_first_name %></td>
-  </tr>
-  <tr>
-    <td>Row count</td>
-    <td><%= @import_job.row_count %></td>
-  </tr>
-  <tr>
-    <td>Good count</td>
-    <td><%= @import_job.succeeded_count %></td>
-  </tr>
-  <tr>
-    <td>Bad count</td>
-    <td><%= @import_job.failed_count %></td>
-  </tr>
-  <tr>
-    <td>Elapsed time</td>
-    <td><%= pretty_duration(@import_job.elapsed_seconds) %></td>
-  </tr>
-  <tr>
-    <td>Status</td>
-    <td><%= progress_monitorable_status_component(@import_job) %></td>
-  </tr>
-  <tr>
-    <td>Errors</td>
-    <td>
-      <% @import_job.parsed_errors.each do |error| %>
-        <p class="font-monospace" style="white-space:pre-wrap"><%= JSON.pretty_generate(error) %></p>
-      <% end %>
-    </td>
-  </tr>
-  <tr>
-    <td>Logs</td>
-    <td>
-      <p class="font-monospace" style="white-space:pre-wrap"><%= @import_job.logs %></p>
-    </td>
-  </tr>
-  </tbody>
-</table>
+<div class="d-flex justify-content-center">
+  <div class="w-100 w-max-700">
+    <div class="card mb-4" id="import_summary">
+      <div class="card-header">
+        <%= progress_monitorable_status_component(@import_job) %>
+      </div>
+      <div class="card-body">
+        <% case @import.outcome %>
+        <% when :running %>
+          <p class="mb-0">This import is still running. Refresh the page to see how it's going.</p>
+        <% when :finished %>
+          <p class="mb-0"><%= "Saved #{pluralize(@import.succeeded_count, noun)}." %></p>
+        <% when :partly_failed %>
+          <p>
+            <%= "Saved #{@import.succeeded_count} of #{pluralize(@import.row_count, noun)}. " \
+                "#{pluralize(@import.failed_count, noun)} couldn't be saved: see the problems below." %>
+          </p>
+          <% if @import.badges_not_updated? %>
+            <p class="mb-0">
+              Because some members couldn't be saved, the Moved and New badges weren't updated. Fix what you can and
+              import again: members already saved are simply updated.
+            </p>
+          <% end %>
+        <% when :failed %>
+          <p class="mb-0">Nothing was saved. See the problems below, then import again.</p>
+        <% end %>
+        <% if @import.ignored_count.positive? && @import_job.individuals? %>
+          <p class="mt-3 mb-0 text-muted">
+            <%= "#{pluralize(@import.ignored_count, 'member')} younger than 8 #{@import.ignored_count == 1 ? 'was' : 'were'} " \
+                "left out on purpose, since they're too young to be asked to speak." %>
+          </p>
+        <% end %>
+      </div>
+    </div>
+
+    <% if @import.problems.any? %>
+      <div class="card mb-4" id="import_problems">
+        <div class="card-header">
+          <h4 class="mb-0">Problems</h4>
+        </div>
+        <ul class="list-group list-group-flush">
+          <% @import.problems.each do |problem| %>
+            <li class="list-group-item">
+              <% if problem.row %>
+                <div class="fw-medium"><%= ["Row #{problem.row}", problem.name].compact_blank.join(": ") %></div>
+              <% end %>
+              <div><%= problem.message %></div>
+              <% if problem.advice %>
+                <div class="text-muted small"><%= problem.advice %></div>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <p>
+      The help site explains <%= link_to_docs "how to check an import", "getting-started/checking-an-import" %>, and
+      what to do when one fails.
+    </p>
+
+    <% if @import.logs? %>
+      <details class="mb-4" id="import_log">
+        <summary>Every row of this import</summary>
+        <p class="font-monospace small mt-2" style="white-space: pre-wrap"><%= @import.logs %></p>
+      </details>
+    <% end %>
+  </div>
+</div>
