@@ -31,6 +31,8 @@ You don't need to trim anything. Edify ignores LCR's menus and headings.
    in full: go back to LCR, scroll to the bottom again and copy it again.
 5. Choose **Import**.
 
+{% include screenshot.html src="getting-started/import-form.webp" alt="The import form with Individuals chosen, the start and end of the Individuals tab pasted in, ending with Count: 35, and an Import button." %}
+
 The import runs in the background. The **Imports** page shows its progress and, when it's done, how many rows were
 imported. See [Checking an import](../checking-an-import/) for what the numbers mean and what to do if it fails.
 

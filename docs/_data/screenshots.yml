@@ -1,4 +1,37 @@
 # Written by spec/docs_screenshots: each screenshot's size on the page, in CSS pixels.
+getting-started/access-requests.webp:
+  width: 960
+  height: 302
+getting-started/assign-ward.webp:
+  width: 960
+  height: 327
+getting-started/import-form.webp:
+  width: 960
+  height: 850
+getting-started/import-problems.webp:
+  width: 960
+  height: 596
+getting-started/imports.webp:
+  width: 960
+  height: 332
+getting-started/new-ward.webp:
+  width: 960
+  height: 310
+getting-started/request-access.webp:
+  width: 960
+  height: 310
+getting-started/review-request.webp:
+  width: 948
+  height: 567
+getting-started/setup-checklist.webp:
+  width: 1100
+  height: 447
+getting-started/sign-up.webp:
+  width: 320
+  height: 342
+getting-started/users.webp:
+  width: 960
+  height: 747
 planning-meetings/add-talk.webp:
   width: 590
   height: 365
