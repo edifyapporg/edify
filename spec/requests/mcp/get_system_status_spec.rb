@@ -21,7 +21,7 @@ RSpec.describe "MCP get_system_status" do
 
     expect(mcp_result["isError"]).to be(false)
     content = mcp_result["structuredContent"]
-    expect(content.keys).to eq(%w[recurring_jobs queue notices sign_ups_without_ward])
+    expect(content.keys).to eq(%w[recurring_jobs queue notices sign_ups_without_ward failed_join_requests])
     expect(content["queue"].keys).to eq(%w[failed_jobs overdue_count worker_last_seen_at])
     expect(content["notices"].size).to eq(7)
   end

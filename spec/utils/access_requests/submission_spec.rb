@@ -17,6 +17,7 @@ RSpec.describe AccessRequests::Submission do
     expect { expect(submission.submit).to be(true) }
       .to have_enqueued_job(UnitAccessRequestJob).once.with(unit: unit, user: user)
     expect(submission.failure).to be_nil
+    expect(FailedAccessRequest.count).to eq(0)
     expect(user.reload.access_request).to have_attributes(unit: unit, status: :pending)
   end
 
@@ -31,10 +32,11 @@ RSpec.describe AccessRequests::Submission do
   end
 
   shared_examples "a failed request" do |failure|
-    it "fails with #{failure}, recording and sending nothing" do
+    it "fails with #{failure}, sending nothing and recording only the failure" do
       expect { expect(submission.submit).to be(false) }.not_to have_enqueued_job
       expect(submission.failure).to eq(failure)
       expect(user.reload.access_request).to be_nil
+      expect(FailedAccessRequest.all.map { [it.user, it.unit, it.reason] }).to eq([[user, submission.unit, failure.to_s]])
     end
   end
 

@@ -1,6 +1,7 @@
 module AccessRequests
   # A user's request to join a ward, by the name the user typed. The user's email must be on the ward's member list,
-  # which keeps strangers from sending requests to a bishopric. When the request can't be made, #failure says why.
+  # which keeps strangers from sending requests to a bishopric. When the request can't be made, #failure says why:
+  # one of FailedAccessRequest.reasons.
   class Submission
     attr_reader :user, :unit_name, :failure
 
@@ -11,11 +12,14 @@ module AccessRequests
       @unit_name = unit_name
     end
 
-    # Records the request and queues the emails to the ward's bishopric.
+    # Records the request and queues the emails to the ward's bishopric, or records why it couldn't be made.
     # @return [Boolean] false if the request couldn't be made
     def submit
       @failure = find_failure
-      return false if failure
+      if failure
+        ::FailedAccessRequest.create!(user: user, unit: unit, reason: failure)
+        return false
+      end
 
       # A user whose request was rejected may ask again, of the same ward or another. A user has one request, so the
       # rejected one goes first.
