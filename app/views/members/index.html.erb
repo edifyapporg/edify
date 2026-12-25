@@ -36,13 +36,15 @@
 
 <hr/>
 
-<div class="d-flex justify-content-center">
-  <div class="my-2 w-100" style="max-width: 700px;">
-    <%= turbo_frame_tag :new_member do %>
-      <%= link_to fa_icon("plus", text: " Add"), new_member_path, data: { turbo_frame: "new_member" }, class: "btn btn-primary btn-sm" %>
-    <% end %>
+<% if policy(::Member).create? %>
+  <div class="d-flex justify-content-center">
+    <div class="my-2 w-100" style="max-width: 700px;">
+      <%= turbo_frame_tag :new_member do %>
+        <%= link_to fa_icon("plus", text: " Add"), new_member_path, data: { turbo_frame: "new_member" }, class: "btn btn-primary btn-sm" %>
+      <% end %>
+    </div>
   </div>
-</div>
+<% end %>
 
 <article>
   <%= render partial: "members_and_pager", locals: { members: @members, pagy: @pagy } %>

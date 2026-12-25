@@ -62,6 +62,35 @@ RSpec.describe "Members" do
     end
   end
 
+  describe "GET /members/:id" do
+    let!(:note) { member.notes.create!(date: Date.current, content: "Out of town until spring") }
+
+    it "gives the bishopric the edit, pause and note controls" do
+      get member_path(member)
+
+      expect(response.body).to include(edit_member_path(member), "Pause Invitations", "Clear")
+      expect(response.body).to include(%(action="#{member_notes_path(member)}"))
+      expect(response.body).to include(edit_member_note_path(member, note), %(action="#{member_note_path(member, note)}"))
+    end
+
+    context "when the user is a clerk" do
+      let(:user) { users(:sunny_clerk) }
+
+      it "shows the member, notes and talks without controls the clerk can't use" do
+        member.update!(paused_until: 1.month.from_now.to_date, paused_on: Date.current)
+
+        get member_path(member)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Invitations paused until", "Out of town until spring", "Talks")
+        expect(response.body).not_to include(edit_member_path(member), %(action="#{member_path(member)}"))
+        expect(response.body).not_to include("Pause Invitations")
+        expect(response.body).not_to include(%(action="#{member_notes_path(member)}"))
+        expect(response.body).not_to include(edit_member_note_path(member, note), %(action="#{member_note_path(member, note)}"))
+      end
+    end
+  end
+
   describe "GET /members with a search" do
     it "searches with a predicate that ignores case" do
       get members_path
