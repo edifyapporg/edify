@@ -10,6 +10,8 @@ describe "Dragging a talk on a meeting's page", :js do
   before do
     login_as users(:sunny_bishopric), scope: :user
     first && second
+    # Long enough ago that opening the page doesn't flash them.
+    meeting.talks.update_all(updated_at: 1.minute.ago)
     visit meeting_path(meeting)
   end
 

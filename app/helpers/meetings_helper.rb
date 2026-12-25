@@ -16,6 +16,15 @@ module MeetingsHelper
       highlight_since_value: last_viewed_at.to_f, highlight_window_value: CHANGES_FLASHED_FOR.to_i }
   end
 
+  # The data for a song's or talk's row on a meeting's page to flash itself when it was added or changed in the
+  # last few seconds (highlight_controller), whoever changed it.
+  #
+  # @param record [Song, Talk]
+  # @return [Hash]
+  def row_flash_data(record)
+    { controller: "highlight", highlight_created_value: record.updated_at.to_f }
+  end
+
   # Makes the page refresh itself when one of the unit's meetings, talks or songs changes, from any browser, the API or
   # MCP. A refresh is not a browser reload: it morphs the open page to match a fresh copy (see RefreshesMeetingPages).
   # scroll: :preserve stops Turbo from scrolling back to the top afterwards. The page also refreshes when a dropped

@@ -13,10 +13,11 @@
                                  aria: { label: "#{action} music" }
                        end %>
     <% meeting.songs.each do |song| %>
-      <div class="row g-2 py-1 border-bottom border-light-subtle align-items-baseline">
+      <%= tag.div id: dom_id(song), data: row_flash_data(song),
+                  class: "row gx-2 py-1 border-bottom border-light-subtle align-items-baseline" do %>
         <div class="col-4 col-md-5 small text-secondary"><%= song.song_type.humanize %></div>
         <div class="col-8 col-md-7 fs-value"><%= song.title %></div>
-      </div>
+      <% end %>
     <% end %>
     <% if meeting.songs.empty? %>
       <div class="py-2 border-bottom border-light-subtle text-secondary">No songs yet</div>
