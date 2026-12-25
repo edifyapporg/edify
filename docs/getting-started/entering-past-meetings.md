@@ -1,7 +1,7 @@
 ---
 title: Entering past meetings
 parent: Getting started
-nav_order: 6
+nav_order: 7
 ---
 
 # Entering past meetings
