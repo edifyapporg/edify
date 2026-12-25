@@ -35,6 +35,13 @@ describe "Songs and talks flashing on a meeting's page", :js do
     expect(page.all("#{rows}.bg-highlight-faded").map(&:text)).to match_array(texts.map { include(it) })
   end
 
+  # Saves the form with Enter in the field just filled. Clicking Save instead races the field's lookup (when the speaker
+  # last spoke, or when the ward last sang the song), which starts as the field loses focus: if the lookup's note lands
+  # between the mouse's press and release, it pushes the button down a line, the release misses it, and nothing saves.
+  def save_from(field)
+    field.send_keys(:enter)
+  end
+
   # Waits longer than the flash lasts before it fades.
   def expect_no_flash
     sleep 0.8
@@ -92,15 +99,16 @@ describe "Songs and talks flashing on a meeting's page", :js do
   it "flashes a talk the viewer adds on the page" do
     click_link "Add talk"
     fill_in "talk_speaker_name", with: "Brown, Pat"
-    find("form button[type='submit']").click
+    save_from(find_field("talk_speaker_name"))
 
     expect_flashed("Brown, Pat")
   end
 
   it "flashes only the song the viewer changes in the music form" do
     find("a[aria-label='Edit music']").click
-    find_field(with: "Now Let Us Rejoice #3").set("Redeemer of Israel #6")
-    find("form button[type='submit']").click
+    field = find_field(with: "Now Let Us Rejoice #3")
+    field.set("Redeemer of Israel #6")
+    save_from(field)
 
     expect_flashed("Redeemer of Israel #6")
   end
