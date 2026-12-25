@@ -19,6 +19,9 @@ read that name get the same instructions.
   allowlists, what member data may never be returned, and the error format. Read it before adding or changing an
   endpoint or MCP tool. The endpoints are documented for script writers on the help site, in
   `docs/connected-apps/api-reference.md`; keep that page in step.
+- The help site's screenshots come from `spec/docs_screenshots/`. When a change alters a screen the help site shows,
+  retake that section's with `bin/rake docs:screenshots SECTION=<section>` and commit the images with the change. See
+  `spec/docs_screenshots/README.md`.
 
 ## Pull request discipline
 

@@ -18,6 +18,8 @@ Members of the bishopric, clerks and music leaders can add and change meetings.
    otherwise the meeting starts as **Unassigned**.
 5. Choose **Save**.
 
+{% include screenshot.html src="planning-meetings/new-meeting.webp" alt="The new meeting form, with the date, the type set to Sacrament Meeting, the scheduler, and Save and Cancel." %}
+
 Your ward can have only one meeting on each date.
 
 ## Meeting types

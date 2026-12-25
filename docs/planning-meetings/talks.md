@@ -20,6 +20,8 @@ Members of the bishopric and clerks can add, change and move talks. Everyone els
 Once you've picked a speaker, Edify says when that member last spoke before this meeting. If it was less than three
 months ago, the note turns red.
 
+{% include screenshot.html src="planning-meetings/add-talk.webp" alt="The form for a new talk under a meeting's talks. The speaker is filled in, with a note that the member previously spoke 5 months before this meeting, then the purpose and topic fields, and Save." %}
+
 A name that matches a member links the talk to that member, so it counts toward the member's speaking history, and
 members of the bishopric and clerks see a link to the member's page beside the name. A name that matches no one, such
 as a visiting speaker, is still saved as typed.
@@ -42,6 +44,8 @@ When a speaker needs a different week:
 
 1. Open the talk's menu and choose **Move to another Sunday…**
 2. Choose the meeting to move it to. Each one shows how many speakers it has or still needs.
+
+{% include screenshot.html src="planning-meetings/move-talk.webp" alt="Move to another Sunday, listing the coming meetings. One has 3 of 3 speakers, two need speakers, and general conference has no talks." %}
 
 The talk moves to the end of that meeting's talks. A message confirms the move, with **Undo** to put the talk back where
 it was. Only meetings from today on are offered, so add the new Sunday's meeting first if it isn't there yet. A talk
