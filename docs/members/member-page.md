@@ -27,7 +27,7 @@ While a member is paused:
 
 - the members list shows **Invitations paused until** the end date
 - the **Last talk** sort puts them at the end
-- Claude leaves them out when suggesting who to invite
+- [connected apps](../../connected-apps/) leave them out when suggesting who to invite
 
 The pause ends on its own on that date.
 

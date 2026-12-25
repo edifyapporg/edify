@@ -22,7 +22,8 @@ When you add a talk, type the speaker's name as "Last, First" and pick it from t
 members. A name that matches a member counts toward that member's speaking history. That's one reason to
 [import your members](../importing-members/) first.
 
-## Adding many meetings at once with Claude
+## Adding many meetings at once with an app
 
-If you've connected Claude to Edify, Claude can enter many past meetings at once from your old programs or
-spreadsheets. Give Claude the programs, and it shows you what it will enter before it saves anything.
+If you've [connected an AI assistant](../../connected-apps/connecting-an-app/), such as Claude or ChatGPT, it can enter
+many past meetings at once from your old programs or spreadsheets. Give it the programs, and it shows you what it will
+enter before it saves anything.
