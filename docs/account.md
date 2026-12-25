@@ -7,9 +7,9 @@ nav_order: 7
 
 To change your account, open the account menu (your picture, at the top right) and choose **Settings**.
 
-## Your name and phone number
+## Your name
 
-Under **Preferences**, change your full name or phone number and choose **Save Changes**.
+Under **Preferences**, change your full name and choose **Save Changes**.
 
 Your name is how other leaders see you in Edify, such as a meeting's scheduler. Texts you send speakers from Edify use
 your last name, as in "this is Brother Smith from the bishopric," so keep your full name filled in. See
