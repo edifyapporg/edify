@@ -1,0 +1,15 @@
+<%# locals: (title:, description:, done:, path:, new_tab:) -%>
+
+<%# One step of the setup checklist. Once done, it's checked off and no longer a link. %>
+<li class="d-flex gap-3 mt-3">
+  <% if done %>
+    <i class="bi bi-check-circle-fill fs-4 lh-1 text-success" aria-hidden="true"></i>
+    <div class="text-body-secondary"><%= title %><span class="visually-hidden"> (done)</span></div>
+  <% else %>
+    <i class="bi bi-circle fs-4 lh-1 text-secondary" aria-hidden="true"></i>
+    <div>
+      <%= link_to title, path, { class: "fw-semibold" }.merge(new_tab ? { target: "_blank", rel: "noopener" } : {}) %>
+      <div class="small text-body-secondary"><%= description %></div>
+    </div>
+  <% end %>
+</li>

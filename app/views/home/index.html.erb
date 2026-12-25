@@ -4,6 +4,9 @@
       <h2 class="mt-md-4 mt-2 text-center"><strong><%= current_user.unit_name %></strong></h2>
     </div>
   </div>
+  <% if @setup_checklist && !@setup_checklist.finished? %>
+    <%= render partial: "home/setup_checklist", locals: { checklist: @setup_checklist } %>
+  <% end %>
 <% elsif user_needs_onboarding? %>
   <% if current_user.access_request&.rejected? %>
     <div class="alert alert-warning mt-md-4 mt-2 text-center">
