@@ -4,6 +4,11 @@ Edify's JSON API (`/api/v1`) and MCP endpoint (`/mcp`) let the [edify CLI](https
 and AI assistants answer leaders' questions (#315). Follow these conventions for every endpoint and MCP tool, so
 clients can rely on one shape and reviewers have something to check against.
 
+What clients see (the endpoints, their parameters, how talks, songs, scheduler and pauses behave, and the error
+codes) is documented for leaders who write scripts in the help site's
+[API reference](../docs/connected-apps/api-reference.md). This file is how to build to it. A change to an endpoint's
+parameters, answers or errors updates that page in the same PR.
+
 ## Authentication and scope
 
 - Every request carries a personal access token as `Authorization: Bearer <token>`, created under
@@ -152,13 +157,8 @@ so both front ends always agree.
   { "error": { "code": "invalid_request", "message": "months must be a whole number from 1 to 120." } }
   ```
 
-  | Status | `code` | When |
-  |---|---|---|
-  | 401 | `invalid_token` | No token, or an unknown, revoked or expired one (with `WWW-Authenticate: Bearer`) |
-  | 403 | `insufficient_scope`, `no_unit`, `forbidden` | Token lacks the scope (`read`, or `write` for a write), user has no unit, or role lacks access |
-  | 404 | `not_found` | No such record or endpoint |
-  | 409 | `conflict` | A write named a talk's speaker, but a different talk is now in that position. The error also carries `talk`, the talk there now |
-  | 422 | `invalid_request` | A parameter is malformed or out of range, or a write is refused (such as a date that already has a meeting) |
+  The statuses and codes, and when each is used, are listed in the API reference's "Errors" table. Add a row there
+  before using a new `code`.
 
   On `/mcp`, token problems get the same HTTP statuses (401 with `WWW-Authenticate`, or 403), while a role without
   access or a bad argument comes back as a tool error (`isError: true`) with a message for the assistant.
@@ -176,27 +176,13 @@ so both front ends always agree.
 4. Write request specs for: a valid token, missing and revoked tokens, each role, another unit's data, an ignored
    `unit_id`, and malformed parameters.
 5. Add the matching CLI command in edifyapporg/edify-cli and MCP tool in `app/mcp/edify_mcp/tools/`.
+6. Document it for script writers in the [API reference](../docs/connected-apps/api-reference.md), and update
+   `settings/_api_capabilities` if it adds something leaders can ask or change.
 
 ## Endpoints
 
-| Endpoint | Roles | Parameters |
-|---|---|---|
-| `GET /api/v1/speakers/stale` | bishopric, clerk | `months` (1-120, 12), `limit` (1-200, 25), `group` (age groups or bands, comma-separated), `gender` (`male` or `female`) |
-| `GET /api/v1/songs/recent` | all unit roles | `weeks` (1-104, 12), `limit` (1-200, 50), `song_type` |
-| `GET /api/v1/hymns` | all unit roles | `q` (1-100 characters; a hymn number, or words that must all appear in the title), `limit` (at least 1, 50, no maximum) |
-| `GET /api/v1/meetings` | all unit roles | `from` (today), `to` (`from` + 84 days, span at most 366) |
-| `GET /api/v1/meetings/:date` | all unit roles | the meeting's date, `YYYY-MM-DD` |
-| `POST /api/v1/meetings/:date/talks` (write) | bishopric, clerk | `speaker` (required), `topic`, `purpose`, `dry_run` (`true`) |
-| `PATCH /api/v1/meetings/:date/talks/:position` (write) | bishopric, clerk | `speaker` (the current one, required), `new_speaker`, `topic`, `purpose`, `dry_run` (`true`) |
-| `POST /api/v1/meetings/:date/talks/:position/move` (write) | bishopric, clerk | `speaker` (the current one, required), `new_position` (1 to the number of talks; required unless `new_date` is given), `new_date` (another meeting's date), `dry_run` (`true`) |
-| `DELETE /api/v1/meetings/:date/talks/:position` (write) | bishopric, clerk | `speaker` (the current one, required), `dry_run` (`true`) |
-| `PUT /api/v1/meetings/:date/songs` (write) | bishopric, music | `songs` (required: an object of song type to hymn number, title, a list of them, or `null`), `dry_run` (`true`) |
-| `POST /api/v1/meetings` (write) | bishopric, clerk, music; bishopric, clerk for `scheduler` | `date` and `meeting_type` (required, no default), `scheduler` (see below), `dry_run` (`true`) |
-| `PATCH /api/v1/meetings/:date` (write) | bishopric, clerk, music; bishopric, clerk for `scheduler` | any of `meeting_type`, `scheduler`, `presider`, `conductor`, `chorister`, `organist`, `opening_prayer`, `closing_prayer` (`null` or `""` clears a contributor), `dry_run` (`true`) |
-| `DELETE /api/v1/meetings/:date` (write) | bishopric, clerk | `dry_run` (`true`) |
-| `GET /api/v1/members` | bishopric, clerk | `q` (2-100 characters; every word must appear in the name), `limit` (1-100, 25) |
-| `POST /api/v1/members/pause` (write) | bishopric | `member` (the name, required), `paused_until` (required: a date after today and at most two years ahead, or `null` to end the pause), `dry_run` (`true`) |
-| `GET /api/v1/talks` | bishopric, clerk | `speaker` (every word in the name), `purpose` (contains), `from`, `to`, `limit` (1-200, 50) |
+The API endpoints, with their roles and parameters, are listed in the API reference's "Endpoints" table. Keep it, the
+MCP tools below and the capabilities table on the settings pages (`settings/_api_capabilities`) in step.
 
 MCP tools at `/mcp`, each answering what its endpoint answers, for any leader assigned to a unit.
 
@@ -323,87 +309,24 @@ is logged with its dates only, not the whole batch. Old programs hold much more 
 description and the server instructions tell the assistant to take only dates, types, contributors, talks and songs
 from them, and to leave out what Edify doesn't store, such as ward business, ordinances and contact details.
 
-**Talks** are found by their position in the program, as `GET /api/v1/meetings/:date` lists them, since the API
-returns no ids. Positions shift when a talk is moved or removed, so changing, moving or removing a talk also needs `speaker`, the name
-of its current speaker (ignoring case and extra spaces); a different speaker there means the client's view is stale,
-and the write is refused with `409 conflict`. A date with no meeting is `404`, since a talk can't create a meeting
-(it needs a type), and so is a position with no talk.
+**Endpoint behavior** (talks by position with `409 conflict` for a stale speaker, songs by type, hymn lookup, the
+scheduler, deleting a meeting, pauses and changing a meeting) is described for clients in the API reference. Where
+it lives:
 
-- Adding puts the talk at the end of the program. Adding a speaker already on the meeting changes nothing.
-- Updating changes only the fields given; `null` (or an empty string) empties a topic or purpose.
-- Moving puts the talk at `new_position`, and the talks in between shift one place to make room, as dragging a talk
-  on the meeting page does. The answer's `meeting`, in a preview too, shows the new order. Moving a talk to where it
-  already is changes nothing. With `new_date` the talk moves to that date's meeting, with its speaker, topic and
-  purpose, at `new_position` (from 1 to one past the talks there) or at the end: the old program closes the gap, in
-  the same transaction, so a move is never half done. The meeting must exist (`404` otherwise), and a speaker who
-  already has a talk there is refused. The answer's `meeting` is the one the talk ends up in, and the change's
-  `before` and `after` give the talk's `date`. The member link follows, since it comes from the speaker's name.
-- Removing moves the later talks up one place, and the answer's `meeting` shows the new order. A repeated removal
-  finds a different speaker or no talk in that position, so it never removes a second talk.
-- A change that sets a speaker reports `member_match`: whether the name matches `"one"` of the unit's members,
-  `"none"` or `"several"`, as the talk will be linked when saved. It reports only the count, never the members. A
-  name several members share links only to the one still in the ward, if just one is (`Member.namesake_match`, the
-  rule the household directory follows); otherwise the talk stays unlinked.
-
-**Songs** are set by type: `songs` is an object such as `{ "opening_hymn": 2, "prelude": null }`, naming any of
-`opening_hymn`, `sacrament_hymn`, `congregational_hymn`, `musical_number`, `closing_hymn`, `prelude` and `postlude`;
-any other key is refused. A hymn number (a JSON number, or a string of digits with or without a leading `#`) is looked
-up in `Edify::Hymns` and stored as the song form stores it ("The Spirit of God #2"), and a number that isn't a hymn is
-refused. In the congregational
-types (`opening_hymn`, `sacrament_hymn`, `congregational_hymn`, `closing_hymn`), a title that is the whole title of
-exactly one hymn, ignoring case and punctuation and with or without its number, is stored the same way ("how firm a
-foundation" becomes "How Firm a Foundation #85"), and each change that creates or retitles a song there reports
-`hymn_match`: `"one"`, `"none"` (stored as given) or `"several"` (stored as given, since hymns share the title). A
-title of a `musical_number`, `prelude` or `postlude` is always stored as given, with no `hymn_match`: those are often
-arrangements or not hymns, and an arrangement isn't the printed hymn its number names. A list of numbers and titles gives several songs of
-that type, such as two preludes. Give a list in program order. Songs of one type list in the order they were added, and a
-write keeps the songs it already has in place, so the same titles in another order change nothing; a later version
-may keep the order given. `null` (or
-`[]`) removes that type's songs. A value replaces every song of its type, keeping songs whose titles it names and retitling or removing the rest,
-and types left out stay as they are; setting what is already there changes nothing. A date with no meeting is `404`. A
-commit makes every change or none.
-
-**Hymns** come from the hymnbook in `lib/edify/db/hymns.txt` (`Edify::Hymns`), in number order, each with its
-`number`, `title` and `song_title`, the title as the song form and a song write store it ("How Firm a Foundation #85"),
-and `last_sung`, the date of the unit's last meeting up to today that sang it, or `null` if none did. As for recent
-songs, prelude and postlude don't count, and a stored title matches `song_title` whatever its capitalization or
-spacing; a song entered by hand under another spelling isn't matched.
-A `q` of digits, with or without `#`, finds the hymn with that number; any other `q` finds the hymns whose title
-contains every word of it, ignoring case and punctuation. A `q` ending in a number, as Edify stores a hymn's title
-("Come, Follow Me #116"), finds that hymn only if its title also has the words, so a title from a meeting or a list
-of recent songs can be looked up as it is. Without `q`, every hymn is listed up to `limit`. `limit` has no maximum, an exception to
-"Lists are bounded": the hymnbook is a few hundred short rows, so even all of it is a small response. Some titles
-have more than one number ("An Angel from on High" is 13 and 328), so a client should confirm the number it means.
-
-**Deleting a meeting** deletes its songs too, and `changes` lists the meeting and each song. As in the web app, a
-meeting with talks can't be deleted (`422`, saying how many talks it has): remove its talks first. A date with no
-meeting is `404`. The bishopric and clerks can delete a meeting (`MeetingPolicy#destroy?`), in the web app as through
-the API; music leaders can create one but not delete it.
-
-**A meeting's scheduler** is the bishopric member who finds its speakers and is reminded when it is short of them.
-`scheduler` takes `"me"`, `"unassigned"`, or a bishopric member's name (exact, ignoring case); a name matching no one,
-or more than one, is refused with the names that would work. Left out, it is the caller when in the bishopric,
-otherwise unassigned, as in the web form. Only the bishopric can be named, since speaker reminders go only to them.
-Only the bishopric and clerks can choose a scheduler (`MeetingPolicy#change_scheduler?`), when creating a meeting as
-when changing one, in the web app as through the API; a music leader's request that gives `scheduler` is `403`.
-
-**Pausing invitations** (`POST /api/v1/members/pause`, `pause_invitations`) does what the Pause Invitations buttons on a
-member's page do: the member is left out of the stale speakers list until the pause ends. The member is named exactly
-as `search_members` gives the name (ignoring case); a name matching no member is `404`, and one matching several is
-refused. `paused_until` is the last day of the pause, or `null` to end it. As in the web app it needs
-`MemberPolicy#update?` (bishopric). The answer's `pause` and each change give only the member's name and the pause date
-in effect (`null` when none): this is the one write that touches member data, and it returns nothing else about the
-member.
-
-**A member's pause** shows in `search_members` and `GET /api/v1/members`. While a pause is in effect, each member gives
-`paused_until` (its last day), `paused_on` (when it was set) and `paused_by` (the name of the leader who set it, or
-`null` if that account is gone); otherwise all three are `null`, including once a pause has ended. A paused member is
-left out of the stale speakers list.
-
-**Changing a meeting** (`PATCH /api/v1/meetings/:date`, `update_meeting`) changes only the fields given: its type, its
-scheduler (as above, except that leaving it out keeps the current one), and its contributors by name. `null` or `""`
-clears a contributor. It needs `MeetingPolicy#update?` (bishopric, clerk, music), and changing the scheduler also needs
-`MeetingPolicy#change_scheduler?` (bishopric, clerk), as above; a music leader's request that names a scheduler changes
-nothing. The web app also lets other roles set
-the contributors, but those roles can't hold a token that writes. The date can't change. A request that changes
-nothing succeeds with an empty `changes`.
+- Talk writes: `Talks::Add`, `Talks::Update`, `Talks::Move` and `Talks::Remove`. A change that sets a speaker reports
+  `member_match` (`"one"`, `"none"` or `"several"`), a count only, never the members. A name several members share
+  links only to the one still in the ward, if just one is (`Member.namesake_match`, the rule the household directory
+  follows).
+- Song writes: `Songs::Update`. Numbers and congregational titles are looked up in `Edify::Hymns`
+  (`lib/edify/db/hymns.txt`). A write keeps a type's existing songs in place, so the same titles in another order
+  change nothing; a later version may keep the order given.
+- Hymns: `GET /api/v1/hymns` and `search_hymns`. `last_sung` comes from `Songs::LastSung`, matching a stored title
+  whatever its capitalization or spacing; a song entered by hand under another spelling isn't matched. `limit` has no
+  maximum, an exception to "Lists are bounded": the whole hymnbook is a small response.
+- Meetings: `Meetings::Create`, `Meetings::Update` and `Meetings::Destroy`. Choosing a scheduler needs
+  `MeetingPolicy#change_scheduler?` (bishopric, clerk), when creating as when changing; a music leader's request that
+  gives `scheduler` is `403` and changes nothing. The web app lets every role set contributors,
+  but only roles that can hold a writing token (`User#api_write_access?`) can through the API. Deleting needs
+  `MeetingPolicy#destroy?` and is refused while the meeting has talks.
+- Pauses: `Members::PauseInvitations`, with `MemberPolicy#update?` (bishopric). It is the one write that touches
+  member data, so its answer and each change give only the member's name and the pause date in effect.

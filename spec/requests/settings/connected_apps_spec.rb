@@ -66,6 +66,12 @@ RSpec.describe "Settings connected apps" do
       expect(response.body).to include("Connect ChatGPT", "Add custom MCP server", "Improve the model for everyone")
     end
 
+    it "links to the help site's page on connecting an app" do
+      get settings_connected_apps_path
+
+      expect(response.body).to include(%(href="https://docs.edifyapp.org/connected-apps/connecting-an-app/"))
+    end
+
     it "starts both guides collapsed" do
       get settings_connected_apps_path
 

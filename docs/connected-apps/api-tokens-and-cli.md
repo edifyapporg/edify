@@ -52,5 +52,5 @@ computer, run `edify logout`, then revoke the token in Edify. Logging out alone 
 ## Your own scripts
 
 A token also works with Edify's JSON API. The
-[API reference](https://github.com/edifyapporg/edify/blob/master/dev/api.md) lists its endpoints, parameters and
+[API reference](../api-reference/) lists its endpoints, parameters and
 errors.

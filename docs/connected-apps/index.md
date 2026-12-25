@@ -11,6 +11,7 @@ You can work with Edify from outside the website:
 - [Connecting an app](connecting-an-app/): connect an AI assistant, such as Claude or ChatGPT, and ask it about your
   ward's speakers, talks, meetings and music in plain language. If you allow it, it can plan meetings for you too.
 - [API tokens and the command-line tool](api-tokens-and-cli/): use Edify from a terminal or your own scripts.
+- [API reference](api-reference/): the JSON API's endpoints, parameters and errors, for writing your own scripts.
 
 Both work as you, with your role's access to your own ward, and nothing more.
 
