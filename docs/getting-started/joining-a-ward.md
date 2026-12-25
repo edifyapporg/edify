@@ -21,14 +21,19 @@ emails you either way:
 - **Not approved:** Edify says so when you sign in. If you think that's a mistake, talk with a member of your bishopric,
   then ask again or set up a new ward.
 
-### If Edify can't find your email
+### If your request doesn't go through
 
-Edify only accepts a request when your account's email matches the email on a member record in the ward. If it doesn't,
-you'll see "We could not find [your email] in the roster". Either:
+- **Your email isn't on the ward's member list.** Edify only accepts a request when your account's email matches the
+  email on a member record in the ward. Either:
+  - change your account's email to the one on your membership record: open the account menu, choose **Settings**, then
+    **Password**, and use **Change Email**, or
+  - ask a member of your bishopric to put your email on your member record in Edify.
 
-- change your account's email to the one on your membership record: open the account menu, choose **Settings**, then
-  **Password**, and use **Change Email**, or
-- ask a member of your bishopric to put your email on your member record in Edify, then try again.
+  Then try again.
+- **The ward's members haven't been imported.** Until they are, Edify can't check that anyone belongs to the ward. Ask a
+  member of your bishopric to [import them](../importing-members/), then try again.
+- **Edify has no ward with that name.** Choose your ward from the list that appears as you type. If it isn't there, no
+  one has set it up yet. See [Setting up your ward](../setting-up-a-ward/).
 
 ## Approving a request
 

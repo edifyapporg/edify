@@ -11,6 +11,16 @@ class Unit < ApplicationRecord
   validates :name, presence: true
   validates :name, length: { minimum: 4 }, if: :name?
 
+  # The ward a person means by a typed name, ignoring capitals and extra spaces. When several match, one with exactly
+  # that name comes first, then the oldest.
+  # @param name [String, nil]
+  # @return [Unit, nil]
+  def self.find_by_typed_name(name)
+    typed = name.to_s.squish
+    matches = where("lower(trim(regexp_replace(name, '\\s+', ' ', 'g'))) = lower(?)", typed).order(:id)
+    matches.find { it.name == typed } || matches.first
+  end
+
   # @return [Integer]
   def meeting_count
     meetings.count

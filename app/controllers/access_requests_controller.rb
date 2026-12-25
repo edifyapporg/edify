@@ -7,30 +7,18 @@ class AccessRequestsController < ApplicationController
 
   # GET /access_requests/new
   def new
-    @access_request = ::AccessRequest.new
+    @submission = ::AccessRequests::Submission.new(user: current_user)
   end
 
   # POST /access_requests
   def create
-    unit_name_param = access_request_params[:unit_name]
-    @unit = Unit.find_by(name: unit_name_param)
+    @submission = ::AccessRequests::Submission.new(user: current_user, unit_name: access_request_params[:unit_name])
 
-    if @unit.present?
-      if @unit.members.exists?(["email ilike ?", current_user.email])
-        discard_rejected_request
-        @unit.access_requests.create(user: current_user)
-        ::UnitAccessRequestJob.perform_later(unit: @unit, user: current_user)
-
-        flash[:success] = t("controllers.access_request_controller.request_sent", unit_name: @unit.name)
-        redirect_to root_path
-      else
-        flash[:alert] =
-          t("controllers.access_request_controller.email_not_found", email: current_user.email, unit_name: @unit.name)
-        redirect_to new_access_request_path
-      end
+    if @submission.submit
+      flash[:success] = t("controllers.access_request_controller.request_sent", unit_name: @submission.unit.name)
+      redirect_to root_path
     else
-      flash[:alert] = t("controllers.access_request_controller.unit_not_found", unit_name: unit_name_param)
-      redirect_to new_access_request_path
+      render :new, status: :unprocessable_content
     end
   end
 
@@ -66,12 +54,6 @@ class AccessRequestsController < ApplicationController
 
   def answer
     ::AccessRequests::Answer.new(access_request: @access_request, answered_by: current_user)
-  end
-
-  # A user whose request was rejected may ask again, of the same ward or another. A user has one request, so the
-  # rejected one goes first.
-  def discard_rejected_request
-    current_user.access_request&.destroy!
   end
 
   def authorize_access_request
