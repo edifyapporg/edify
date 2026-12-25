@@ -60,7 +60,9 @@ test:
   username: postgres
   password: postgres
   host: localhost
-  database: edify_test
+  # Each git worktree has a test database of its own, named after its folder, since two spec runs sharing one interfere
+  # with each other. (A worktree's .git is a file; the main checkout's is a folder.) See "Running the tests" in README.md.
+  database: <%= Rails.root.join(".git").file? ? "edify_test_#{Rails.root.basename.to_s.parameterize(separator: "_")}".first(63) : "edify_test" %>
 
 # As with config/credentials.yml, you never want to store sensitive information,
 # like your database password, in your source code. If your source code is

@@ -9,7 +9,8 @@ read that name get the same instructions.
 - Rails app on PostgreSQL. Ruby and Node versions are pinned in `.tool-versions`; the Rails
   version is in `Gemfile.lock`. Local setup is in `README.md`; production operations are in
   `OPERATIONS.md`.
-- Run the test suite with `bin/rspec`. New or changed logic needs specs.
+- Run the test suite with `bin/rspec`. New or changed logic needs specs. A new git worktree needs its own test
+  database first: `RAILS_ENV=test bin/rails db:prepare`.
 - Run the linter with `bundle exec rubocop -a`. CI lints **every file the PR touches**, not just
   the changed lines, so fix all offenses in each file you modify, including ones that were
   already there.

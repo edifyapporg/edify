@@ -96,6 +96,20 @@ $ bundle exec rails db:from_fixtures
 
 Note that this replaces existing data in your development database, so skip it if you have local data you want to keep.
 
+**Running the Tests**
+
+```bash
+$ bin/rspec
+```
+
+Each git worktree has a test database of its own, so specs can run in several worktrees at once. Create it once in each new worktree:
+
+```bash
+$ RAILS_ENV=test bin/rails db:prepare
+```
+
+After removing a worktree, drop its database with `dropdb`. It is named `edify_test_` and then the worktree's folder.
+
 **Loading Test Fixtures**
 
 To populate your development database with test data from fixtures (users, units, meetings, etc.):
