@@ -73,6 +73,9 @@ jobs:
   tests:
     name: Tests
     runs-on: ubuntu-latest
+    env:
+      # One for each of the runner's cores.
+      SPEC_PROCESSES: 4
     services:
       postgres:
         image: postgres:latest
@@ -156,10 +159,20 @@ jobs:
           RAILS_ENV: test
           POSTGRES_PORT: ${{ job.services.postgres.ports[5432] }}
         run: |
-          bin/rails db:setup
+          bin/rails "parallel:setup[$SPEC_PROCESSES]"
+
+      # How long each spec file took in an earlier run, which parallel_rspec uses to give each process an equal share.
+      # Without it, the files are shared out by size. Every run saves its own times, since a cache can't be changed.
+      - name: Spec run times cache
+        uses: actions/cache@v4
+        with:
+          path: tmp/parallel_runtime_rspec.log
+          key: spec-run-times-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            spec-run-times-
 
       - name: Run tests
         env:
           RAILS_ENV: test
           POSTGRES_PORT: ${{ job.services.postgres.ports[5432] }}
-        run: bin/rspec
+        run: bundle exec parallel_rspec -n "$SPEC_PROCESSES" --serialize-stdout --verbose-rerun-command
