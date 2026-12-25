@@ -19,11 +19,16 @@ module MeetingsHelper
   # Makes the page refresh itself when one of the unit's meetings, talks or songs changes, from any browser, the API or
   # MCP. A refresh is not a browser reload: it morphs the open page to match a fresh copy (see RefreshesMeetingPages).
   # scroll: :preserve stops Turbo from scrolling back to the top afterwards. The page also refreshes when a dropped
-  # connection comes back, for the changes it missed (reconnect_refresh_controller).
+  # connection comes back, for the changes it missed (reconnect_refresh_controller), and after a load during which a
+  # refresh came, which Turbo drops (dropped_refresh_controller).
   def listen_for_meeting_changes
     turbo_refreshes_with(method: :morph, scroll: :preserve)
     tag.div(turbo_stream_from(*::RefreshesMeetingPages.stream_for(current_unit)),
-            hidden: true, data: { controller: "reconnect-refresh" })
+            hidden: true,
+            data: { controller: "reconnect-refresh dropped-refresh",
+                    action: "turbo:before-stream-render@document->dropped-refresh#remember " \
+                            "turbo:before-fetch-request@document->dropped-refresh#settle " \
+                            "turbo:load@document->dropped-refresh#askAgain" })
   end
 
   # A speaker's name as the meetings list shows it: a membership record's "Last, First" as "First L.", and a name typed

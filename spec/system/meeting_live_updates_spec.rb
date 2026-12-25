@@ -33,6 +33,25 @@ describe "Live updates to meeting pages", :js do
     page.execute_script("document.dispatchEvent(new Event('visibilitychange', { bubbles: true }))")
   end
 
+  # Holds back the next meeting page after it's rendered, as a slow network does, while the block runs.
+  def while_page_loads
+    rendered = Queue.new
+    sent = Queue.new
+    allow(MeetingsController).to receive(:new).and_wrap_original do |new|
+      new.call.tap do |controller|
+        allow(controller).to receive(:show).and_wrap_original do |show|
+          show.call
+          controller.render
+          rendered << true
+          sent.pop(timeout: 5)
+        end
+      end
+    end
+    yield(-> { rendered.pop(timeout: 5) || raise("The page wasn't fetched") })
+  ensure
+    sent.close
+  end
+
   # "Show More" loads the next page when the pager scrolls into view.
   def load_every_page
     5.times do
@@ -108,6 +127,34 @@ describe "Live updates to meeting pages", :js do
 
     fetches = page.evaluate_script("performance.getEntriesByName(window.location.href, 'resource').length")
     expect(fetches).to eq(0)
+  end
+
+  # As when an assistant makes several changes in a row. Turbo ignores a refresh that comes during a load.
+  it "shows a change made while the page is loading an earlier one" do
+    visit meeting_path(meeting)
+    wait_for_listening
+
+    while_page_loads do |wait_until_rendered|
+      change_elsewhere { meeting.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2") }
+      wait_until_rendered.call
+      change_elsewhere { meeting.songs.create!(song_type: :closing_hymn, title: "Now Let Us Rejoice #3") }
+      sleep 0.5 # Longer than Turbo waits before it refreshes, so the refresh is dropped.
+    end
+
+    meeting_page = find("##{ActionView::RecordIdentifier.dom_id(meeting, :page)}")
+    expect(meeting_page).to have_text("The Spirit of God #2")
+    expect(meeting_page).to have_text("Now Let Us Rejoice #3")
+  end
+
+  it "fetches the page once for one change" do
+    visit meeting_path(meeting)
+    wait_for_listening
+    change_elsewhere { meeting.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2") }
+    expect(page).to have_text("The Spirit of God #2")
+    sleep 0.5 # Longer than Turbo waits before it refreshes.
+
+    fetches = page.evaluate_script("performance.getEntriesByName(window.location.href, 'resource').length")
+    expect(fetches).to eq(1)
   end
 
   it "marks a dragged talk's refresh so the page that moved it skips it" do
