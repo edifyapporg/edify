@@ -1,4 +1,9 @@
 class AccessRequestPolicy < ApplicationPolicy
+  # For the admin-only list_access_requests MCP tool, which lists every ward's requests.
+  def index?
+    user.admin?
+  end
+
   def new?
     user.needs_onboarding?
   end
