@@ -15,7 +15,10 @@ module EdifyMcp
         the last two flags, while an older one with them may be stuck. users_by_role counts the ward's users by Edify
         role, with no_role for those without one. member_count is the members still in the ward as of its last
         membership import, on last_imported_on (null if never). future_meeting_count is its meetings after today.
-        total is how many wards there are; when it is more than limit, some are left out. It gives no names of
+        last_active_on is the last day anyone viewed the ward's meetings list or changed a meeting, talk or song (null
+        if never). It is an estimate, since Edify doesn't record sign-ins: views are known only since December 23,
+        2026, looking only at other pages doesn't count, and a site admin viewing the list while impersonating a leader
+        does. total is how many wards there are; when it is more than limit, some are left out. It gives no names of
         members or users. It needs a site admin.
       DESC
       input_schema(
