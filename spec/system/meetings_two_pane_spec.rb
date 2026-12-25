@@ -32,8 +32,8 @@ describe "The meetings list beside a meeting", :js do
     find("a[aria-label^='#{direction} meeting']").click
   end
 
-  def selected?(record)
-    page.has_css?("##{dom_id(record)}[aria-current]")
+  def have_selected(record)
+    have_css("##{dom_id(record)}[aria-current]")
   end
 
   # The narrowest screen with the list beside the meeting, a wider one, and a phone. The list hides what runs off a row.
@@ -77,14 +77,14 @@ describe "The meetings list beside a meeting", :js do
 
     expect(page).to have_current_path(meeting_path(later))
     expect(page).to have_css("#meeting_pane ##{dom_id(later, :page)}")
-    expect(selected?(later)).to be(true)
-    expect(selected?(meeting)).to be(false)
+    expect(page).to have_selected(later)
+    expect(page).not_to have_selected(meeting)
 
     step("Earlier")
 
     expect(page).to have_current_path(meeting_path(meeting))
     expect(page).to have_css("#meeting_pane ##{dom_id(meeting, :page)}")
-    expect(selected?(meeting)).to be(true)
+    expect(page).to have_selected(meeting)
     expect(same_page?).to be(true)
   end
 
@@ -101,8 +101,8 @@ describe "The meetings list beside a meeting", :js do
 
     expect(page).to have_current_path(meeting_path(meeting))
     expect(page).to have_css("#meeting_pane ##{dom_id(meeting, :page)}")
-    expect(selected?(meeting)).to be(true)
-    expect(selected?(later)).to be(false)
+    expect(page).to have_selected(meeting)
+    expect(page).not_to have_selected(later)
   end
 
   it "scrolls the list to the selected row when a step goes past the rows in view" do
@@ -137,7 +137,7 @@ describe "The meetings list beside a meeting", :js do
 
       expect(page).to have_current_path(meeting_path(meeting))
       expect(page).to have_field("Speaker", with: "Smith, Jane")
-      expect(selected?(meeting)).to be(true)
+      expect(page).to have_selected(meeting)
     end
 
     it "opens the other meeting when told to" do
@@ -145,7 +145,7 @@ describe "The meetings list beside a meeting", :js do
 
       expect(page).to have_css("#meeting_pane ##{dom_id(later, :page)}")
       expect(page).to have_current_path(meeting_path(later))
-      expect(selected?(later)).to be(true)
+      expect(page).to have_selected(later)
     end
   end
 

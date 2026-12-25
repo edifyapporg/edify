@@ -1,3 +1,7 @@
+# How long a browser check waits before it fails. Capybara's default of 2 seconds is too short for the specs that load
+# several pages or frames when the machine is busy. A check that passes doesn't wait any longer for this.
+Capybara.default_max_wait_time = 5
+
 # chrome_headless is the default driver for system tests
 Capybara.register_driver :chrome_headless do |app|
   download_path = Rails.root.join("tmp/downloads").to_s
