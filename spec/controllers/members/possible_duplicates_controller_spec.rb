@@ -20,6 +20,12 @@ RSpec.describe Members::PossibleDuplicatesController, type: :controller do
         expect(response).to be_successful
       end
 
+      it "explains that pairs share a birth year, as the matching does" do
+        get :index
+        expect(response.body).to include("share a birth year")
+        expect(response.body).not_to include("birth date")
+      end
+
       it "renders a surfaced duplicate pair" do
         unit.members.create!(name: "Renderme, Kate", gender: :female, birthdate: "1992-02-02", synced_on: Date.current)
         unit.members.create!(name: "Renderme, Kate Marie", gender: :female, birthdate: "1992-02-02", synced_on: Date.current)
