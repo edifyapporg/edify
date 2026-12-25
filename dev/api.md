@@ -276,8 +276,9 @@ import with any row that couldn't be saved is `failed`, though the rest were sav
 out, since it holds the member's details.
 
 `get_system_status` (`SystemStatus`, `SystemStatusPolicy#show?`) reports on Edify itself rather than on wards, as
-`{ "recurring_jobs": [ ... ], "queue": { ... }, "notices": [ ... ], "sign_ups_without_ward": { ... } }`, with times and
-days in UTC. `SystemStatus` builds the answer field by field, so it needs no serializer.
+`{ "recurring_jobs": [ ... ], "queue": { ... }, "notices": [ ... ], "sign_ups_without_ward": { ... },
+"failed_join_requests": { ... } }`, with times and days in UTC. `SystemStatus` builds the answer field by
+field, so it needs no serializer.
 
 - `recurring_jobs`: each job in `config/recurring.yml`, with its `name`, `job_class`, `schedule`, `last_run_at` and
   `last_run_status` (`finished`, `failed` or `unfinished`; both null if no run is on record).
@@ -288,6 +289,9 @@ days in UTC. `SystemStatus` builds the answer field by field, so it needs no ser
   aren't counts of emails, since a user can turn emails off.
 - `sign_ups_without_ward`: `total` and `last_30_days`, the confirmed users with no ward and no pending request, not
   counting site admins.
+- `failed_join_requests`: the last 30 days' requests to join a ward that couldn't be made (`FailedAccessRequest`), as
+  `people` and `attempts` by reason (`email_not_on_list`, `ward_has_no_members` and `ward_not_found`). It doesn't say
+  who or which ward. Rows are deleted after 90 days.
 
 **Planning the coming Sundays.** `plan_meetings` (`Meetings::Plan`) creates a meeting on every Sunday from `from` to
 `to` that has none yet, up to 26 Sundays, each of `meeting_type` unless `exceptions` gives that Sunday its own. Edify

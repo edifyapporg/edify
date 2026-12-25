@@ -1,11 +1,13 @@
 # Whether Edify itself is working, for the get_system_status MCP tool: the recurring jobs' last runs, the job queue, the
-# notices sent this week, and the people who signed up but have no ward. It gives counts, dates and statuses only, never
-# a person's name or a failed job's error or arguments, which can hold member data.
+# notices sent this week, the people who signed up but have no ward, and the failed requests to join one. It gives
+# counts, dates and statuses only, never a person's name or a failed job's error or arguments, which can hold member
+# data.
 class SystemStatus
   # A job waiting longer than this past its time is overdue: a working queue starts one within seconds.
   OVERDUE_AFTER = 1.hour
   NOTICE_DAYS = 7
   RECENT_SIGN_UP_DAYS = 30
+  FAILED_JOIN_REQUEST_DAYS = 30
 
   # @return [Hash]
   def call
@@ -14,6 +16,7 @@ class SystemStatus
       queue: queue,
       notices: notices,
       sign_ups_without_ward: sign_ups_without_ward,
+      failed_join_requests: failed_join_requests,
     }
   end
 
@@ -87,5 +90,16 @@ class SystemStatus
     users = ::User.where.not(confirmed_at: nil).where(unit_id: nil, admin: [false, nil])
                   .where.not(id: ::AccessRequest.pending.select(:user_id))
     { total: users.count, last_30_days: users.where(created_at: RECENT_SIGN_UP_DAYS.days.ago..).count }
+  end
+
+  # The last 30 days' requests to join a ward that couldn't be made: how many people made them, and how many there were
+  # for each reason, listing the reasons without any.
+  def failed_join_requests
+    recent = ::FailedAccessRequest.where(created_at: FAILED_JOIN_REQUEST_DAYS.days.ago..)
+    counts = recent.group(:reason).count
+    {
+      people: recent.distinct.count(:user_id),
+      attempts: ::FailedAccessRequest.reasons.keys.to_h { [it.to_sym, counts.fetch(it, 0)] },
+    }
   end
 end

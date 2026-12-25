@@ -19,7 +19,7 @@ RSpec.describe SystemStatus do
   end
 
   it "gives exactly these parts" do
-    expect(status.keys).to eq(%i[recurring_jobs queue notices sign_ups_without_ward])
+    expect(status.keys).to eq(%i[recurring_jobs queue notices sign_ups_without_ward failed_join_requests])
   end
 
   describe "recurring_jobs" do
@@ -141,6 +141,29 @@ RSpec.describe SystemStatus do
       AccessRequest.create!(user: sign_up, unit: units(:sunny_hills), rejected_at: now)
 
       expect(status[:sign_ups_without_ward]).to eq(total: 1, last_30_days: 1)
+    end
+  end
+
+  describe "failed_join_requests" do
+    def fail_request(user, reason, at: 1.day.ago)
+      FailedAccessRequest.create!(user: users(user), unit: units(:sunny_hills), reason: reason, created_at: at)
+    end
+
+    it "lists every reason when there are none" do
+      expect(status[:failed_join_requests]).to eq(
+        people: 0, attempts: { email_not_on_list: 0, ward_has_no_members: 0, ward_not_found: 0 }
+      )
+    end
+
+    it "counts the last 30 days' people and attempts, without names, emails or wards" do
+      2.times { fail_request(:new_unit, :email_not_on_list) }
+      fail_request(:new_unit, :ward_not_found)
+      fail_request(:unassigned, :email_not_on_list)
+      fail_request(:sunny_clerk, :ward_has_no_members, at: 31.days.ago)
+
+      expect(status[:failed_join_requests]).to eq(
+        people: 2, attempts: { email_not_on_list: 3, ward_has_no_members: 0, ward_not_found: 1 }
+      )
     end
   end
 end
