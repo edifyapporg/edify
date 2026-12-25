@@ -24,6 +24,9 @@ and ward conferences need speakers, so a testimony meeting, conference or Primar
 speakers. A Sunday with no meeting at all still counts as missing, even one with stake or general conference, so
 [add those Sundays](../../planning-meetings/adding-meetings/) as meetings too.
 
+"Missing meetings" emails start once your ward has added a meeting. They stop if your ward has none planned and its last
+one was more than four weeks ago, and start again when you add one.
+
 ## Access requests
 
 When someone [asks to join your ward](../../getting-started/joining-a-ward/), every member of the bishopric gets an
