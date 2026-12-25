@@ -183,12 +183,12 @@ module Edify
         member.under_age?
       end
 
+      # Keeps only the row's name, which tells the leader whom to fix (ImportJobViewObject). The import is shown to the
+      # ward's leaders, so the name isn't filtered as it is in the logs.
       def resource_error_object(record, row_index)
-        param_filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
-        attributes = param_filter.filter(record.attributes.compact)
-
-        { title: "#{record.class} #{record} could not be saved",
-          detail: { row_index: row_index, attributes: attributes, messages: record.errors.full_messages } }
+        { title: "#{record.class} could not be saved",
+          detail: { row_index: row_index, attributes: { name: record.name }.compact,
+                    messages: record.errors.full_messages } }
       end
 
       def record_not_saved_error(error, row_index)
