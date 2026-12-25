@@ -1,8 +1,9 @@
 ---
+# Every user's password is "password". The hashes use bcrypt's lowest cost (4), so specs that sign in stay fast.
 admin:
   id: 1
   email: admin@example.com
-  encrypted_password: "$2a$12$JXIQrZ/nSU9kmimQ8s4bJuYP.TEshF5zd30K28h9aARU4UIWCQwTW"
+  encrypted_password: "$2a$04$L1I1dX8CjwUS.eMtN/gpLOrLOMdny3J3yAcS2VvWkGyNf6Qmx6SKO"
   first_name: Admin
   last_name: User
   announcements_last_read_at:
@@ -14,7 +15,7 @@ admin:
 sunny_bishopric:
   id: 2
   email: bishopric@example.com
-  encrypted_password: "$2a$12$XXGebtw/HxxLQj8cYDMhN.zXPU8RGM7GqUT1x6JI9w2wlrG0epbTK"
+  encrypted_password: "$2a$04$Wy8yS1TKXNWwgkUalz5A/OsH3QUa.13KfgWLiH2dVg.O5MJ0UdK96"
   first_name: Sunny Bishopric
   last_name: User
   announcements_last_read_at:
@@ -26,7 +27,7 @@ sunny_bishopric:
 sunny_clerk:
   id: 3
   email: clerk@example.com
-  encrypted_password: "$2a$12$sbQ5j.IkF/fEIhZ31iknsuZFUuLeH7dJLYzMkOfnAPxs50H1Ad9Um"
+  encrypted_password: "$2a$04$ml9ol4reeV/50ovPpo3JMOPEQV5CbKJwwM84LfS2tamVCMtqoe4Ge"
   first_name: Sunny Clerk
   last_name: User
   announcements_last_read_at:
@@ -38,7 +39,7 @@ sunny_clerk:
 sunny_music:
   id: 4
   email: music@example.com
-  encrypted_password: "$2a$12$sbQ5j.IkF/fEIhZ31iknsuZFUuLeH7dJLYzMkOfnAPxs50H1Ad9Um"
+  encrypted_password: "$2a$04$tvHd38Hqvl1iQdI0p6lFRON5VcIGWKPxE/t6SIoga2GfRoPJFxwue"
   first_name: Sunny Music
   last_name: User
   announcements_last_read_at:
@@ -50,7 +51,7 @@ sunny_music:
 sunny_program:
   id: 5
   email: program@example.com
-  encrypted_password: "$2a$12$sbQ5j.IkF/fEIhZ31iknsuZFUuLeH7dJLYzMkOfnAPxs50H1Ad9Um"
+  encrypted_password: "$2a$04$N14fbOHKFKtmwWI9a5Fl0ugb76c.jIzcB/XgS9DsQCcnLFQSqKgve"
   first_name: Sunny Program
   last_name: User
   announcements_last_read_at:
@@ -62,7 +63,7 @@ sunny_program:
 pleasant_one:
   id: 6
   email: pleasant1@example.com
-  encrypted_password: "$2a$12$58Dcf5VKr8gSSTMflGYXp.B7hJ/GPeE2KhW/lfCLFHrqGftRuEZqW"
+  encrypted_password: "$2a$04$yXbGW12SEdb4WhhugS8Rme3JU90bky.k33541kSGE7kiT8ei90fx6"
   first_name: Pleasant One
   last_name: User
   announcements_last_read_at:
@@ -74,7 +75,7 @@ pleasant_one:
 pleasant_two:
   id: 7
   email: pleasant2@example.com
-  encrypted_password: "$2a$12$o76qREduQjurtgQ4eY5ATOwBLkz6bIJfDCWHpnMRS5hnzlgq5NYO6"
+  encrypted_password: "$2a$04$ddpj8W/pxmEtiEx9b6hVEOfLIh62jI9mG/Q7RIyHaQZz8e5Sr7pNu"
   first_name: Pleasant Two
   last_name: User
   announcements_last_read_at:
@@ -86,7 +87,7 @@ pleasant_two:
 unassigned:
   id: 8
   email: unassigned@example.com
-  encrypted_password: "$2a$12$98XRmn8X/BGktzGEa/qeCuuLZTnFuxlgwpj92u4pbzirB2NzBt.4S"
+  encrypted_password: "$2a$04$Gd/UI.O2Tp8Wc/nSneZ0Ce.O.kviaVSaKCbJgeZnj2nhJ7el3ba1u"
   first_name: Unassigned
   last_name: User
   announcements_last_read_at:
@@ -98,7 +99,7 @@ unassigned:
 new_unit:
   id: 9
   email: newunit@example.com
-  encrypted_password: "$2a$12$uBqy3jmS5ioFQ0hwijSLWu3iMlDwVyHSpXuodwYWY.0HOdoaIoWfa"
+  encrypted_password: "$2a$04$fxo5vdEVii2UxBcCZVnHyOFzPgklxdH8owuhva8HEw/RrAQHPXgHy"
   first_name: New Unit
   last_name: User
   announcements_last_read_at:
