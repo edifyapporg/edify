@@ -158,7 +158,13 @@ jobs:
         env:
           RAILS_ENV: test
           POSTGRES_PORT: ${{ job.services.postgres.ports[5432] }}
+        # In the test environment, Rails writes a random key to tmp/local_secret.txt the first time it boots, unless the
+        # file is there. Writing it first means the parallel setup's processes all find the key, rather than racing to
+        # write it and reading the file while it's still empty. Plain Ruby, since booting Rails here would need the
+        # databases this step creates.
         run: |
+          mkdir -p tmp
+          ruby -rsecurerandom -e 'File.write("tmp/local_secret.txt", SecureRandom.hex(64))'
           bin/rails "parallel:setup[$SPEC_PROCESSES]"
 
       # How long each spec file took in an earlier run, which parallel_rspec uses to give each process an equal share.
