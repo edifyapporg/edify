@@ -29,5 +29,21 @@ RSpec.describe UnitAccessApprovalJob, type: :job do
 
       expect(AccessRequestApprovedNotification.last.notifications.map(&:recipient)).to eq([requester])
     end
+
+    it "sends someone approved into the bishopric only the requester's notice" do
+      requester.update!(unit: unit, role: :bishopric)
+      subject.perform(unit: unit, user: requester)
+
+      expect(requester.notifications.map(&:type)).to eq(["AccessRequestApprovedNotification::Notification"])
+      expect(UnitAccessApprovalNotification.last.notifications.map(&:recipient)).to eq([users(:sunny_bishopric)])
+    end
+
+    it "tells the requester when the ward has no other approver" do
+      unit.users.approvers.find_each { it.update!(role: :clerk) }
+      requester.update!(unit: unit, role: :bishopric)
+
+      expect { subject.perform(unit: unit, user: requester) }.to change(Noticed::Notification, :count).by(1)
+      expect(requester.notifications.map(&:type)).to eq(["AccessRequestApprovedNotification::Notification"])
+    end
   end
 end

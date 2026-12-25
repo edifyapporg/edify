@@ -40,8 +40,7 @@ class AccessRequestsController < ApplicationController
 
   # PATCH/PUT /access_requests/1/approve
   def approve
-    if @access_request.update(approval_params)
-      ::UnitAccessApprovalJob.perform_later(unit: @access_request.unit, user: @access_request.user)
+    if answer.approve(role: params[:role])
       redirect_to users_path, notice: t("controllers.access_request_controller.approve_success")
     else
       render :review, status: :unprocessable_content
@@ -50,8 +49,7 @@ class AccessRequestsController < ApplicationController
 
   # PATCH/PUT /access_requests/1/reject
   def reject
-    if @access_request.update(rejection_params)
-      ::UnitAccessRejectionJob.perform_later(unit: @access_request.unit, user: @access_request.user)
+    if answer.reject
       redirect_to users_path, notice: t("controllers.access_request_controller.reject_success")
     else
       render :review, status: :unprocessable_content
@@ -65,6 +63,10 @@ class AccessRequestsController < ApplicationController
   end
 
   private
+
+  def answer
+    ::AccessRequests::Answer.new(access_request: @access_request, answered_by: current_user)
+  end
 
   # A user whose request was rejected may ask again, of the same ward or another. A user has one request, so the
   # rejected one goes first.
@@ -86,25 +88,5 @@ class AccessRequestsController < ApplicationController
 
   def access_request_params
     params.expect(access_request: [:unit_name])
-  end
-
-  def approval_params
-    {
-      approved_at: Time.current,
-      approved_by: current_user.id,
-      approved_role: params[:role],
-      rejected_at: nil,
-      rejected_by: nil,
-    }
-  end
-
-  def rejection_params
-    {
-      approved_at: nil,
-      approved_by: nil,
-      approved_role: nil,
-      rejected_at: Time.current,
-      rejected_by: current_user.id,
-    }
   end
 end
