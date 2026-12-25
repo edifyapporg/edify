@@ -37,5 +37,7 @@ Members of the bishopric can change a role at any time:
 1. Open the account menu (your name, at the top right) and choose **All Users**.
 2. Next to the person, choose the edit button (the pencil), pick the new role and save.
 
+   {% include screenshot.html src="getting-started/users.webp" alt="Other Users on the All Users page: each person with a role badge (Music, Bishopric, Clerk), an email address, and edit and delete buttons." %}
+
 To remove someone who no longer needs access, such as after a release, choose the delete button (the trash can) next to
 their name on the same page.

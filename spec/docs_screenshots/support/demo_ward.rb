@@ -39,7 +39,22 @@ class DemoWard
     closing_hymn: [152, 98, 166, 301, 140, 241],
   }.freeze
 
-  attr_reader :unit, :users, :members, :meetings
+  # The start and end of a the ward's Individuals tab, as it looks pasted: LCR's menus, then the members, then the count.
+  LCR_EXCERPT = <<~TEXT.freeze
+    Leader and Clerk Resources
+    Member List
+    Individuals	Households
+    Name	Gender	Age	Birth Date	Phone Number	E-mail
+    Abbott, Ruby	F	16	4 Jun 2010
+    Bennett, James	M	52	19 Sep 1974	555-0142	james.bennett@example.com
+    Bennett, Laura	F	51	2 Feb 1975	555-0143	laura.bennett@example.com
+    Carter, Emily	F	34	11 Jul 1992	555-0178	emily.carter@example.com
+    …
+    Walsh, Teresa	F	60	28 Oct 1966	555-0119	teresa.walsh@example.com
+    Count: 35
+  TEXT
+
+  attr_reader :unit, :users, :members, :meetings, :imports, :access_request
 
   def self.build = new.tap(&:build)
 
@@ -53,13 +68,15 @@ class DemoWard
       [last.downcase.to_sym, ::User.create!(first_name: first, last_name: last, role: role, unit: unit,
                                             email: "#{first}.#{last}@example.com".downcase, password: "password",
                                             confirmed_at: TODAY - 120, announcements_last_read_at: TODAY + 1,
-                                            meetings_list_last_viewed_at: TODAY)]
+                                            meetings_list_last_viewed_at: TODAY, created_at: TODAY - 120)]
     end
-    # Creating users sends them welcome notifications, which would show as unread.
-    ::Noticed::Notification.where(recipient: users.values).update_all(read_at: Time.current, seen_at: Time.current)
     @meetings = {}
     build_past_meetings
     build_upcoming_meetings
+    build_imports
+    build_access_request
+    # Creating users and access requests sends notifications, which would show as unread.
+    ::Noticed::Notification.update_all(read_at: Time.current, seen_at: Time.current)
     self
   end
 
@@ -67,6 +84,15 @@ class DemoWard
   def bishop = users.fetch(:hughes)
 
   def sunday(weeks_from_now) = TODAY.next_occurring(:sunday) + (weeks_from_now * 7)
+
+  # The organist, who has an account and has asked to join the ward.
+  def requester = access_request.user
+
+  # A user who has signed up and confirmed an email address but has no ward yet.
+  def self.newcomer(first_name: "Emily", last_name: "Carter")
+    ::User.create!(first_name: first_name, last_name: last_name, email: "#{first_name}.#{last_name}@example.com".downcase,
+                   password: "password", confirmed_at: TODAY - 1, announcements_last_read_at: TODAY + 1)
+  end
 
   private
 
@@ -108,6 +134,39 @@ class DemoWard
     record.talks.update_all(created_at: changed, updated_at: changed)
     record.songs.update_all(created_at: changed, updated_at: changed)
     meetings[weeks_from_now] = record
+  end
+
+  # The ward's imports so far: the first ones when it was set up, and this month's, where two rows failed.
+  def build_imports
+    clerk = users.fetch(:ellis)
+    @imports = [
+      import(4, :individuals, bishop, TODAY - 120, rows: 31, good: 27, ignored: 4, seconds: 9),
+      import(5, :households, bishop, TODAY - 120, rows: 17, good: 17, seconds: 4, minute: 50),
+      import(11, :individuals, clerk, TODAY - 31, rows: 33, good: 29, ignored: 4, seconds: 10),
+      import(14, :individuals, clerk, TODAY - 3, rows: 35, good: 29, bad: 2, ignored: 4, seconds: 11,
+                                                 errors: [row_error(14, "Lindqvist, Anna", "Gender can't be blank"),
+                                                          row_error(22, "Reyes, Mateo", "Birth year can't be blank")]),
+    ]
+  end
+
+  # Each import has a fixed number, which the pictures show, where the database's own would change from run to run.
+  def import(id, kind, owner, day, rows:, good:, seconds:, bad: 0, ignored: 0, errors: nil, minute: 42)
+    started = day.in_time_zone.change(hour: 19, min: minute)
+    unit.import_jobs.create!(id: id, kind: kind, owner: owner, status: errors ? :failed : :finished, row_count: rows,
+                             succeeded_count: good, failed_count: bad, ignored_count: ignored,
+                             started_at: started, elapsed_seconds: seconds, error_message: errors&.to_json,
+                             created_at: started, updated_at: started + seconds)
+  end
+
+  # The shape the importer stores a row it couldn't save in.
+  def row_error(row, name, message)
+    { title: "Member could not be saved",
+      detail: { row_index: row, attributes: { name: name }, messages: [message] } }
+  end
+
+  def build_access_request
+    user = self.class.newcomer(first_name: "Teresa", last_name: "Walsh")
+    @access_request = ::AccessRequest.create!(user: user, unit: unit, created_at: (TODAY - 1).in_time_zone.change(hour: 20))
   end
 
   def add_song(meeting, song_type, number)

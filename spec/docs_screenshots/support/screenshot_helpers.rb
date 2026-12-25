@@ -15,17 +15,33 @@ module ScreenshotHelpers
   TABLET_WIDTH = 820
 
   # Turns off what would make two runs differ: transitions, animations, the text caret and smooth scrolling.
+  # The last rule draws dividers in the solid grey they show as. Bootstrap draws them translucent, and Chrome sometimes
+  # blends part of one a shade lighter, which would change the file without changing the picture.
   STILL_CSS = <<~CSS.squish.freeze
     *, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }
     html { scroll-behavior: auto !important; }
+    hr { opacity: 1 !important; color: rgb(199 200 201) !important; }
   CSS
 
-  # Lays the page out as on a screen this size, with the browser's clock at the frozen time. Visit the page after
-  # calling this.
+  # What every avatar shows: a plain silhouette like Gravatar's default, drawn here so the pictures don't depend on
+  # what Gravatar sends back. It's as many pixels square as the request's `s` asks for, as Gravatar's would be.
+  AVATAR_SVG = <<~SVG.squish.freeze
+    <svg xmlns="http://www.w3.org/2000/svg" width="%<size>d" height="%<size>d" viewBox="0 0 40 40">
+    <rect width="40" height="40" fill="#c5c5c5"/><circle cx="20" cy="15" r="8" fill="#fff"/>
+    <ellipse cx="20" cy="38" rx="14" ry="12" fill="#fff"/></svg>
+  SVG
+
+  # Lays the page out as on a screen this size, with the browser's clock at the frozen time and avatars drawn locally.
+  # Visit the page after calling this.
   def screen(width, height: 900, phone: false)
     browser_page = page.driver.current_page
     browser_page.set_viewport(width: width, height: height, scale_factor: 2, mobile: phone)
     browser_page.evaluate_on_new_document(clock_script(Time.current))
+    browser_page.network.intercept(pattern: "https://secure.gravatar.com/*")
+    browser_page.on(:request) do |request|
+      size = request.url[/[?&]s=(\d+)/, 1] || 80
+      request.respond(body: format(AVATAR_SVG, size: size.to_i), responseHeaders: { "content-type" => "image/svg+xml" })
+    end
   end
 
   # Sets the browser's clock to the time Rails is frozen at. The browser keeps its own clock, so without this, anything
@@ -52,8 +68,8 @@ module ScreenshotHelpers
   # A tablet held upright, where a meeting's sections each take the page's full width.
   def tablet(height: 1100) = screen(TABLET_WIDTH, height: height)
 
-  # Waits for the page to be still: running animations and transitions finished, then styles that stop any more, fonts
-  # loaded, no element with focus, scrolled to the top.
+  # Waits for the page to be still: running animations and transitions finished, then styles that stop any more, no
+  # element with focus, scrolled to the top, and fonts and images loaded.
   def settle
     page.evaluate_async_script(<<~JS)
       const done = arguments[0];
@@ -67,7 +83,11 @@ module ScreenshotHelpers
       document.activeElement?.blur();
       window.scrollTo(0, 0);
     JS
-    page.evaluate_async_script("document.fonts.ready.then(() => arguments[0]())")
+    page.evaluate_async_script(<<~JS)
+      const done = arguments[0];
+      const images = [...document.images].map((image) => image.decode().catch(() => {}));
+      Promise.all([document.fonts.ready, ...images]).then(() => done());
+    JS
   end
 
   # Saves the part of the screen from the top of `from` to the bottom of `to`, across the full width of the wider of

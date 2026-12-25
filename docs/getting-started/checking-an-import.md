@@ -18,6 +18,8 @@ Each row shows:
 - **Good/Bad/Ignored:** how many were saved, how many couldn't be saved, and how many were skipped on purpose
 - **Status:** **Waiting** and the steps in between while it runs, then **Finished** or **Failed**
 
+{% include screenshot.html src="getting-started/imports.webp" alt="The Imports page: four imports, newest first, each with its number, when it was started and by whom, its tab, rows, good, bad and ignored counts, time taken and status. The newest shows Failed, with 29 good, 2 bad and 4 ignored." %}
+
 ## Good, bad and ignored
 
 **Good** rows were saved: new members were added and existing ones updated.
@@ -28,6 +30,8 @@ purpose, so these numbers are normal.
 **Bad** rows couldn't be saved. Choose the import's number to open it. The page says what was saved, and under
 **Problems** lists each row that couldn't be saved, with the member's name, what went wrong and what to do.
 **Every row of this import**, at the bottom, opens the full list of rows, each marked Saved, Ignored or Failed.
+
+{% include screenshot.html src="getting-started/import-problems.webp" alt="An import that failed: it saved 29 of 35 members, explains that the Moved and New badges weren't updated, and under Problems lists two rows, one missing a gender and one missing a birth date, each with what to do." %}
 
 ## When an import fails
 

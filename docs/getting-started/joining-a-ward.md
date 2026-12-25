@@ -14,6 +14,8 @@ When your ward already uses Edify, you ask for access, and a member of the bisho
 2. Sign in and choose **Assign my Ward Unit**, then **My ward already uses Edify**.
 3. Start typing your ward's name and choose it from the list, then choose **Submit Request**.
 
+{% include screenshot.html src="getting-started/request-access.webp" alt="Request Access, with the ward's name filled in and a Submit Request button." %}
+
 Edify sends your request to your ward's bishopric, and shows that it's pending until one of them answers. Edify
 emails you either way:
 
@@ -41,7 +43,12 @@ Members of the bishopric get an email when someone asks to join, and can review 
 
 1. Open the account menu (your name, at the top right) and choose **All Users**.
 2. Under **Access Requests**, choose **Review** next to the person's name.
+
+   {% include screenshot.html src="getting-started/access-requests.webp" alt="Access Requests on the All Users page: one pending request, with the person's email, when it was made, and a Review button." %}
+
 3. To approve, pick the person's [role](../roles/) and choose **Approve**. To turn the request down, choose **Reject**.
+
+   {% include screenshot.html src="getting-started/review-request.webp" alt="Review Access Request, with Music chosen as the role, a description of what the Music role can do, and an Approve button." %}
 
 Only approve people you know who have a real need for Edify in your ward. The bishopric and clerk roles can see private
 member information from Leader and Clerk Resources (LCR), so give them only to people who already have LCR access.

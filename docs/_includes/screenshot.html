@@ -4,9 +4,7 @@
     src: its path under assets/images, such as "planning-meetings/meetings-list.webp"
     alt: what it shows, for anyone who can't see it (required)
     phone: true for a phone's screen, shown narrower so it doesn't fill the page
+  It prints a single line, so it can sit inside a numbered step without ending the list.
 {%- endcomment -%}
 {%- assign size = site.data.screenshots[include.src] -%}
-<figure class="screenshot{% if include.phone %} screenshot-phone{% endif %}">
-  <img src="{{ '/assets/images/' | append: include.src | relative_url }}" alt="{{ include.alt | escape }}"
-       {% if size %}width="{{ size.width }}" height="{{ size.height }}"{% endif %} loading="lazy">
-</figure>
+<figure class="screenshot{% if include.phone %} screenshot-phone{% endif %}"><img src="{{ '/assets/images/' | append: include.src | relative_url }}" alt="{{ include.alt | escape }}"{% if size %} width="{{ size.width }}" height="{{ size.height }}"{% endif %} loading="lazy"></figure>
