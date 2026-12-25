@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
-import { get } from "@rails/request.js";
+import { showLookupNote } from "../helpers/lookup_note"
 
+// Shows when the speaker typed last spoke before the meeting, under the field.
 export default class extends Controller {
 
   static values = {
@@ -8,14 +9,9 @@ export default class extends Controller {
   }
 
   update() {
-    const url = "/unit/speaker_last_spoke"
-
-    get(url, {
-      query: {
-        date: this.dateValue,
-        name: this.element.value,
-      },
-      responseKind: "turbo-stream"
+    showLookupNote("/unit/speaker_last_spoke", {
+      date: this.dateValue,
+      name: this.element.value,
     })
   }
 }
