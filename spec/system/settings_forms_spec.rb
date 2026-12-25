@@ -32,13 +32,12 @@ describe "Settings forms submitted through Turbo", :js do
       expect(user.reload.name).to eq("Renamed Leader")
     end
 
-    it "shows an error for a bad phone number" do
+    it "doesn't ask for a phone number, which Edify never used" do
       visit settings_preferences_path
-      fill_in "user_phone_number", with: "12"
-      click_button "Save Changes"
 
-      expect(page).to have_text("Phone number is invalid")
-      expect(page).to have_current_path(settings_preferences_path)
+      expect(page).to have_field("Full name")
+      expect(page).to have_no_field("user_phone_number")
+      expect(page).to have_no_text("Phone")
     end
   end
 

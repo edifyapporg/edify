@@ -1,9 +1,7 @@
 require "rails_helper"
 
 describe ::User do
-  subject { described_class.new(phone_number: phone_number) }
-
-  let(:phone_number) { "303-303-0303" }
+  subject { described_class.new }
 
   describe "callbacks" do
     it "defaults email notifications to true" do

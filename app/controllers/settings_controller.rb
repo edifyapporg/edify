@@ -41,8 +41,7 @@ class SettingsController < ApplicationController
         user: [:avatar,
                :email,
                :name,
-               :notification_preference_email,
-               :phone_number]
+               :notification_preference_email]
       )
   end
 end
