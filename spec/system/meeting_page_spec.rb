@@ -43,6 +43,28 @@ describe "A meeting's page", :js do
     expect(page).to have_current_path(meeting_path(meeting))
   end
 
+  # A speaker linked to a member with an email address has a button to email a reminder, beside the talk's actions menu.
+  # The width is emulated, since Chrome's window can't be made as narrow as a phone.
+  [390, 992].each do |width|
+    it "keeps the email button beside the talk's menu, and the topics in line, on a screen #{width} px wide" do
+      emailed = meeting.talks.create!(speaker_name: "Predovic, Mohamed", topic: "Faith")
+      other = meeting.talks.create!(speaker_name: "Smith, Jane", topic: "Gratitude")
+      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: 844,
+                                                                            deviceScaleFactor: 1, mobile: false)
+      visit meeting_path(meeting)
+
+      email = find("a[aria-label$='a reminder']").native.rect
+      menu = find("button[aria-label='Talk actions for #{emailed.speaker_name}']").native.rect
+      expect(email.x + email.width).to be_between(menu.x - 10, menu.x)
+      expect(email.y + (email.height / 2)).to be_within(1).of(menu.y + (menu.height / 2))
+
+      widths = [emailed, other].map { |talk| find("[data-id='#{talk.id}'] .row").native.rect.width }
+      expect(widths.uniq.size).to eq(1)
+    ensure
+      page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+    end
+  end
+
   context "with a talk" do
     let!(:talk) { meeting.talks.create!(speaker_name: "Smith, Jane", topic: "Gratitude") }
 
