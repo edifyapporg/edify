@@ -45,6 +45,18 @@ module BrowserHelpers
     mouse.up
   end
 
+  # Presses the mouse just inside an element's top edge, where anything that pushes the element down even a little moves
+  # it out from under the pointer, and leaves the button down.
+  def press_near_top(element)
+    box = rect_of(element)
+    mouse.move(x: box.x + (box.width / 2), y: box.y + 3).down
+  end
+
+  # Waits until the page has no requests in flight, for a check that something it fetched has not changed the page.
+  def wait_for_requests
+    browser_page.network.wait_idle!(timeout: Capybara.default_max_wait_time)
+  end
+
   private
 
   def browser_page
