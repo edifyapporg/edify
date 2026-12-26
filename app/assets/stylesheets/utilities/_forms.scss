@@ -32,3 +32,15 @@ label.sentence-label {
   font-size: inherit;
   color: inherit;
 }
+
+// Keeps room under a field for the note a lookup puts there (when a speaker last spoke, or a song was last sung), so
+// the note's arrival doesn't push down what is below. A leader who types a name and clicks Save straight away starts
+// the lookup by pressing the mouse; if Save moved before the button came up, the click would be lost.
+.lookup-note {
+  min-height: calc(1.5em + 0.25rem);
+}
+
+// The Music form's song fields are narrow enough that a song's note takes two lines, even on a wide screen.
+.lookup-note-two-lines {
+  min-height: calc(3em + 0.25rem);
+}
