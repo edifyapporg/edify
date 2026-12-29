@@ -74,6 +74,10 @@ RSpec.configure do |config|
   config.include ActiveSupport::Testing::TimeHelpers
   config.include Warden::Test::Helpers
 
+  # login_as signs the user in on the next request. If an example never makes one, drop the sign-in here, so it isn't
+  # passed on to whichever example runs next.
+  config.after { Warden.test_reset! }
+
   # Locally, Rails loads routes on first use, and Devise sets up how it stores the signed-in user only once they load.
   # Load them before any spec, so a login_as on the first request of a run doesn't put the whole User in the session.
   # CI eager-loads, which loads routes at boot.
