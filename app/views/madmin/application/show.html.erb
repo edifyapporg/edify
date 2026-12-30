@@ -1,3 +1,4 @@
+<%# Madmin 3.4.2's own show view, changed only to show a dash where a field renders nothing. %>
 <%= content_for :title, resource.display_name(@record) %>
 
 <header class="header">
@@ -31,7 +32,8 @@
         </th>
 
         <td>
-          <%= render partial: attribute.field.to_partial_path("show"), locals: { field: attribute.field, record: @record, resource: resource } %>
+          <% value = render partial: attribute.field.to_partial_path("show"), locals: { field: attribute.field, record: @record, resource: resource } %>
+          <%= value.blank? ? madmin_empty_value : value %>
         </td>
       </tr>
     <% end %>
