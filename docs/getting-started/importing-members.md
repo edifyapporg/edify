@@ -10,6 +10,8 @@ Edify gets your ward's members from the member list in Leader and Clerk Resource
 paste it into Edify, and Edify picks out the names, genders, birthdates, households and contact details. Members of the
 bishopric and clerks can import.
 
+Use a computer if you can: copying the whole list is hard on a phone. Importing takes a few minutes.
+
 ## Copying the list from LCR
 
 1. In another browser tab, sign in to [LCR](https://lcr.churchofjesuschrist.org) and open the
