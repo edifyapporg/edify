@@ -17,10 +17,12 @@ RSpec.describe ::Oauth::ClientIdMetadataDocument do
     it "accepts an https URL with a path on a trusted host" do
       expect(described_class.client_id?(client_id)).to be(true)
       expect(described_class.client_id?("https://chatgpt.com/oauth/client.json")).to be(true)
+      expect(described_class.client_id?("https://muse.ai/oauth/client.json")).to be(true)
+      expect(described_class.client_id?("https://platform.muse.ai/oauth/client-metadata.json")).to be(true)
     end
 
     it "refuses other hosts, plain http, a bare host, a port, credentials and fragments" do
-      ["https://evil.example/client.json", "http://claude.ai/client.json", "https://claude.ai/",
+      ["https://evil.example/client.json", "https://agent.meta.ai/oauth/client.json", "http://claude.ai/client.json", "https://claude.ai/",
        "https://claude.ai:8443/client.json", "https://user@claude.ai/client.json",
        "https://claude.ai/client.json#frag", "not a url", "abc123"].each do |uid|
         expect(described_class.client_id?(uid)).to be(false), uid

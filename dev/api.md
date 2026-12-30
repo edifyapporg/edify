@@ -43,9 +43,13 @@ claude.ai and ChatGPT can't send a pasted token, so Edify is also an OAuth autho
   Documents.
 - **Clients** identify themselves with a Client ID Metadata Document: an https `client_id` URL whose JSON names the
   client and its redirect URIs. `Oauth::AuthorizationsController` resolves it through
-  `Oauth::ClientIdMetadataDocument` at the signed-in authorize step only, accepting only `claude.ai` and `chatgpt.com`
-  URLs and re-fetching after a day; the public token and revoke endpoints only look up clients already resolved. There
-  is no dynamic client registration, and no page for registering clients by hand. Every client is public (PKCE, no
+  `Oauth::ClientIdMetadataDocument` at the signed-in authorize step only, accepting only `claude.ai`, `chatgpt.com`,
+  `muse.ai` and `platform.muse.ai` URLs and re-fetching after a day; the public token and revoke endpoints only look up
+  clients already resolved. At the token endpoint, a code or refresh token sent by a public client whose trusted
+  document Edify has never stored gets `invalid_grant`, not Doorkeeper's `invalid_client`, since such a client holds
+  no grant (`Oauth::TokensController`). Muse's setup portal depends on that: it tests the endpoint with a made-up code
+  and its `platform.muse.ai` document, and refuses a server that rejects the client. There is no dynamic client
+  registration, and no page for registering clients by hand. Every client is public (PKCE, no
   client authentication at the token endpoint), even though ChatGPT's document
   (`https://chatgpt.com/oauth/client.json`) prefers `private_key_jwt`: it also supports `none`, which is all Edify
   advertises.

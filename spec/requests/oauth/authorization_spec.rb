@@ -342,12 +342,44 @@ RSpec.describe "OAuth sign-in for MCP clients" do
       expect(response.parsed_body["error"]).to eq("invalid_grant")
     end
 
-    it "never fetches a client document at the public token endpoint" do
-      post oauth_token_path, params: { grant_type: "authorization_code", code: "x", code_verifier: code_verifier,
-                                       client_id: "https://claude.ai/oauth/never-seen", redirect_uri: redirect_uri }
+    describe "for a client Edify has never stored" do
+      let(:unseen) { "https://claude.ai/oauth/never-seen" }
 
-      expect(response.parsed_body["error"]).to eq("invalid_client")
-      expect(::Oauth::ClientIdMetadataDocument::Fetcher).not_to have_received(:call)
+      def post_token(**params)
+        post oauth_token_path, params: { grant_type: "authorization_code", code: "x", code_verifier: code_verifier,
+                                         client_id: unseen, redirect_uri: redirect_uri, **params }
+      end
+
+      it "refuses the grant, not the client, for a trusted document, and fetches and stores nothing" do
+        expect { post_token }.not_to change(::OauthApplication, :count)
+
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body["error"]).to eq("invalid_grant")
+        expect(response.headers["Cache-Control"]).to include("no-store")
+        expect(::Oauth::ClientIdMetadataDocument::Fetcher).not_to have_received(:call)
+      end
+
+      it "refuses the grant for a refresh too" do
+        post_token(grant_type: "refresh_token", refresh_token: "x", code: nil)
+
+        expect(response.parsed_body["error"]).to eq("invalid_grant")
+      end
+
+      it "still refuses the client for an untrusted host, a secret or an Authorization header" do
+        post_token(client_id: "https://evil.example/client.json")
+        expect(response.parsed_body["error"]).to eq("invalid_client")
+
+        post_token(client_secret: "s")
+        expect(response.parsed_body["error"]).to eq("invalid_client")
+
+        post oauth_token_path,
+             params: { grant_type: "authorization_code", code: "x", code_verifier: code_verifier,
+                       redirect_uri: redirect_uri },
+             headers: { "Authorization" => ActionController::HttpAuthentication::Basic.encode_credentials(unseen, "s") }
+        expect(response.parsed_body["error"]).to eq("invalid_client")
+
+        expect(::Oauth::ClientIdMetadataDocument::Fetcher).not_to have_received(:call)
+      end
     end
 
     it "refuses the exchange for another resource" do
@@ -416,6 +448,48 @@ RSpec.describe "OAuth sign-in for MCP clients" do
       exchange(authorization_code(scope: "read offline_access"))
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body).to include("scope" => "read offline_access")
+
+      refresh(response.parsed_body.fetch("refresh_token"))
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.fetch("access_token")).to be_present
+    end
+  end
+
+  describe "Muse" do
+    # Muse's real documents, as served at their client_id URLs: one for the connection, and one for the test its setup
+    # portal runs against the token endpoint before a connector can be saved.
+    let(:client_id) { "https://muse.ai/oauth/client.json" }
+    let(:redirect_uri) { "https://muse.ai/api/hatch/oauth/callback" }
+
+    before do
+      allow(::Oauth::ClientIdMetadataDocument::Fetcher).to receive(:call) do
+        { client_id: client_id, client_name: "Muse", client_uri: "https://muse.ai/",
+          logo_uri: "https://muse.ai/images/pwa_icons/any/512.png", redirect_uris: [redirect_uri],
+          grant_types: %w[authorization_code refresh_token], response_types: ["code"],
+          token_endpoint_auth_method: "none" }.to_json
+      end
+    end
+
+    it "passes the setup portal's test, which sends a made-up code with a document Edify has never seen" do
+      post oauth_token_path, params: { grant_type: "authorization_code", code: "made-up", code_verifier: code_verifier,
+                                       client_id: "https://platform.muse.ai/oauth/client-metadata.json",
+                                       redirect_uri: "https://platform.muse.ai/oauth/credential-test/callback" }
+
+      expect(response).to have_http_status(:bad_request)
+      expect(response.parsed_body["error"]).to eq("invalid_grant")
+    end
+
+    it "asks for consent, naming Muse and muse.ai" do
+      login_as user, scope: :user
+      get oauth_authorization_path, params: authorize_params
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Muse", "muse.ai", "See your unit&#39;s members")
+    end
+
+    it "issues tokens and refreshes them" do
+      exchange(authorization_code)
+      expect(response).to have_http_status(:ok)
 
       refresh(response.parsed_body.fetch("refresh_token"))
       expect(response).to have_http_status(:ok)
