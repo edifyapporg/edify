@@ -1,7 +1,9 @@
 module Oauth
   # Resolves an OAuth client that identifies itself with a Client ID Metadata Document (CIMD): its client_id is an
   # HTTPS URL, and the JSON at that URL names the client and lists its redirect URIs. This is how Claude, on claude.ai
-  # and in Claude Code, and ChatGPT register with Edify; there is no dynamic client registration.
+  # and in Claude Code, ChatGPT and Meta's Muse register with Edify; there is no dynamic client registration. Muse uses
+  # two documents: one on muse.ai for the connection itself, and one on platform.muse.ai for the test its setup portal
+  # runs against the token endpoint (Oauth::TokensController).
   # Every client is treated as public, using PKCE and no client authentication at the token endpoint, as Edify's
   # metadata advertises, even if its document prefers another method (ChatGPT's names private_key_jwt).
   #
@@ -17,7 +19,7 @@ module Oauth
   #
   # @see https://datatracker.ietf.org/doc/html/draft-ietf-oauth-client-id-metadata-document-00
   class ClientIdMetadataDocument
-    TRUSTED_HOSTS = %w[claude.ai chatgpt.com].freeze
+    TRUSTED_HOSTS = %w[claude.ai chatgpt.com muse.ai platform.muse.ai].freeze
     REFRESH_AFTER = 1.day
     MAX_NAME_LENGTH = 100
 
