@@ -20,8 +20,8 @@ class UserResource < Madmin::Resource
   attribute :scheduled_meetings
   attribute :unit, index: true
 
-  def self.impersonate_start_path(record)
-    url_helpers.impersonate_start_path(record)
+  member_action do |record|
+    button_to "Impersonate", main_app.impersonate_start_path(record), class: "btn btn-secondary"
   end
 
   # Uncomment this to customize the display name of records in the admin area.
