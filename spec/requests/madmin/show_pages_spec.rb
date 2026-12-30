@@ -73,4 +73,11 @@ RSpec.describe "Madmin show pages" do
     expect(row_value("Owner")).to eq("—")
     expect(row_value("Row count")).to eq("10")
   end
+
+  it "loads Edify's additions to Madmin's stylesheet after Madmin's own" do
+    get madmin_unit_path(units(:sunny_hills))
+
+    hrefs = response.parsed_body.css("link[rel=stylesheet]").pluck("href")
+    expect(hrefs.index { it.include?("madmin_overrides") }).to be > hrefs.index { it.include?("madmin/application") }
+  end
 end
