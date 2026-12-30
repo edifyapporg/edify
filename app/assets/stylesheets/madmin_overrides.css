@@ -1,0 +1,37 @@
+/*
+ * Additions to Madmin's own stylesheet. Only the admin area's layout loads this file
+ * (config/initializers/madmin.rb), so the public pages never see it.
+ */
+
+/* A dash standing in for an empty value. */
+.empty-value {
+  color: var(--light-text-color);
+}
+
+/* A show page's value cells wrap long text, such as an import job's log, instead of running off the page. */
+body.show .table-scroll > table > tbody > tr > td {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* On narrow screens a show page puts each label above its value, instead of in a column beside it. */
+@media (max-width: 40rem) {
+  body.show .table-scroll > table,
+  body.show .table-scroll > table > tbody,
+  body.show .table-scroll > table > tbody > tr,
+  body.show .table-scroll > table > tbody > tr > th,
+  body.show .table-scroll > table > tbody > tr > td {
+    display: block;
+    width: auto;
+  }
+
+  body.show .table-scroll > table > tbody > tr > th.label {
+    border-bottom: none;
+    border-right: none;
+    padding-bottom: 0.25rem;
+  }
+
+  body.show .table-scroll > table > tbody > tr > td {
+    padding-top: 0.25rem;
+  }
+}
