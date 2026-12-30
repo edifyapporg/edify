@@ -29,8 +29,10 @@ class Talk < ApplicationRecord
 
   strip_attributes
 
-  scope :sort_by_meeting_date_asc, -> { joins(:meeting).order("meetings.date asc") }
-  scope :sort_by_meeting_date_desc, -> { joins(:meeting).order("meetings.date desc") }
+  # Talks by their meeting's date, in program order within a meeting, then by id, so the order is the same on every
+  # load: the Talks page (whose date sort calls these by name, through Ransack) and a member's page.
+  scope :sort_by_meeting_date_asc, -> { joins(:meeting).order(::Meeting.arel_table[:date].asc, *program_order) }
+  scope :sort_by_meeting_date_desc, -> { joins(:meeting).order(::Meeting.arel_table[:date].desc, *program_order) }
   # Talks whose speaker name contains every word of the query (see ApplicationRecord.matching_every_word).
   scope :speaker_matching, ->(query) { matching_every_word(:speaker_name, query) }
   # Talks whose purpose contains the text, ignoring case: "missionary" finds "Departing Missionary".
@@ -52,6 +54,11 @@ class Talk < ApplicationRecord
     relation = relation.where(meetings: { date: from.. }) if from
     relation = relation.where(meetings: { date: ..to }) if to
     relation.reorder(::Meeting.arel_table[:date].desc, arel_table[:position].asc)
+  end
+
+  # @return [Array<Arel::Nodes::Ordering>] a meeting's talks in program order, with the id settling any tie
+  def self.program_order
+    [arel_table[:position].asc, arel_table[:id].asc]
   end
 
   before_save :match_member
