@@ -102,6 +102,7 @@ Bishopric and clerk users can also have an app:
 
 - [enter many past meetings at once](../../getting-started/entering-past-meetings/#adding-many-meetings-at-once-with-an-app)
   from old programs or spreadsheets
+- list the members whose speaking invitations are paused, and until when
 - [find talks that aren't linked to a member](../../members/speaking-history/) and fix their names in a batch
 
 ## Turning off model training

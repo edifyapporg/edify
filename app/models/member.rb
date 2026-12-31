@@ -73,6 +73,9 @@ class Member < ApplicationRecord
            .order("members.id, meetings.date desc"), :members)
   }
 
+  # Members whose speaking invitations are paused now, matching #paused? but filtered in SQL.
+  scope :paused, -> { where(arel_table[:paused_until].gt(Date.current)) }
+
   after_save_commit :match_talks, :match_household_members
 
   # Members in one speaker category, matching #speaker_category but filtered in SQL. Both use the same birth-year
