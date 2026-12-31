@@ -1,8 +1,8 @@
 require "rails_helper"
 
-# A song or talk that is added or changed while a meeting's page is open flashes there, whoever changed it
+# A song, talk or contributor added or changed while a meeting's page is open flashes there, whoever changed it
 # (highlight_controller). Changes made elsewhere are made directly, and their broadcast is run so the page hears it.
-describe "Songs and talks flashing on a meeting's page", :js do
+describe "Changes flashing on a meeting's page", :js do
   include ActiveJob::TestHelper
 
   let(:unit) { units(:sunny_hills) }
@@ -15,6 +15,7 @@ describe "Songs and talks flashing on a meeting's page", :js do
     # Long enough ago that opening the page doesn't flash them.
     meeting.songs.update_all(updated_at: 1.minute.ago)
     meeting.talks.update_all(updated_at: 1.minute.ago)
+    meeting.versions.update_all(created_at: 2.minutes.ago)
     login_as users(:sunny_bishopric), scope: :user
     visit meeting_path(meeting)
     wait_for_listening
@@ -53,7 +54,7 @@ describe "Songs and talks flashing on a meeting's page", :js do
   end
 
   it "flashes nothing when the page opens later" do
-    expect(page).to have_css(rows, count: 5)
+    expect(page).to have_css(rows, count: 11)
     expect_no_flash
   end
 
@@ -111,5 +112,39 @@ describe "Songs and talks flashing on a meeting's page", :js do
     save_from(field)
 
     expect_flashed("Redeemer of Israel #6")
+  end
+
+  it "flashes only the contributors changed elsewhere" do
+    change_elsewhere { meeting.update!(presider_name: "Smith, John", organist_name: "Park, Joy") }
+
+    expect_flashed("Smith, John", "Park, Joy")
+  end
+
+  it "flashes a contributor cleared elsewhere" do
+    change_elsewhere { meeting.update!(presider_name: "Smith, John") }
+    expect_flashed("Smith, John")
+    change_elsewhere { meeting.update!(presider_name: nil) }
+
+    expect(page).to have_css("#{rows}.bg-primary-subtle", text: "Not assigned")
+  end
+
+  it "flashes no contributor when the meeting's type changes elsewhere" do
+    change_elsewhere { meeting.update!(meeting_type: :testimony_meeting) }
+
+    expect(page).to have_css("h1", text: "Testimony meeting")
+    expect_no_flash
+  end
+
+  it "flashes once the contributor the viewer changes in the contributors form" do
+    find("a[aria-label='Add contributors']").click
+    field = find_field("Organist")
+    field.set("Park, Joy")
+    save_from(field)
+    expect_flashed("Park, Joy")
+
+    # Another change refreshes the page while the first is still recent.
+    change_elsewhere { meeting.songs.create!(song_type: :sacrament_hymn, title: "I Stand All Amazed #193") }
+    expect(page).to have_css("#{rows}.bg-primary-subtle", text: "I Stand All Amazed #193")
+    expect(page).to have_no_css("#{rows}.bg-primary-subtle", text: "Park, Joy", wait: 0)
   end
 end

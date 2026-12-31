@@ -395,4 +395,21 @@ describe ::Meeting do
       expect(history.last.object).to include("date" => "2027-01-31", "organist_name" => "Lee, Ann")
     end
   end
+
+  describe "#contributors_changed_at" do
+    let(:meeting) { units(:sunny_hills).meetings.create!(date: Date.new(2027, 1, 31), meeting_type: :sacrament_meeting) }
+
+    it "gives the latest time each contributor changed in the last minute, and leaves out the rest" do
+      meeting.update!(organist_name: "Lee, Ann")
+      travel 2.minutes
+      meeting.update!(presider_name: "Smith, John", chorister_name: "Park, Joy")
+      travel 5.seconds
+      meeting.update!(presider_name: "Jones, Sam", meeting_type: :testimony_meeting)
+
+      times = meeting.contributors_changed_at
+      expect(times.keys).to contain_exactly(:presider_name, :chorister_name)
+      expect(times[:presider_name]).to eq(meeting.updated_at)
+      expect(times[:chorister_name]).to be < times[:presider_name]
+    end
+  end
 end

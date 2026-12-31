@@ -1,7 +1,7 @@
 <%# locals: (meeting:) %>
 
 <%# The Edit link opens the form for all of the contributors (meetings/edit_contributors) in this frame. Saving it
-    replaces the frame (see meetings/_page_stream). %>
+    replaces the frame (see meetings/_page_stream). A contributor who just changed flashes, as songs and talks do. %>
 <% progress = meeting.contributors_progress %>
 <% action = progress.have.zero? ? "Add" : "Edit" %>
 <%= turbo_frame_tag dom_id(meeting, :page_contributors) do %>
@@ -14,15 +14,17 @@
                                  class: "btn btn-link btn-touch px-1 text-decoration-none",
                                  aria: { label: "#{action} contributors" }
                        end %>
+    <% changed_at = meeting.contributors_changed_at %>
     <% Meeting::CONTRIBUTOR_TITLES.each do |attribute, title| %>
-      <div class="row g-2 py-1 border-bottom border-light-subtle align-items-baseline">
+      <%= tag.div id: dom_id(meeting, attribute), data: row_flash_data(changed_at[attribute]),
+                  class: "row gx-2 py-1 border-bottom border-light-subtle align-items-baseline" do %>
         <div class="col-4 col-md-5 small text-secondary"><%= title.humanize %></div>
         <% if (name = meeting.public_send(attribute)).present? %>
           <div class="col-8 col-md-7 fs-value"><%= name %></div>
         <% else %>
           <div class="col-8 col-md-7 fs-value fw-semibold text-warning-emphasis">Not assigned</div>
         <% end %>
-      </div>
+      <% end %>
     <% end %>
   </section>
 <% end %>

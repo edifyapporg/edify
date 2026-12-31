@@ -16,13 +16,13 @@ module MeetingsHelper
       highlight_since_value: last_viewed_at.to_f, highlight_window_value: CHANGES_FLASHED_FOR.to_i }
   end
 
-  # The data for a song's or talk's row on a meeting's page to flash itself when it was added or changed in the
-  # last few seconds (highlight_controller), whoever changed it.
+  # The data for a song's, talk's or contributor's row on a meeting's page to flash itself when it was added or changed
+  # in the last few seconds (highlight_controller), whoever changed it.
   #
-  # @param record [Song, Talk]
+  # @param changed_at [ActiveSupport::TimeWithZone, nil] nil for a row that hasn't changed lately
   # @return [Hash]
-  def row_flash_data(record)
-    { controller: "highlight", highlight_created_value: record.updated_at.to_f }
+  def row_flash_data(changed_at)
+    { controller: "highlight", highlight_created_value: changed_at&.to_f }
   end
 
   # Makes the page refresh itself when one of the unit's meetings, talks or songs changes, from any browser, the API or
