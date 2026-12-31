@@ -33,6 +33,24 @@ RSpec.describe ::Talk do
     end
   end
 
+  describe ".sort_by_meeting_date_desc and .sort_by_meeting_date_asc" do
+    let(:earlier) { units(:sunny_hills).meetings.create!(date: Date.new(2026, 11, 1), meeting_type: :sacrament_meeting) }
+    let!(:earlier_talk) { earlier.talks.create!(speaker_name: "Earlier, Ed") }
+
+    # Moving Odd to the top makes the program order differ from the order the talks were created in.
+    before { odd.insert_at(1) }
+
+    def sorted(scope)
+      described_class.where(id: [jane, john, odd, earlier_talk].map(&:id)).unscope(:order).public_send(scope)
+                     .pluck(:speaker_name)
+    end
+
+    it "lists a Sunday's talks in program order, whichever way the dates run" do
+      expect(sorted(:sort_by_meeting_date_desc)).to eq(["Odd_Name 100%", "Smith, Jane", "Smithson, John", "Earlier, Ed"])
+      expect(sorted(:sort_by_meeting_date_asc)).to eq(["Earlier, Ed", "Odd_Name 100%", "Smith, Jane", "Smithson, John"])
+    end
+  end
+
   describe "#insert_at" do
     let(:program) { units(:sunny_hills).meetings.create!(date: Date.new(2026, 12, 6), meeting_type: :sacrament_meeting) }
     let!(:talks) { %w[Alpha Bravo Charlie].map { program.talks.create!(speaker_name: it) } }
