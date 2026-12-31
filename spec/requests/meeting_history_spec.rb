@@ -11,7 +11,9 @@ RSpec.describe "The history of changes to meetings" do
   let(:auth) { { "Authorization" => "Bearer #{api_token.plaintext_token}" } }
 
   def last_change
-    meeting.versions.last.attributes.symbolize_keys.slice(:event, :whodunnit, :via, :client, :object_changes)
+    version = meeting.versions.last
+    version.attributes.symbolize_keys.slice(:event, :whodunnit, :via, :client)
+           .merge(object_changes: version.object_changes.except("updated_at"))
   end
 
   def assign_organist(name)

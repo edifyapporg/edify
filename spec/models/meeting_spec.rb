@@ -366,10 +366,16 @@ describe ::Meeting do
     it "keeps the old and new value of each detail changed" do
       meeting.update!(organist_name: "Park, Joy", presider_name: "Smith, John")
 
-      expect(meeting.versions.last).to have_attributes(
-        event: "update",
-        object_changes: { "organist_name" => ["Lee, Ann", "Park, Joy"], "presider_name" => [nil, "Smith, John"] }
-      )
+      expect(meeting.versions.last.event).to eq("update")
+      expect(meeting.versions.last.object_changes.except("updated_at"))
+        .to eq("organist_name" => ["Lee, Ann", "Park, Joy"], "presider_name" => [nil, "Smith, John"])
+    end
+
+    it "records a move to another ward" do
+      other = units(:pleasant_forest)
+
+      expect { meeting.update!(unit: other) }.to change { meeting.versions.count }.by(1)
+      expect(meeting.versions.last.object_changes).to include("unit_id" => [units(:sunny_hills).id, other.id])
     end
 
     it "records nothing when a talk or song changes" do
