@@ -295,6 +295,9 @@ GEM
       json
       uri
       yaml
+    paper_trail (17.1.0)
+      activerecord (>= 7.1)
+      request_store (~> 1.4)
     parallel (2.3.0)
     parallel_tests (5.10.0)
       parallel
@@ -384,6 +387,8 @@ GEM
     regexp_parser (2.13.4)
     reline (0.8.0)
       io-console (~> 0.9)
+    request_store (1.7.0)
+      rack (>= 1.4)
     responders (3.2.1)
       actionpack (>= 7.0)
       railties (>= 7.0)
@@ -533,6 +538,7 @@ DEPENDENCIES
   nokogiri (>= 1.13.4)
   noticed (~> 2.0)
   pagy
+  paper_trail
   parallel_tests
   pg
   pretender

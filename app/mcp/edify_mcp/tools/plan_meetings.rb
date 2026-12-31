@@ -60,11 +60,13 @@ module EdifyMcp
           bad_date = dates.find { parse_date(it).nil? }
           return respond_with_error("#{bad_date} is not a real date. Use YYYY-MM-DD.") if bad_date
 
-          result = ::Meetings::Plan.call(
-            user: user, from: parse_date(from), to: parse_date(to), meeting_type: meeting_type,
-            exceptions: exceptions.map { it.merge(date: parse_date(it[:date])) }, dry_run: dry_run, via: "mcp",
-            client: server_context.auth_info.client_id
-          )
+          result = recording_changes(server_context) do
+            ::Meetings::Plan.call(
+              user: user, from: parse_date(from), to: parse_date(to), meeting_type: meeting_type,
+              exceptions: exceptions.map { it.merge(date: parse_date(it[:date])) }, dry_run: dry_run, via: "mcp",
+              client: server_context.auth_info.client_id
+            )
+          end
           result.refused? ? respond_with_error(result.error) : respond_with(result.body)
         end
       end

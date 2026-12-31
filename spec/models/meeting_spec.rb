@@ -356,4 +356,43 @@ describe ::Meeting do
       expect(described_class.exists?(meeting.id)).to be(false)
     end
   end
+
+  describe "its history" do
+    let(:meeting) do
+      units(:sunny_hills).meetings.create!(date: Date.new(2027, 1, 31), meeting_type: :sacrament_meeting,
+                                           organist_name: "Lee, Ann")
+    end
+
+    it "keeps the old and new value of each detail changed" do
+      meeting.update!(organist_name: "Park, Joy", presider_name: "Smith, John")
+
+      expect(meeting.versions.last.event).to eq("update")
+      expect(meeting.versions.last.object_changes.except("updated_at"))
+        .to eq("organist_name" => ["Lee, Ann", "Park, Joy"], "presider_name" => [nil, "Smith, John"])
+    end
+
+    it "records a move to another ward" do
+      other = units(:pleasant_forest)
+
+      expect { meeting.update!(unit: other) }.to change { meeting.versions.count }.by(1)
+      expect(meeting.versions.last.object_changes).to include("unit_id" => [units(:sunny_hills).id, other.id])
+    end
+
+    it "records nothing when a talk or song changes" do
+      meeting
+
+      expect do
+        meeting.talks.create!(speaker_name: "Jones, Sam")
+        meeting.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2")
+      end.not_to(change { meeting.versions.count })
+    end
+
+    it "outlives the meeting" do
+      meeting.destroy!
+
+      history = PaperTrail::Version.where(item_type: "Meeting", item_id: meeting.id).order(:id)
+      expect(history.map(&:event)).to eq(%w[create destroy])
+      expect(history.last.object).to include("date" => "2027-01-31", "organist_name" => "Lee, Ann")
+    end
+  end
 end

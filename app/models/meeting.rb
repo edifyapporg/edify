@@ -35,6 +35,11 @@ class Meeting < ApplicationRecord
 
   include RefreshesMeetingPages
 
+  # The history of changes to a meeting, kept after it is deleted. PaperTrail also records `touch` unless told which
+  # events to record, and saving a talk or song touches its meeting. Each request says who is making its changes, and
+  # how: see ApplicationController, Api::V1::BaseController and EdifyMcp::Tool.
+  has_paper_trail on: %i[create update destroy]
+
   has_noticed_notifications param_name: :meeting
 
   enum :meeting_type, {
