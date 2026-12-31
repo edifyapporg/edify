@@ -119,9 +119,10 @@ Write endpoints and MCP write tools (#324) all work the same way:
 - **Committed writes are logged** with the user, the token or OAuth client, the action and the records changed (by
   id), never member data beyond the names in the request.
 - **What each log line carries.** A `[write]` line has the user, the client, the action and the record's id. An `[mcp]`
-  line has the tool, the user, the client and the tool's arguments (`import_meetings` logs only its dates). Rails' own
-  "Parameters:" line for `/mcp` shows the JSON-RPC method and the tool's name, with `params.arguments` filtered, and
-  `McpController` turns off parameter wrapping so the body isn't logged a second time under `mcp`.
+  line has the tool, the user, the client and the tool's arguments (`import_meetings` logs only its dates, and
+  `get_email_status` leaves out the address). Rails' own "Parameters:" line for `/mcp` shows the JSON-RPC method and
+  the tool's name, with `params.arguments` filtered, and `McpController` turns off parameter wrapping so the body
+  isn't logged a second time under `mcp`.
 - **Parameters aren't logged.** `config/initializers/filter_parameter_logging.rb` filters the parameters that carry
   member information, in the logs and in Scout's error reports. An endpoint that takes such information under a new
   top-level name must add the name there and to `spec/requests/member_information_logging_spec.rb`.
@@ -220,6 +221,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `list_access_requests` | no endpoint yet | site admin only (listed only for admins) |
 | `list_import_jobs` | no endpoint yet | site admin only (listed only for admins) |
 | `get_system_status` | no endpoint yet | site admin only (listed only for admins) |
+| `get_email_status` | no endpoint yet | site admin only (listed only for admins) |
 
 Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write scope and the role, and parses the date
 before running the write. `update_talk` empties a topic or purpose with `""`, while `set_songs` removes a type's songs
@@ -253,6 +255,11 @@ answer for every ward, to show which ones need help, under stricter rules:
 - It has its own serializer, never one that leaders' tools use, so a field added for leaders can't reach it.
 - It only reads. Before adding one that looks up users' accounts or changes anything in another ward, add a separate
   token scope for admin access, so a site admin chooses which connections get it.
+- **The one exception is `get_email_status`**, which looks up a user's account without that scope. It may because it
+  only reads, answers only about a whole address the admin already has, one at a time, and says no more than whether
+  an account uses the address, when it was made and confirmed, whether its notices are emailed, and what became of
+  its email. It can't list or search accounts, and it never says whose the account is. A tool that does any more than
+  this needs the scope.
 
 `list_units` (`Units::Overview`, `UnitPolicy#index?`) lists every ward as
 `{ "limit": 100, "total": 2, "units": [ ... ] }`, up to `limit` (1-500, default 100), with `total` counting them all.
@@ -295,6 +302,22 @@ field, so it needs no serializer.
 - `failed_join_requests`: the last 30 days' requests to join a ward that couldn't be made (`FailedAccessRequest`), as
   `people` and `attempts` by reason (`email_not_on_list`, `ward_has_no_members` and `ward_not_found`). It doesn't say
   who or which ward. Rows are deleted after 90 days.
+
+`get_email_status` (`EmailStatus`, `EmailStatusPolicy#show?`) tells a site admin why someone didn't get an email. It
+takes the `email` and answers with `{ "account": { ... }, "limit": 20, "total": 3, "events": [ ... ] }`, with times in
+UTC. `EmailStatus` builds the answer field by field, so it needs no serializer. The answer never holds an address, a
+name or a ward, and the address isn't logged.
+
+- `account`: null if no account uses the address, or its `created_at`, `status`, `confirmed_at`,
+  `confirmation_sent_at` and `notice_emails_on`. `status` is `confirmed`, `unconfirmed`, or `pending_change` for an address that an existing
+  account is changing to. `confirmation_sent_at` is null if the last confirmation email went to another address.
+  `notice_emails_on` is the user's setting for emailed notices, which confirmation, password reset, welcome and
+  security emails ignore.
+- `events`: the mail provider's reports for the address (`Analytics::EmailEvent`), newest first, up to `limit` (1-100,
+  default 20), with `total` counting them all. Each has its `time`, `event`, `status_code` and `reason`. The mail
+  server's reply is left out, since it can quote the recipient. So is any reason that isn't a short code from Mailgun:
+  SendGrid's could be the whole reply.
+- Edify doesn't store which email an event belongs to, so the assistant matches them by time.
 
 **Planning the coming Sundays.** `plan_meetings` (`Meetings::Plan`) creates a meeting on every Sunday from `from` to
 `to` that has none yet, up to 26 Sundays, each of `meeting_type` unless `exceptions` gives that Sunday its own. Edify
