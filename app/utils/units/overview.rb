@@ -56,11 +56,12 @@ module Units
       @user_counts ||= ::User.where.not(unit_id: nil).group(:unit_id, :role).count
     end
 
-    # Members still in the ward: those in its last import, as Unit#visible_members_for counts them for a leader who
-    # hides moved members, or all of them if it has never been imported.
+    # Members still in the ward: those in its last import or added by hand since, as Unit#visible_members_for counts
+    # them for a leader who hides moved members, or all of them if it has never been imported.
     def member_counts
       @member_counts ||= ::Member.joins(:unit)
-                                 .where("units.last_synced_on IS NULL OR members.synced_on >= units.last_synced_on")
+                                 .where("units.last_synced_on IS NULL OR " \
+                                        "#{::Member::LAST_KNOWN_IN_UNIT_ON_SQL} >= units.last_synced_on")
                                  .group(:unit_id).count
     end
 
