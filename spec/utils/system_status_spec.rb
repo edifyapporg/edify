@@ -19,7 +19,7 @@ RSpec.describe SystemStatus do
   end
 
   it "gives exactly these parts" do
-    expect(status.keys).to eq(%i[recurring_jobs queue notices sign_ups_without_ward failed_join_requests])
+    expect(status.keys).to eq(%i[recurring_jobs queue notices email sign_ups_without_ward failed_join_requests])
   end
 
   describe "recurring_jobs" do
@@ -116,6 +116,62 @@ RSpec.describe SystemStatus do
           { date: "2026-12-19", counts: { "MissingMeetingsNotification" => 1 } },
         ]
       )
+    end
+  end
+
+  describe "email" do
+    let(:address) { "zz.person@example.com" }
+
+    def report(event, at:, **attributes)
+      Analytics::MailgunEvent.create!(email: address, event: event, timestamp: at, **attributes)
+    end
+
+    it "lists every day when there are no events" do
+      expect(status[:email]).to include(last_event_at: nil, failures: [])
+      expect(status.dig(:email, :daily_events))
+        .to eq((19..25).map { { date: "2026-12-#{it}", counts: {} } }.reverse)
+    end
+
+    it "counts each day's events by kind, for the last 7 days" do
+      2.times { report("delivered", at: 1.day.ago) }
+      report("complained", at: 1.day.ago)
+      report("delivered", at: Time.zone.local(2026, 12, 19, 0, 0))
+      report("delivered", at: Time.zone.local(2026, 12, 18, 23, 59))
+
+      counts = status.dig(:email, :daily_events).to_h { it.values_at(:date, :counts) }
+      expect(counts.compact_blank).to eq("2026-12-24" => { "delivered" => 2, "complained" => 1 },
+                                         "2026-12-19" => { "delivered" => 1 })
+    end
+
+    it "gives the last event's time, however long ago" do
+      report("delivered", at: 40.days.ago)
+      report("delivered", at: 30.days.ago)
+
+      expect(status.dig(:email, :last_event_at)).to eq("2026-11-25T15:30:00Z")
+    end
+
+    it "groups the last 7 days' failures by code and reason, most common first" do
+      report("failed", at: 1.hour.ago, status: "421", reason: "generic")
+      report("failed", at: 3.days.ago, status: "550", reason: "bounce")
+      report("failed", at: 2.days.ago, status: "550", reason: "bounce")
+      report("failed", at: 8.days.ago, status: "550", reason: "bounce")
+      report("delivered", at: 1.hour.ago, status: "250")
+
+      expect(status.dig(:email, :failures)).to eq(
+        [
+          { status_code: "550", reason: "bounce", count: 2, last_failed_at: "2026-12-23T15:30:00Z" },
+          { status_code: "421", reason: "generic", count: 1, last_failed_at: "2026-12-25T14:30:00Z" },
+        ]
+      )
+    end
+
+    it "leaves out addresses, IP addresses and the mail server's replies" do
+      report("failed", at: 1.hour.ago, status: "550 #{address}", reason: "No mailbox for #{address}",
+                       response: "No mailbox for #{address}", ip: "203.0.113.7")
+
+      expect(status.dig(:email, :failures)).to contain_exactly(include(status_code: nil, reason: nil, count: 1))
+      expect(status.to_json).not_to include(address)
+      expect(status.to_json).not_to include("203.0.113.7")
     end
   end
 

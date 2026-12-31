@@ -286,9 +286,9 @@ import with any row that couldn't be saved is `failed`, though the rest were sav
 out, since it holds the member's details.
 
 `get_system_status` (`SystemStatus`, `SystemStatusPolicy#show?`) reports on Edify itself rather than on wards, as
-`{ "recurring_jobs": [ ... ], "queue": { ... }, "notices": [ ... ], "sign_ups_without_ward": { ... },
-"failed_join_requests": { ... } }`, with times and days in UTC. `SystemStatus` builds the answer field by
-field, so it needs no serializer.
+`{ "recurring_jobs": [ ... ], "queue": { ... }, "notices": [ ... ], "email": { ... },
+"sign_ups_without_ward": { ... }, "failed_join_requests": { ... } }`, with times and days in UTC. `SystemStatus`
+builds the answer field by field, so it needs no serializer.
 
 - `recurring_jobs`: each job in `config/recurring.yml`, with its `name`, `job_class`, `schedule`, `last_run_at` and
   `last_run_status` (`finished`, `failed` or `unfinished`; both null if no run is on record).
@@ -297,6 +297,11 @@ field, so it needs no serializer.
   member data.
 - `notices`: for each of the last seven days, today first, its `date` and `counts` by kind, one per recipient. These
   aren't counts of emails, since a user can turn emails off.
+- `email`: the mail provider's reports on the email Edify sent (`Analytics::EmailEvent`). `last_event_at` is the latest
+  ever, which shows when the reports stopped. `daily_events` has the `date` and `counts` by event for the same seven
+  days, and one email can bring several events. `failures` groups those days' `failed` events by `status_code` and
+  `reason`, each with its `count` and `last_failed_at`. Addresses, IP addresses and the mail server's replies are left
+  out, and a status or reason that isn't a plain code is null (`EmailEvent#status_code` and `#reason_code`).
 - `sign_ups_without_ward`: `total` and `last_30_days`, the confirmed users with no ward and no pending request, not
   counting site admins.
 - `failed_join_requests`: the last 30 days' requests to join a ward that couldn't be made (`FailedAccessRequest`), as
