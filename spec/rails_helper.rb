@@ -78,6 +78,10 @@ RSpec.configure do |config|
   # passed on to whichever example runs next.
   config.after { Warden.test_reset! }
 
+  # Controller specs skip the middleware that forgets, after each request, who PaperTrail should credit with changes.
+  # Forget it here, so it isn't passed on to whichever example runs next.
+  config.after { RequestStore.clear! }
+
   # Locally, Rails loads routes on first use, and Devise sets up how it stores the signed-in user only once they load.
   # Load them before any spec, so a login_as on the first request of a run doesn't put the whole User in the session.
   # CI eager-loads, which loads routes at boot.
