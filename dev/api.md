@@ -118,11 +118,11 @@ Write endpoints and MCP write tools (#324) all work the same way:
   certainly a mistake. Deleting a meeting is the other: a repeat finds no meeting and is not found, deleting nothing.
 - **Committed writes are logged** with the user, the token or OAuth client, the action and the records changed (by
   id), never member data beyond the names in the request.
-- **Changes to meetings are kept.** PaperTrail records each change to a meeting's own details, but not to its talks or
-  songs, in the `versions` table: the old and new values, the user, `via` (`web`, `api` or `mcp`) and `client` (the token
-  or OAuth client, as in the log line). `HistorySweepJob` deletes it after three years. No endpoint or tool returns it.
-  The API and MCP set these for every write; an MCP tool that changes meetings without `Tool.write` must wrap the change
-  in `recording_changes`.
+- **Changes to meetings, talks and songs are kept.** PaperTrail records each in the `versions` table: the old and new
+  values, the user, `via` (`web`, `api` or `mcp`) and `client` (the token or OAuth client, as in the log line).
+  `Unit#history` finds a ward's. `HistorySweepJob` deletes it after three years. No endpoint or tool returns it. The API
+  and MCP set these for every write; an MCP tool that changes meetings, talks or songs without `Tool.write` must wrap the
+  change in `recording_changes`. Bulk updates that skip callbacks, such as linking talks to a member, aren't recorded.
 - **What each log line carries.** A `[write]` line has the user, the client, the action and the record's id. An `[mcp]`
   line has the tool, the user, the client and the tool's arguments (`import_meetings` logs only its dates, and
   `get_email_status` leaves out the address). Rails' own "Parameters:" line for `/mcp` shows the JSON-RPC method and

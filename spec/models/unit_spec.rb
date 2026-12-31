@@ -169,4 +169,38 @@ describe ::Unit do
       it { expect(result).to be_nil }
     end
   end
+
+  describe "#history" do
+    let(:unit) { units(:sunny_hills) }
+    let(:meeting) { unit.meetings.create!(date: "2030-01-06", meeting_type: :sacrament_meeting) }
+    let(:summary) { unit.history.order(:id).map { [it.item_type, it.event] } }
+
+    before { PaperTrail::Version.delete_all }
+
+    it "holds the changes to the ward's meetings, talks and songs, even once they are deleted" do
+      talk = meeting.talks.create!(speaker_name: "Lee, Ann")
+      meeting.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2")
+      talk.destroy!
+      meeting.reload.destroy!
+
+      expect(summary).to contain_exactly(%w[Meeting create], %w[Talk create], %w[Song create], %w[Talk destroy],
+                                         %w[Song destroy], %w[Meeting destroy])
+    end
+
+    it "holds a change to a talk of a meeting older than the history" do
+      meeting
+      PaperTrail::Version.delete_all
+      meeting.talks.create!(speaker_name: "Lee, Ann")
+
+      expect(summary).to eq([%w[Talk create]])
+    end
+
+    it "leaves out other wards" do
+      other = units(:pleasant_forest).meetings.create!(date: "2030-01-06", meeting_type: :sacrament_meeting)
+      other.talks.create!(speaker_name: "Lee, Ann")
+      other.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2")
+
+      expect(summary).to be_empty
+    end
+  end
 end

@@ -25,6 +25,10 @@ class Talk < ApplicationRecord
 
   include RefreshesMeetingPages
 
+  # The history of changes to a talk, kept after it is deleted (see Meeting). A talk placed or moved is recorded, but
+  # not the ones that shift to make room, nor linking talks to members in bulk: neither saves the talks one by one.
+  has_paper_trail on: %i[create update destroy]
+
   validates :speaker_name, presence: true
 
   strip_attributes
