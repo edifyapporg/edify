@@ -61,8 +61,9 @@ class SpeakerMessage
 
   # @param [Symbol] template
   # @param [Member, nil] member the recipient; without one there is no phone number or email to send to
+  # @param [Boolean] include_parents false to write as if a child or youth had no parents on record
   def initialize(template:, member: nil, meeting_date: nil, purpose: nil, sender: nil, speaker_name: nil, topic: nil,
-                 unit: nil)
+                 unit: nil, include_parents: true)
     @template = template.to_sym
 
     raise ArgumentError, "Unknown template: #{template}" unless @template.in?(TEMPLATES)
@@ -74,6 +75,7 @@ class SpeakerMessage
     @speaker_name = speaker_name
     @topic = topic
     @unit = unit
+    @include_parents = include_parents
   end
 
   attr_reader :member, :template
@@ -183,7 +185,7 @@ class SpeakerMessage
 
   private
 
-  attr_reader :meeting_date, :purpose, :sender, :speaker_name, :topic, :unit
+  attr_reader :include_parents, :meeting_date, :purpose, :sender, :speaker_name, :topic, :unit
 
   # @param [Symbol] medium
   # @return [String]
@@ -273,7 +275,7 @@ class SpeakerMessage
 
   # @return [Array<Member>]
   def parents
-    @parents ||= member&.parents.to_a
+    @parents ||= include_parents ? member&.parents.to_a : []
   end
 
   # @param [String] text

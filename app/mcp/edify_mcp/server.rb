@@ -25,6 +25,7 @@ module EdifyMcp
       Tools::GetSetupStatus,
       Tools::PlanMeetings,
       Tools::ListPausedMembers,
+      Tools::DraftSpeakerMessage,
     ].freeze
 
     # Tools for site admins (User#admin?) only. Other users neither see them in tools/list nor can call them: a call

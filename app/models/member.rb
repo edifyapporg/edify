@@ -68,6 +68,8 @@ class Member < ApplicationRecord
            .order("members.id, meetings.date desc"), :members)
   }
 
+  # Members with exactly this name, ignoring case.
+  scope :named, ->(name) { where("lower(members.name) = ?", name.downcase) }
   # Members whose speaking invitations are paused now, matching #paused? but filtered in SQL.
   scope :paused, -> { where(arel_table[:paused_until].gt(Date.current)) }
 
