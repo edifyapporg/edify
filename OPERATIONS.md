@@ -4,11 +4,13 @@ Internal operations notes for running edify in production — a runbook for whoe
 infrastructure, **not** end-user documentation.
 
 edify is a single Rails app hosted on a DigitalOcean droplet managed by Hatchbox, fronted by Cloudflare.
-Unlike a load-balanced setup, it runs as **one web process** (Puma) on one app server, and background jobs
-run **inside** that Puma process via Solid Queue — so the web process is effectively the whole app.
+Unlike a load-balanced setup, it runs on one app server, as **two processes**: a web process (Puma) and a
+worker that runs the background jobs with Solid Queue (see "Background jobs run in a dedicated worker process"
+below).
 
 ```
-Cloudflare  ->  app server (Caddy)  ->  Puma   (Solid Queue runs inside Puma)
+Cloudflare  ->  app server (Caddy)  ->  Puma
+                                        Solid Queue worker   (a separate process on the same server)
 ```
 
 The app server is **shared with another Hatchbox app**, so anything that regenerates that server's Caddy
