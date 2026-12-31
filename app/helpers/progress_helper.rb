@@ -46,10 +46,4 @@ module ProgressHelper
     tag.span(glyphs, role: "img", aria: { label: label },
                      class: "position-relative d-inline-flex flex-shrink-0 fs-6 lh-1")
   end
-
-  private
-
-  def bootstrap_icon(name, classes)
-    tag.i(class: "bi bi-#{name} #{classes}", aria: { hidden: true })
-  end
 end

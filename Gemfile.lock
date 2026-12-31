@@ -175,9 +175,6 @@ GEM
     ffi (1.17.4-x86_64-darwin)
     ffi (1.17.4-x86_64-linux-gnu)
     ffi (1.17.4-x86_64-linux-musl)
-    font_awesome5_rails (1.5.0)
-      nokogiri (>= 1.11.3)
-      railties (>= 4.2)
     foreman (0.90.0)
       thor (~> 1.4)
     friendly_id (5.7.0)
@@ -524,7 +521,6 @@ DEPENDENCIES
   devise-two-factor (~> 6.4)
   doorkeeper (~> 5.9)
   ffaker
-  font_awesome5_rails
   foreman
   friendly_id
   image_processing (~> 2.0)

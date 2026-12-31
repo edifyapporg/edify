@@ -14,7 +14,8 @@ module ProgressMonitorablesHelper
 
     content_tag(:div) do
       label = " #{progress_monitorable.status.titleize}"
-      icon = fa_icon("circle", style: "color:#{status_colors[progress_monitorable.status]}", size: "xs")
+      color = status_colors[progress_monitorable.status]
+      icon = bootstrap_icon("circle-fill", style: "color:#{color}; font-size: 0.75em")
       icon + label
     end
   end

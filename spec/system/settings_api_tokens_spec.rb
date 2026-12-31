@@ -35,6 +35,17 @@ describe "Manage personal API tokens" do
       within("#api_tokens") { expect(page).to have_text("Revoked").and have_no_button("Revoke") }
       expect(::ApiToken.authenticate(plaintext)).to be_nil
     end
+
+    it "shows a check on the copy button for a moment after copying" do
+      visit settings_api_tokens_path
+      page.execute_script("navigator.clipboard.writeText = () => Promise.resolve()")
+
+      within(first("[data-controller=clipboard]", visible: :all)) do
+        find("button", visible: :all).execute_script("this.click()")
+        expect(page).to have_css("i.bi-clipboard-check", visible: :all)
+        expect(page).to have_css("i.bi-clipboard", visible: :all).and have_no_css("i.bi-clipboard-check", visible: :all)
+      end
+    end
   end
 
   context "when the user is not assigned to a unit" do

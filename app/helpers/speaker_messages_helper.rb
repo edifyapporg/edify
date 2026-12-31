@@ -26,7 +26,7 @@ module SpeakerMessagesHelper
 
     return unless message.email_available?
 
-    link_to fa_icon("paper-plane"), message.mailto_url,
+    link_to bootstrap_icon("send"), message.mailto_url,
             class: ["btn btn-sm btn-outline-secondary", options[:class]].compact,
             title: "Email #{message.spoken_name} a reminder",
             data: { turbo: false, "bs-toggle" => "tooltip" }
@@ -49,8 +49,8 @@ module SpeakerMessagesHelper
 
     return if items.empty?
 
-    text = options.key?(:text) ? options.delete(:text) : " Message"
-    title = text.present? ? fa_icon("paper-plane", text: text) : fa_icon("paper-plane")
+    text = options.key?(:text) ? options.delete(:text) : "Message"
+    title = text.present? ? bootstrap_icon("send", text: text) : bootstrap_icon("send")
 
     build_dropdown_menu(title, items, options)
   end
@@ -117,7 +117,7 @@ module SpeakerMessagesHelper
   # @param [SpeakerMessage] message the invitation for the Sunday the picker starts on
   # @return [String]
   def speaker_invitation_link(message)
-    link_to fa_icon("paper-plane", text: " Text invitation"), message.sms_url,
+    link_to bootstrap_icon("send", text: "Text invitation"), message.sms_url,
             class: "btn btn-sm btn-outline-secondary text-nowrap",
             data: { turbo: false, speaker_invitation_target: "link" }
   end

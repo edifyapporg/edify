@@ -21,10 +21,10 @@
           <div class="col-12 col-md-3 text-md-end">
             <br/>
             <%= button_tag type: "submit", class: "btn btn-outline-primary" do %>
-              <%= fa_icon("check-circle") %>
+              <%= bootstrap_icon("check-circle") %>
             <% end %>
 
-            <%= link_to fa_icon("times-circle"), user, class: "btn btn-outline-secondary", data: { "escape-cancel-target" => "link" } %>
+            <%= link_to bootstrap_icon("x-circle"), user, class: "btn btn-outline-secondary", data: { "escape-cancel-target" => "link" } %>
           </div>
         </div>
       <% end %>

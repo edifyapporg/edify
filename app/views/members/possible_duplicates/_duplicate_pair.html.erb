@@ -8,7 +8,7 @@
             <div class="col-12 col-md-6 mb-3 mb-md-0">
               <div class="d-flex align-items-center mb-1">
                 <span class="badge bg-<%= color %> me-2"><%= label %></span>
-                <%= link_to fa_icon("person"), member_path(member), target: "_top", title: "Visit member page", data: { "bs-toggle" => "tooltip" } %>
+                <%= link_to bootstrap_icon("person"), member_path(member), target: "_top", title: "Visit member page", data: { "bs-toggle" => "tooltip" } %>
                 <strong class="ms-1"><%= member.name %></strong>
               </div>
               <h6>
@@ -32,7 +32,7 @@
         <%= button_to "Not a duplicate",
               dismiss_members_possible_duplicates_path(member_a_id: pair.keep.id, member_b_id: pair.remove.id),
               method: :post, class: "btn btn-outline-secondary btn-sm" %>
-        <%= button_to fa_icon("code-merge", text: " Merge"),
+        <%= button_to bootstrap_icon("union", text: "Merge"),
               merge_members_possible_duplicates_path(keep_id: pair.keep.id, remove_id: pair.remove.id),
               method: :put, class: "btn btn-primary btn-sm",
               form: { data: { turbo_confirm: "Merge #{pair.remove.name} into #{pair.keep.name}? This deletes the removed record and moves its talks and notes onto the kept record." } } %>

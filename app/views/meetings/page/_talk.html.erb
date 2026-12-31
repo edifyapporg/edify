@@ -13,7 +13,7 @@
       <div class="col-md-5 col-lg-6 col-xl-5">
         <div class="fw-medium fs-value">
           <% if current_user.access_to_lcr? && talk.member_id? %>
-            <%= link_to fa_icon("person"), member_path(talk.member_id), target: "_top",
+            <%= link_to bootstrap_icon("person"), member_path(talk.member_id), target: "_top",
                         data: { "bs-toggle" => "tooltip" }, title: "Visit member page" %>
           <% end %>
           <%= talk.speaker_name %>
@@ -31,7 +31,7 @@
     <%# A speaker without an email address has a blank the button's size, so the topics line up from talk to talk. %>
     <% if current_user.access_to_lcr? && talk.meeting.not_yet_occurred? %>
       <%= speaker_reminder_link(talk, class: "flex-shrink-0") ||
-          tag.span(fa_icon("paper-plane"), class: "btn btn-sm flex-shrink-0 invisible", aria: { hidden: true }) %>
+          tag.span(bootstrap_icon("send"), class: "btn btn-sm flex-shrink-0 invisible", aria: { hidden: true }) %>
     <% end %>
     <% if policy(talk).update? || policy(talk).destroy? %>
       <div class="dropdown">

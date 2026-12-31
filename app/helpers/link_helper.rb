@@ -27,7 +27,7 @@ module LinkHelper
               title: "Delete #{resource_name}",
               data: { "bs-toggle" => "tooltip" },
               form: { class: "d-inline", data: form_data } do
-      fa_icon("trash")
+      bootstrap_icon("trash")
     end
   end
 
@@ -48,7 +48,7 @@ module LinkHelper
         "bs-toggle" => "tooltip",
       },
     }
-    link_to fa_icon("pencil-alt"), url, default_options.merge(options)
+    link_to bootstrap_icon("pencil"), url, default_options.merge(options)
   end
 
   # The member card sits in a Turbo frame. Deleting from the member's own page redirects to the members list, which has

@@ -83,7 +83,7 @@
         <% @member.talks.sort_by_meeting_date_desc.each do |talk| %>
           <tr>
             <td>
-              <%= link_to fa_icon("calendar-alt"), meeting_path(talk.meeting), data: { "bs-toggle" => "tooltip" }, title: "Visit meeting page" %>&nbsp
+              <%= link_to bootstrap_icon("calendar3"), meeting_path(talk.meeting), data: { "bs-toggle" => "tooltip" }, title: "Visit meeting page" %>&nbsp
               <%= l(talk.date, format: :rfc822) %></td>
             <td><%= talk.purpose %></td>
             <td><%= talk.topic_truncated %></td>
