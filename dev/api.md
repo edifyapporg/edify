@@ -217,6 +217,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `rename_speaker` (write) | no endpoint yet | bishopric, clerk |
 | `get_setup_status` | no endpoint yet | bishopric, clerk |
 | `plan_meetings` (write) | no endpoint yet | bishopric, clerk, music |
+| `list_paused_members` | no endpoint yet | bishopric, clerk |
 | `list_announcements` | no endpoint yet | site admin only (listed only for admins) |
 | `add_announcement` (write) | no endpoint yet | site admin only (listed only for admins) |
 | `update_announcement` (write) | no endpoint yet | site admin only (listed only for admins) |
