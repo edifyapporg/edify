@@ -17,8 +17,9 @@ The app server is **shared with another Hatchbox app**, so anything that regener
 config — a deploy, or a Hatchbox "Update configuration" — affects both apps at once (see "Shared app
 droplet" below).
 
-Hostnames, IPs, and ports are written as placeholders (`<app-host>`, `<port>`, `<site>`) — this file is in
-a public repository. Keep it that way.
+Server hostnames, IPs, and ports are written as placeholders (`<app-host>`, `<port>`) — this file is in a
+public repository. Keep it that way. The site's own address is public, so it can be named; `<site>` stands for
+it in commands.
 
 ---
 
@@ -105,8 +106,8 @@ Because the worker is independent of the web process:
 
 ## Uptime check
 
-DigitalOcean Uptime requests `https://<site>/up` from four regions and emails an alert when the site is down from all
-of them for 2 minutes, then another when it recovers. Manage the check, and who gets the alerts, in the DigitalOcean
+DigitalOcean Uptime requests `https://www.edifyapp.org/up` from four regions and emails an alert when the site is down
+from all of them for 2 minutes, then another when it recovers. Manage the check, and who gets the alerts, in the DigitalOcean
 account, under Uptime. The check uses the `www` address, because the bare domain only redirects and anything but a
 2xx answer counts as down.
 
