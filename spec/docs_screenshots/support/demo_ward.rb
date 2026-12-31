@@ -138,6 +138,7 @@ class DemoWard
     record.update_columns(created_at: changed, updated_at: changed)
     record.talks.update_all(created_at: changed, updated_at: changed)
     record.songs.update_all(created_at: changed, updated_at: changed)
+    record.versions.update_all(created_at: changed)
     meetings[weeks_from_now] = record
   end
 

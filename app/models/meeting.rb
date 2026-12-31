@@ -175,6 +175,17 @@ class Meeting < ApplicationRecord
     Progress.counted(CONTRIBUTOR_TITLES.keys.count { self[it].present? }, CONTRIBUTOR_TITLES.size)
   end
 
+  # When each contributor changed, for those who changed in the last minute, so the meeting's page can flash them. Talks
+  # and songs have their own updated_at; contributors are the meeting's columns, so their times come from its history.
+  # @return [Hash{Symbol => ActiveSupport::TimeWithZone}] by contributor attribute, such as :presider_name
+  def contributors_changed_at
+    recent = versions.where(created_at: 1.minute.ago..).order(:id)
+    recent.each_with_object({}) do |version, times|
+      changed = CONTRIBUTOR_TITLES.keys & version.object_changes.to_h.keys.map(&:to_sym)
+      changed.each { times[it] = version.created_at }
+    end
+  end
+
   # The unit's meeting just before this one by date, or nil when this is its first.
   # @return [Meeting, nil]
   def previous_meeting
