@@ -120,7 +120,7 @@ Write endpoints and MCP write tools (#324) all work the same way:
   id), never member data beyond the names in the request.
 - **Changes to meetings, talks and songs are kept.** PaperTrail records each in the `versions` table: the old and new
   values, the user, `via` (`web`, `api` or `mcp`) and `client` (the token or OAuth client, as in the log line).
-  `Unit#history` finds a ward's. `HistorySweepJob` deletes it after three years. No endpoint or tool returns it. The API
+  `Unit#history` finds a ward's. `HistorySweepJob` deletes it after three years. `list_changes` returns it. The API
   and MCP set these for every write; an MCP tool that changes meetings, talks or songs without `Tool.write` must wrap the
   change in `recording_changes`. Bulk updates that skip callbacks, such as linking talks to a member, aren't recorded.
 - **What each log line carries.** A `[write]` line has the user, the client, the action and the record's id. An `[mcp]`
@@ -148,8 +148,9 @@ so both front ends always agree.
   `young_adults_18_24`, `young_adults_25_29`, or a decade from `30s` up), a pause on speaking invitations, and speaking
   and music history are allowed. A band narrows an adult's age to a decade, which leaders already know of their own
   ward, and no further (#519). The user fields are a meeting's `scheduler`, the leader responsible for finding its
-  speakers, and a member's `paused_by`, the leader who paused the member's invitations: each a name or `null`, never
-  an id or record. Site admins' tools that answer across wards may return much less (see "Admin tools").
+  speakers, a member's `paused_by`, the leader who paused the member's invitations, and a change's `changed_by`, the
+  leader who made it: each a name or `null`, never an id or record. Site admins' tools that answer across wards may
+  return much less (see "Admin tools").
 - The specs in `spec/serializers/` pin each serializer's exact output. Adding a field means changing its
   spec too, deliberately.
 
@@ -220,6 +221,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `plan_meetings` (write) | no endpoint yet | bishopric, clerk, music |
 | `list_paused_members` | no endpoint yet | bishopric, clerk |
 | `draft_speaker_message` | no endpoint yet | bishopric, clerk |
+| `list_changes` | no endpoint yet | bishopric, clerk |
 | `list_announcements` | no endpoint yet | site admin only (listed only for admins) |
 | `add_announcement` (write) | no endpoint yet | site admin only (listed only for admins) |
 | `update_announcement` (write) | no endpoint yet | site admin only (listed only for admins) |
@@ -239,6 +241,10 @@ with `null`, as the API does. `remove_talk`, `set_songs`, `delete_meeting` and
 `text` and `email`, and sends nothing. The website's version names a youth's or child's parents and depends on who has
 a phone number or email. The tool's passes `include_parents: false`, so it reveals neither who is in a household nor
 whose contact details Edify has.
+
+`list_changes` (`Meetings::Changes`, `HistoryPolicy#index?`, `ChangeSerializer`) reads the ward's history. It shows only
+the details leaders see, never ids, and joins the saves that one action makes. It names a connected app, but not an API
+token, whose name its owner wrote privately.
 
 **Admin tools.** `EdifyMcp::Server::ADMIN_TOOLS` are for site admins (`User#admin?`), who still need a unit to use
 `/mcp` at all. The server's `tools_list_handler` (`EdifyMcp::Server.tools_for`) adds them to `tools/list` only for an
