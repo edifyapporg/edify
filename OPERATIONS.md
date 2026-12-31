@@ -4,19 +4,22 @@ Internal operations notes for running edify in production — a runbook for whoe
 infrastructure, **not** end-user documentation.
 
 edify is a single Rails app hosted on a DigitalOcean droplet managed by Hatchbox, fronted by Cloudflare.
-Unlike a load-balanced setup, it runs as **one web process** (Puma) on one app server, and background jobs
-run **inside** that Puma process via Solid Queue — so the web process is effectively the whole app.
+Unlike a load-balanced setup, it runs on one app server, as **two processes**: a web process (Puma) and a
+worker that runs the background jobs with Solid Queue (see "Background jobs run in a dedicated worker process"
+below).
 
 ```
-Cloudflare  ->  app server (Caddy)  ->  Puma   (Solid Queue runs inside Puma)
+Cloudflare  ->  app server (Caddy)  ->  Puma
+                                        Solid Queue worker   (a separate process on the same server)
 ```
 
 The app server is **shared with another Hatchbox app**, so anything that regenerates that server's Caddy
 config — a deploy, or a Hatchbox "Update configuration" — affects both apps at once (see "Shared app
 droplet" below).
 
-Hostnames, IPs, and ports are written as placeholders (`<app-host>`, `<port>`, `<site>`) — this file is in
-a public repository. Keep it that way.
+Server hostnames, IPs, and ports are written as placeholders (`<app-host>`, `<port>`) — this file is in a
+public repository. Keep it that way. The site's own address is public, so it can be named; `<site>` stands for
+it in commands.
 
 ---
 
@@ -98,6 +101,26 @@ Because the worker is independent of the web process:
 - A web restart/redeploy does **not** stop job processing, and a worker restart doesn't affect serving.
 - Check it like any other unit: `systemctl --user status edify-worker` and
   `journalctl --user -u edify-worker -f`.
+
+---
+
+## Uptime check
+
+DigitalOcean Uptime requests `https://www.edifyapp.org/up` from four regions and emails an alert when the site is down
+from all of them for 2 minutes, then another when it recovers. Manage the check, and who gets the alerts, in the DigitalOcean
+account, under Uptime. The check uses the `www` address, because the bare domain only redirects and anything but a
+2xx answer counts as down.
+
+When an alert arrives, start with "Web app on Hatchbox" above. A short one during Hatchbox's weekly maintenance window
+may only be the server rebooting.
+
+The check doesn't catch:
+
+- **A database outage.** `/up` shows only that the app has booted.
+- **Stopped background jobs or email.** The worker is a separate process. A site admin can check both with the
+  `get_system_status` MCP tool.
+- **The server's own certificate nearing expiry.** Outside requests see Cloudflare's certificate, not Caddy's.
+- **A DigitalOcean outage, reliably.** The app and the check are both hosted there.
 
 ---
 
