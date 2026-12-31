@@ -64,7 +64,7 @@ module Members
     # @return [Array(Member, nil), Array(nil, ApiWrite::Result)]
     def find_member
       name = member_name.squish
-      matches = user.unit.visible_members_for(user).where("lower(name) = ?", name.downcase).limit(2).to_a
+      matches = user.unit.visible_members_for(user).named(name).limit(2).to_a
       return [matches.first, nil] if matches.one?
 
       if matches.empty?

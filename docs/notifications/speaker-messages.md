@@ -35,6 +35,10 @@ A talk only offers messages when it's [linked to a member](../../members/speakin
 phone number and email come from. If a choice is missing, the member probably has no phone number or email on record.
 Your next [import](../../getting-started/importing-members/) brings in any that have been added to LCR.
 
+- **From a connected app:** ask an [assistant you've connected](../../connected-apps/connecting-an-app/) to write one,
+  as in "Write the invitation for Sister Doe." It gives you the wording to copy and send, without anyone's phone number
+  or email. For a youth or child, it doesn't name the parents, so add them yourself.
+
 ## Who the message goes to
 
 Edify words each message for the speaker's age, and decides who should get it:

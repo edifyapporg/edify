@@ -219,6 +219,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `get_setup_status` | no endpoint yet | bishopric, clerk |
 | `plan_meetings` (write) | no endpoint yet | bishopric, clerk, music |
 | `list_paused_members` | no endpoint yet | bishopric, clerk |
+| `draft_speaker_message` | no endpoint yet | bishopric, clerk |
 | `list_announcements` | no endpoint yet | site admin only (listed only for admins) |
 | `add_announcement` (write) | no endpoint yet | site admin only (listed only for admins) |
 | `update_announcement` (write) | no endpoint yet | site admin only (listed only for admins) |
@@ -233,6 +234,11 @@ Write tools share `EdifyMcp::Tool.write`, which logs the call, checks the write 
 before running the write. `update_talk` empties a topic or purpose with `""`, while `set_songs` removes a type's songs
 with `null`, as the API does. `remove_talk`, `set_songs`, `delete_meeting` and
 `delete_announcement`, which can delete, are annotated as destructive so clients can ask before calling them.
+
+`draft_speaker_message` (`Members::MessageDraft`, `SpeakerPolicy#message?`) answers with `SpeakerMessage`'s wording as
+`text` and `email`, and sends nothing. The website's version names a youth's or child's parents and depends on who has
+a phone number or email. The tool's passes `include_parents: false`, so it reveals neither who is in a household nor
+whose contact details Edify has.
 
 **Admin tools.** `EdifyMcp::Server::ADMIN_TOOLS` are for site admins (`User#admin?`), who still need a unit to use
 `/mcp` at all. The server's `tools_list_handler` (`EdifyMcp::Server.tools_for`) adds them to `tools/list` only for an
