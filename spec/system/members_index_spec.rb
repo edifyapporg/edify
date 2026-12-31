@@ -85,6 +85,15 @@ describe "Visit the members index" do
       expect(page).to have_no_selector("#member_#{moved_member.id}")
     end
 
+    it "shows a member just added by hand, with no Moved badge" do
+      added = unit.members.create!(name: "Newcomer, Nora", gender: :female, birth_year: 1990)
+
+      visit members_path
+
+      expect(page).to have_selector("#member_#{added.id}")
+      within("#member_#{added.id}") { expect(page).to have_no_content("Moved") }
+    end
+
     it "restores moved members when the checkbox is unchecked" do
       visit members_path
       expect(page).to have_no_selector("#member_#{moved_member.id}")

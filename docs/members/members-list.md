@@ -23,8 +23,8 @@ Choose the person icon beside a name to open the [member's page](../member-page/
 
 - **New**: the member joined the ward in the last year and hasn't spoken yet. Members who were there for your first
   import never show as new, since Edify can't tell how long they've been in the ward.
-- **Moved**: the member wasn't in your most recent import, so they may have moved out. Moved members keep their
-  speaking history.
+- **Moved**: the member wasn't in your most recent import, so they may have moved out. Someone you've added by hand
+  since that import isn't marked. Moved members keep their speaking history.
 
 ## Finding members
 

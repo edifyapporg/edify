@@ -29,6 +29,9 @@ class Member < ApplicationRecord
   }.freeze
   # From 30 on, each decade is a band named for it, such as "30s" or "70s".
   DECADE_BAND = /\A([3-9]|[1-9]\d+)0s\z/
+  # Only an import sets synced_on, so a member added by hand counts as in the ward from the day of being added,
+  # until an import leaves that member out.
+  LAST_KNOWN_IN_UNIT_ON_SQL = "COALESCE(members.synced_on, members.created_at::date)".freeze
   # Limits on a name search, shared by the API and the MCP tools.
   SEARCH_QUERY_LENGTH = (2..100)
   SEARCH_DEFAULT_LIMIT = 25
@@ -61,7 +64,9 @@ class Member < ApplicationRecord
   scope :alphabetized, -> { order(:name) }
   # Members whose name contains every word of the query (see ApplicationRecord.matching_every_word).
   scope :matching_name, ->(query) { matching_every_word(:name, query) }
-  scope :synced_since, ->(date) { where(synced_on: date..) }
+  # Members last known to be in the ward on or after a date, matching #last_known_in_unit_on but filtered in SQL.
+  # @param date [Date] usually the date of the unit's latest individuals import, which leaves out those who have moved
+  scope :current_since, ->(date) { where("#{LAST_KNOWN_IN_UNIT_ON_SQL} >= ?", date) }
   scope :with_last_talk_date, lambda {
     from(left_joins(talks: :meeting)
            .select("distinct on (members.id) members.*, meetings.date as last_talk_date")
@@ -139,8 +144,9 @@ class Member < ApplicationRecord
   end
 
   # The one member a household directory entry or a talk of this name should link to, or nil when guessing would be
-  # unsafe. When one of the namesakes is in the latest individuals import and the rest have moved out, the name means
-  # that one: the household directory lists only the people in the ward now, and a talk is most likely to be theirs.
+  # unsafe. When one of the namesakes is in the ward as of the latest individuals import and the rest have moved out,
+  # the name means that one: the household directory lists only the people in the ward now, and a talk is most likely to
+  # be theirs.
   # Two current namesakes stay unlinked: attaching a household or a talk to the wrong person is worse than leaving it
   # unattached.
   # @param namesakes [Enumerable<Member>] the unit's members of one name
@@ -151,7 +157,7 @@ class Member < ApplicationRecord
     return namesakes.first if namesakes.one?
     return if last_synced_on.nil?
 
-    current = namesakes.select { |member| member.synced_on.present? && member.synced_on >= last_synced_on }
+    current = namesakes.select { |member| member.last_known_in_unit_on >= last_synced_on }
     current.first if current.one?
   end
 
@@ -213,11 +219,17 @@ class Member < ApplicationRecord
     time_in_unit.present? && time_in_unit < 1.year
   end
 
+  # The last import that included the member or, for one added by hand and never imported, the day the record was made.
+  # @return [Date]
+  def last_known_in_unit_on
+    synced_on || created_at&.to_date || Date.current
+  end
+
   # @return [Boolean]
   def not_in_most_recent_sync?
     return false if unit.last_synced_on.blank? # a unit that has never imported has nothing to be missing from
 
-    synced_on.nil? || (synced_on < unit.last_synced_on)
+    last_known_in_unit_on < unit.last_synced_on
   end
 
   # @return [Boolean]

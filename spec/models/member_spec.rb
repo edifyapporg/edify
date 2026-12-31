@@ -195,10 +195,22 @@ describe ::Member do
       it { expect(result).to eq(true) }
     end
 
-    context "when the member was never synced" do
-      before { member.update(synced_on: nil) }
+    context "when the member was added by hand before the most recent unit sync" do
+      before { member.update(synced_on: nil, created_at: member.unit.last_synced_on - 1) }
 
       it { expect(result).to eq(true) }
+    end
+
+    context "when the member was added by hand on the day of the most recent unit sync" do
+      before { member.update(synced_on: nil, created_at: member.unit.last_synced_on) }
+
+      it { expect(result).to eq(false) }
+    end
+
+    context "when the member was added by hand since the most recent unit sync" do
+      before { member.update(synced_on: nil, created_at: member.unit.last_synced_on + 1) }
+
+      it { expect(result).to eq(false) }
     end
 
     context "when the unit has never been imported" do
@@ -211,18 +223,27 @@ describe ::Member do
     end
   end
 
-  describe ".synced_since" do
-    subject(:filtered) { unit.members.synced_since(unit.last_synced_on) }
+  describe ".current_since" do
+    subject(:filtered) { unit.members.current_since(unit.last_synced_on) }
 
     let(:unit) { units(:sunny_hills) }
     let(:current_member) { members(:bartell_randal) } # synced_on == unit.last_synced_on
     let(:moved_member) { members(:hill_waylon) } # synced_on before unit.last_synced_on
-    let(:never_synced_member) { members(:user_unassigned) } # synced_on is nil
+    let(:hand_added_member) { members(:user_unassigned) } # synced_on is nil
 
-    it "keeps only members synced in the most recent import" do
-      expect(filtered).to include(current_member)
-      expect(filtered).not_to include(moved_member, never_synced_member)
-      expect(filtered.none?(&:not_in_most_recent_sync?)).to be(true)
+    it "keeps only members in the most recent import or added by hand since, as #not_in_most_recent_sync? has it" do
+      hand_added_member.update!(created_at: unit.last_synced_on)
+
+      expect(filtered).to include(current_member, hand_added_member)
+      expect(filtered).not_to include(moved_member)
+      expect(filtered).to match_array(unit.members.reject(&:not_in_most_recent_sync?))
+    end
+
+    it "drops a member added by hand whom a later import didn't include" do
+      hand_added_member.update!(created_at: unit.last_synced_on - 1)
+
+      expect(filtered).not_to include(hand_added_member)
+      expect(filtered).to match_array(unit.members.reject(&:not_in_most_recent_sync?))
     end
   end
 

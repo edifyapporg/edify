@@ -15,7 +15,7 @@ RSpec.describe Units::Overview do
 
     expect(row_for(sunny_hills)).to have_attributes(
       users_by_role: { "bishopric" => 1, "clerk" => 1, "music" => 1, "program" => 1, "no_role" => 0 },
-      member_count: sunny_hills.members.synced_since(sunny_hills.last_synced_on).count,
+      member_count: sunny_hills.members.current_since(sunny_hills.last_synced_on).count,
       last_imported_on: Date.new(2022, 5, 21),
       future_meeting_count: sunny_hills.meetings.future.count,
       flags: []
@@ -33,6 +33,16 @@ RSpec.describe Units::Overview do
     expect { sunny_hills.members.create!(name: "Zz, Current", synced_on: sunny_hills.last_synced_on, **attributes) }
       .to change { described_class.new.call.find { it.name == sunny_hills.name }.member_count }.by(1)
     expect(row_for(sunny_hills).member_count).to be < sunny_hills.members.count
+  end
+
+  it "counts a member added by hand until an import leaves that member out" do
+    attributes = { gender: :male, birth_year: 1970, synced_on: nil }
+    count = -> { described_class.new.call.find { it.name == sunny_hills.name }.member_count }
+
+    expect { sunny_hills.members.create!(name: "Zz, Added", **attributes) }.to change(&count).by(1)
+    expect do
+      sunny_hills.members.create!(name: "Zz, Left", created_at: sunny_hills.last_synced_on - 1, **attributes)
+    end.not_to change(&count)
   end
 
   it "raises every flag for an empty ward" do
