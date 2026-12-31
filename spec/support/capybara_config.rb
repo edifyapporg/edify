@@ -5,8 +5,8 @@ require "capybara/cuprite"
 Capybara.default_max_wait_time = 5
 
 # Chrome can reach only the app itself. Each example starts with an empty browser cache, so without this nearly every
-# page load would wait for icons and avatars from other sites, and the specs would need those sites to be up. The help
-# site's screenshots do load them, since they show the icons.
+# page load would wait for files from other sites, such as avatars, and the specs would need those sites to be up. The
+# help site's screenshots do load them, since they show the pages as leaders see them.
 OUTSIDE_HOSTS_BLOCKED = { "host-resolver-rules": "MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost" }.freeze
 
 # Cuprite drives Chrome over the DevTools protocol, without a WebDriver server. Each example gets a fresh browser
