@@ -35,3 +35,7 @@ production:
     class: "ImportTextSweepJob"
     queue: default
     schedule: at 4am every day
+  history_sweep:
+    class: "HistorySweepJob"
+    queue: default
+    schedule: at 4am every day

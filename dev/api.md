@@ -120,8 +120,9 @@ Write endpoints and MCP write tools (#324) all work the same way:
   id), never member data beyond the names in the request.
 - **Changes to meetings are kept.** PaperTrail records each change to a meeting's own details, but not to its talks or
   songs, in the `versions` table: the old and new values, the user, `via` (`web`, `api` or `mcp`) and `client` (the token
-  or OAuth client, as in the log line). No endpoint or tool returns it. The API and MCP set these for every write;
-  an MCP tool that changes meetings without `Tool.write` must wrap the change in `recording_changes`.
+  or OAuth client, as in the log line). `HistorySweepJob` deletes it after three years. No endpoint or tool returns it.
+  The API and MCP set these for every write; an MCP tool that changes meetings without `Tool.write` must wrap the change
+  in `recording_changes`.
 - **What each log line carries.** A `[write]` line has the user, the client, the action and the record's id. An `[mcp]`
   line has the tool, the user, the client and the tool's arguments (`import_meetings` logs only its dates, and
   `get_email_status` leaves out the address). Rails' own "Parameters:" line for `/mcp` shows the JSON-RPC method and
