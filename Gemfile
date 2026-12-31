@@ -41,7 +41,6 @@ gem "rest-client"
 # as on CI, while Bundler requiring it would fail the boot there.
 gem "ruby-vips", "~> 2.0", require: false
 gem "scout_apm"
-gem "scout_apm_logging"
 gem "solid_cable"
 gem "solid_queue"
 gem "strip_attributes"
