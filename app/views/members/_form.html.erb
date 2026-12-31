@@ -46,13 +46,13 @@
           <div class="col-12 col-md-2 text-md-end">
             <br/>
             <%= button_tag type: "submit", class: "btn btn-outline-primary" do %>
-              <%= fa_icon("check-circle") %>
+              <%= bootstrap_icon("check-circle") %>
             <% end %>
 
             <% if member.persisted? %>
-              <%= link_to fa_icon("times-circle"), member, class: "btn btn-outline-secondary", data: { "escape-cancel-target" => "link" } %>
+              <%= link_to bootstrap_icon("x-circle"), member, class: "btn btn-outline-secondary", data: { "escape-cancel-target" => "link" } %>
             <% else %>
-              <%= link_to fa_icon("times-circle"), members_path, target: "_top", class: "btn btn-outline-secondary", data: { "escape-cancel-target" => "link" } %>
+              <%= link_to bootstrap_icon("x-circle"), members_path, target: "_top", class: "btn btn-outline-secondary", data: { "escape-cancel-target" => "link" } %>
             <% end %>
           </div>
         </div>

@@ -14,14 +14,14 @@ export default class extends Controller {
 
         button.classList.add("btn-primary")
         button.classList.remove("btn-outline-primary")
-        icon.classList.add("fa-clipboard-check")
-        icon.classList.remove("fa-clipboard")
+        icon.classList.add("bi-clipboard-check")
+        icon.classList.remove("bi-clipboard")
 
         setTimeout(() => {
             button.classList.remove("btn-primary")
             button.classList.add("btn-outline-primary")
-            icon.classList.remove("fa-clipboard-check")
-            icon.classList.add("fa-clipboard")
+            icon.classList.remove("bi-clipboard-check")
+            icon.classList.add("bi-clipboard")
         }, 600)
     }
 }

@@ -63,7 +63,7 @@ RSpec.describe "Navbar active state highlighting", type: :system do
 
       within("nav.navbar") do
         # The notifications link contains an icon, so we check for the active class
-        expect(page).to have_css("a.nav-link.active i.fa-bell")
+        expect(page).to have_css("a.nav-link.active i.bi-bell")
       end
     end
   end

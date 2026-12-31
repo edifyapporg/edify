@@ -26,7 +26,7 @@
         <%= f.search_field :name_i_cont, placeholder: "Find someone", autofocus: true, data: { action: "input->form-search-submit#search" }, class: "form-control" %>
         <span class="input-group-append">
         <%= button_tag(type: :submit, class: 'btn btn-primary') do %>
-            <i class='fas fa-search'></i>
+            <%= bootstrap_icon("search") %>
         <% end %>
       </span>
       </div>
@@ -40,7 +40,7 @@
   <div class="d-flex justify-content-center">
     <div class="my-2 w-100" style="max-width: 700px;">
       <%= turbo_frame_tag :new_member do %>
-        <%= link_to fa_icon("plus", text: " Add"), new_member_path, data: { turbo_frame: "new_member" }, class: "btn btn-primary btn-sm" %>
+        <%= link_to bootstrap_icon("plus-lg", text: "Add"), new_member_path, data: { turbo_frame: "new_member" }, class: "btn btn-primary btn-sm" %>
       <% end %>
     </div>
   </div>
