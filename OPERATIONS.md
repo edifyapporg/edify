@@ -101,6 +101,26 @@ Because the worker is independent of the web process:
 
 ---
 
+## Uptime check
+
+DigitalOcean Uptime requests `https://<site>/up` from four regions and emails an alert when the site is down from all
+of them for 2 minutes, then another when it recovers. Manage the check, and who gets the alerts, in the DigitalOcean
+account, under Uptime. The check uses the `www` address, because the bare domain only redirects and anything but a
+2xx answer counts as down.
+
+When an alert arrives, start with "Web app on Hatchbox" above. A short one during Hatchbox's weekly maintenance window
+may only be the server rebooting.
+
+The check doesn't catch:
+
+- **A database outage.** `/up` shows only that the app has booted.
+- **Stopped background jobs or email.** The worker is a separate process. A site admin can check both with the
+  `get_system_status` MCP tool.
+- **The server's own certificate nearing expiry.** Outside requests see Cloudflare's certificate, not Caddy's.
+- **A DigitalOcean outage, reliably.** The app and the check are both hosted there.
+
+---
+
 ## Support email address
 
 Set `SUPPORT_EMAIL_ADDRESS` in the app's environment to a mailbox someone reads. When a user's email address is
