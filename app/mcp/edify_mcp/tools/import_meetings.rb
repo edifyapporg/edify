@@ -84,8 +84,10 @@ module EdifyMcp
           error = role_error(user, meetings)
           return respond_with_error(error) if error
 
-          result = ::Meetings::Import.call(user: user, meetings: meetings, dry_run: dry_run, via: "mcp",
-                                           client: server_context.auth_info.client_id)
+          result = recording_changes(server_context) do
+            ::Meetings::Import.call(user: user, meetings: meetings, dry_run: dry_run, via: "mcp",
+                                    client: server_context.auth_info.client_id)
+          end
           result.refused? ? respond_with_error(result.error) : respond_with(result.body)
         end
 

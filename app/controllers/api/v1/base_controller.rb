@@ -17,7 +17,9 @@ module Api
       # invalid_request.
       class InvalidRequest < ::StandardError; end
 
-      before_action :authenticate_api_token!
+      # The change history's details come from the token, so they are set after it is read. Naming
+      # set_paper_trail_controller_info here moves it from where PaperTrail runs it, ahead of everything.
+      before_action :authenticate_api_token!, :set_paper_trail_whodunnit, :set_paper_trail_controller_info
       after_action :verify_authorized, except: :route_not_found
 
       rescue_from ::ActiveRecord::RecordNotFound, with: :record_not_found
@@ -39,6 +41,12 @@ module Api
 
       def current_unit
         current_user&.unit
+      end
+
+      # What the change history records about a change made through the API. The user is current_user, PaperTrail's
+      # default.
+      def info_for_paper_trail
+        { via: "api", client: "api_token:#{current_api_token.id}" }
       end
 
       def authenticate_api_token!

@@ -10,6 +10,7 @@ class ApplicationController < ActionController::Base
 
   before_action :configure_permitted_parameters, if: :devise_controller?
   before_action :turbo_frame_request_variant
+  before_action :set_paper_trail_whodunnit
 
   helper_method :container_class
   helper_method :current_unit
@@ -43,6 +44,17 @@ class ApplicationController < ActionController::Base
 
   def authorize_user
     authorize controller_name.classify.constantize
+  end
+
+  # What the change history records about a change made on the website.
+  def info_for_paper_trail
+    { via: "web" }
+  end
+
+  # Who the change history credits: the person signed in, so an admin impersonating a leader, not the leader. A lambda,
+  # so the user is looked up only when something changes, and not before Devise has handled a sign-in.
+  def user_for_paper_trail
+    -> { true_user&.id }
   end
 
   def turbo_frame_request_variant

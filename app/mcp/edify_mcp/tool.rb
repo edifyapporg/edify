@@ -56,8 +56,19 @@ module EdifyMcp
         date = parse_date(arguments[:date])
         return respond_with_error("#{arguments[:date]} is not a real date. Use YYYY-MM-DD.") unless date
 
-        result = yield({ user: user, date: date, via: "mcp", client: server_context.auth_info.client_id })
+        result = recording_changes(server_context) do
+          yield({ user: user, date: date, via: "mcp", client: server_context.auth_info.client_id })
+        end
         result.refused? ? respond_with_error(result.error) : respond_with(result.body)
+      end
+
+      # Tells the change history who is making the changes in the block, and through which app. A tool that changes
+      # meetings without going through `write` calls this itself.
+      # @return [Object] what the block returns
+      def recording_changes(server_context, &)
+        auth_info = server_context.auth_info
+        ::PaperTrail.request(whodunnit: auth_info.subject,
+                             controller_info: { via: "mcp", client: auth_info.client_id }, &)
       end
 
       # @param user [User]

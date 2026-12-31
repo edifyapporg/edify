@@ -35,6 +35,12 @@ class Meeting < ApplicationRecord
 
   include RefreshesMeetingPages
 
+  # The history of changes to a meeting's own details, kept after it is deleted. Not `touch`, which saving one of its
+  # talks or songs does. Each request says who is making its changes, and how: see ApplicationController,
+  # Api::V1::BaseController and EdifyMcp::Tool.
+  has_paper_trail on: %i[create update destroy],
+                  only: [:date, :meeting_type, :scheduler_id, *CONTRIBUTOR_TITLES.keys]
+
   has_noticed_notifications param_name: :meeting
 
   enum :meeting_type, {
