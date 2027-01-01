@@ -21,6 +21,18 @@ class Unit < ApplicationRecord
     matches.find { it.name == typed } || matches.first
   end
 
+  # The history of changes to the ward's meetings, talks and songs, including those since deleted. Talks and songs are
+  # found by their meeting, which may itself be deleted, or be older than the history and so known only from its row.
+  # @return [ActiveRecord::Relation<PaperTrail::Version>]
+  def history
+    versions = ::PaperTrail::Version
+    of_meetings = versions.where(item_type: "Meeting").where("#{recorded_id_sql('unit_id')} = ?", id)
+    of_programs = versions.where(item_type: %w[Talk Song])
+    in_meetings = ->(ids) { of_programs.where("#{recorded_id_sql('meeting_id')} IN (?)", ids) }
+
+    of_meetings.or(in_meetings.call(meetings.select(:id))).or(in_meetings.call(of_meetings.select(:item_id)))
+  end
+
   # @return [Integer]
   def meeting_count
     meetings.count
@@ -80,5 +92,12 @@ class Unit < ApplicationRecord
   # @return [Integer]
   def talk_count
     talks.count
+  end
+
+  private
+
+  # An id a version recorded: the record's value before the change or, for one just created, its first value.
+  def recorded_id_sql(column)
+    "COALESCE(object->>'#{column}', object_changes->'#{column}'->>1)::bigint"
   end
 end

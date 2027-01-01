@@ -5,6 +5,9 @@ class Song < ApplicationRecord
 
   include RefreshesMeetingPages
 
+  # The history of changes to a song, kept after it is deleted (see Meeting).
+  has_paper_trail on: %i[create update destroy]
+
   enum :song_type, {
     opening_hymn: 0,
     sacrament_hymn: 1,

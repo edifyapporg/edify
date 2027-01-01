@@ -63,7 +63,7 @@ module EdifyMcp
       end
 
       # Tells the change history who is making the changes in the block, and through which app. A tool that changes
-      # meetings without going through `write` calls this itself.
+      # meetings, talks or songs without going through `write` calls this itself.
       # @return [Object] what the block returns
       def recording_changes(server_context, &)
         auth_info = server_context.auth_info

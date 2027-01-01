@@ -41,9 +41,10 @@ module EdifyMcp
           user = current_user(server_context)
           return not_authorized unless authorized?(user, ::Talk, :update?)
 
-          result = ::Talks::RenameSpeaker.call(user: user, speaker: speaker, new_speaker: new_speaker,
-                                               dry_run: dry_run, via: "mcp",
-                                               client: server_context.auth_info.client_id)
+          result = recording_changes(server_context) do
+            ::Talks::RenameSpeaker.call(user: user, speaker: speaker, new_speaker: new_speaker, dry_run: dry_run,
+                                        via: "mcp", client: server_context.auth_info.client_id)
+          end
           result.refused? ? respond_with_error(result.error) : respond_with(result.body)
         end
       end

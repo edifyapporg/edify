@@ -135,17 +135,15 @@ bishopric instead.
 
 ## Removing a person's name from the history
 
-Edify keeps each change to a meeting for three years, with the names of the people taking part, even after a name is
-cleared or the meeting is deleted. When someone asks to have their information removed, remove it from the ward's
+Edify keeps each change to a meeting, its talks and its songs for three years, with the names of the people taking part,
+even after a name is cleared or the meeting is deleted. When someone asks to have their information removed, remove it from the ward's
 members, meetings and talks first, since clearing a name records it once more. Then, in the production console:
 
 ```ruby
 ward = Unit.find_by!(name: "<ward>")
 name = "<Last, First>"
-history = PaperTrail::Version
-          .where("COALESCE(object->>'unit_id', object_changes->'unit_id'->>1) = ?", ward.id.to_s)
-          .where("strpos(concat(object, object_changes), to_json(?::text)::text) > 0", name)
-history.map { [it.created_at, it.event, it.object_changes] } # check these first
+history = ward.history.where("strpos(concat(object, object_changes), to_json(?::text)::text) > 0", name)
+history.map { [it.created_at, it.item_type, it.event, it.object_changes] } # check these first
 history.delete_all # can't be undone
 ```
 

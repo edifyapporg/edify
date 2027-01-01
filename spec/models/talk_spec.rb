@@ -94,4 +94,20 @@ RSpec.describe ::Talk do
       expect(talk.member).to eq(current)
     end
   end
+
+  describe "its history" do
+    it "keeps the old and new value of each detail changed" do
+      jane.update!(topic: "Hope")
+      expect(jane.versions.last.object_changes.except("updated_at")).to eq("topic" => [nil, "Hope"])
+    end
+
+    it "records the talk moved, and not those that shift to make room" do
+      PaperTrail::Version.delete_all
+
+      odd.insert_at(1)
+
+      expect(PaperTrail::Version.distinct.pluck(:item_type, :item_id)).to eq([["Talk", odd.id]])
+      expect([jane, john, odd].map { it.reload.position }).to eq([2, 3, 1])
+    end
+  end
 end
