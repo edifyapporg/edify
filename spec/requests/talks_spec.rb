@@ -153,7 +153,7 @@ RSpec.describe "Talks" do
       expect(response.parsed_body.css(".alert").text).not_to include("Moved Smith, Jane's talk")
     end
 
-    it "moves a talk to a meeting of any type, since meeting types are informational" do
+    it "moves a talk to a stake conference, since most meeting types are informational" do
       to.update!(meeting_type: :stake_conference)
 
       reschedule
@@ -178,6 +178,15 @@ RSpec.describe "Talks" do
         expect(response).to redirect_to(meeting_url(from))
         expect(flash[:alert]).to eq("Smith, Jane already has a talk on 2027-01-10, so it isn't moved there.")
         expect(flash[:undo_move]).to be_nil
+        expect(first.reload.meeting).to eq(from)
+      end
+
+      it "refuses general conference, which takes no talks" do
+        conference = unit.meetings.create!(date: Date.new(2027, 4, 4), meeting_type: :general_conference)
+
+        reschedule(new_meeting_id: conference.id)
+
+        expect(flash[:alert]).to eq("Ward members don't speak in general conference, so it can't have talks.")
         expect(first.reload.meeting).to eq(from)
       end
 
@@ -237,9 +246,10 @@ RSpec.describe "Talks" do
       2.times { |i| full.talks.create!(speaker_name: "Example, Speaker #{i}") }
       unit.meetings.create!(date: from.date + 14, meeting_type: :sacrament_meeting)
       unit.meetings.create!(date: from.date + 21, meeting_type: :stake_conference)
+      unit.meetings.create!(date: from.date + 28, meeting_type: :general_conference)
     end
 
-    it "lists every meeting from today on but the talk's own, soonest first, with how its speakers stand" do
+    it "lists meetings from today on but the talk's own and general conference, soonest first, with how its speakers stand" do
       get destinations_meeting_talk_path(from, talk)
 
       expect(sheet.text).to include("Smith, Jane · Youth Speaker · \"Faith\"")

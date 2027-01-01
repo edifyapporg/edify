@@ -39,6 +39,18 @@ RSpec.describe "API v1 meeting updates" do
       expect(meeting.reload).to have_attributes(meeting_type: "sacrament_meeting", organist_name: nil)
     end
 
+    it "refuses to make a meeting with talks a general conference, in a preview too" do
+      meeting.talks.create!(speaker_name: "Lee, Ann")
+
+      [true, false].each do |dry_run|
+        make_request(meeting_type: "general_conference", dry_run: dry_run)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(json.dig("error", "message")).to include("Move or delete the talks before changing the type.")
+      end
+      expect(meeting.reload).to be_sacrament_meeting
+    end
+
     it "saves only the fields given when dry_run is false, and logs it" do
       allow(::Rails.logger).to receive(:info).and_call_original
 

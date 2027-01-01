@@ -120,10 +120,11 @@ class TalksController < ApplicationController
 
   # GET /meetings/1/talks/1/destinations
   # The meetings the talk can move to, for the meeting page's "Move to another Sunday" sheet: every meeting from today
-  # on except the talk's own, of any type, since meeting types are informational.
+  # on except the talk's own and general conference, which takes no talks. Other types are all offered, since they are
+  # informational.
   def destinations
-    @destinations = current_unit.meetings.occurring_on_or_after(Date.current).where.not(id: @meeting.id)
-                                .oldest_first.includes(:talks)
+    @destinations = current_unit.meetings.not_general_conference.occurring_on_or_after(Date.current)
+                                .where.not(id: @meeting.id).oldest_first.includes(:talks)
   end
 
   private

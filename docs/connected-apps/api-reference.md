@@ -148,6 +148,7 @@ Meeting types are `sacrament_meeting`, `testimony_meeting`, `ward_conference`, `
 and otherwise unassigned.
 
 **Changing a meeting** changes only what you send. `null` or `""` clears a contributor. The date can't change.
+A meeting with talks can't become a `general_conference`: move or remove the talks first.
 
 **Deleting a meeting** deletes its songs too. A meeting with talks can't be deleted: remove the talks first.
 
@@ -157,6 +158,8 @@ A talk is found by its `position` in the program, as `GET /meetings/:date` lists
 so changing, moving or removing a talk also takes `speaker`, the name of its current speaker. If someone else is in
 that position now, the request is refused with `409 conflict`, so a script working from an old copy of the program
 never changes the wrong talk.
+
+A `general_conference` takes no talks, so adding or moving one there is refused.
 
 - **Adding** puts the talk at the end of the program. Adding a speaker who's already on the meeting changes nothing.
 - **Changing** sets only what you send. `null` or `""` empties a topic or purpose.

@@ -5,6 +5,9 @@ en:
         meeting:
           restrict_dependent_destroy:
             has_many: "This meeting has talks. Delete them before deleting the meeting."
+          general_conference_with_talks: "This meeting has talks, and ward members don't speak in general conference. Move or delete the talks before changing the type."
+        talk:
+          general_conference: "Ward members don't speak in general conference, so it can't have talks."
   account_security_mailer:
     api_token_created:
       subject: "New API token on your Edify account"

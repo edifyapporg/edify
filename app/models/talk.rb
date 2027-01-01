@@ -30,6 +30,8 @@ class Talk < ApplicationRecord
   has_paper_trail on: %i[create update destroy]
 
   validates :speaker_name, presence: true
+  # Only as a talk is placed on a meeting, so one already on a general conference can still be changed.
+  validate :meeting_accepts_talks, if: -> { new_record? || meeting_id_changed? }
 
   strip_attributes
 
@@ -104,6 +106,11 @@ class Talk < ApplicationRecord
   end
 
   private
+
+  # Ward members don't speak in general conference, so a talk there is a mistake. Every other type accepts talks.
+  def meeting_accepts_talks
+    errors.add(:base, :general_conference) if meeting&.general_conference?
+  end
 
   # Links the talk to the member of its speaker's name. Where several members share the name, it links to the one
   # still in the ward, as Member.namesake_match decides, or to no one when that can't be told.

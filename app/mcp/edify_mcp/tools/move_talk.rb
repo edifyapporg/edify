@@ -9,7 +9,8 @@ module EdifyMcp
         another date. Within a meeting the talks in between shift one place, as dragging a talk on the meeting page
         does; use it to reorder talks, such as putting a youth speaker first. With new_date the talk moves to that
         meeting, with its speaker, topic and purpose, at new_position or at the end, all at once; the meeting must
-        already exist, and a speaker who already has a talk there is refused. Name the talk by its position and its
+        already exist, and a speaker who already has a talk there is refused, as is moving to a general_conference, which
+        takes no talks. Name the talk by its position and its
         current speaker, both as get_meeting shows them. With dry_run true (the default) nothing is saved: show the
         leader the result, and call again with dry_run false only after the leader confirms. The answer's meeting is the
         one the talk ends up in.

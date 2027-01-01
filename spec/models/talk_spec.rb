@@ -68,6 +68,34 @@ RSpec.describe ::Talk do
     end
   end
 
+  describe "on a general conference" do
+    let(:conference) do
+      units(:sunny_hills).meetings.create!(date: Date.new(2027, 4, 4), meeting_type: :general_conference)
+    end
+    let(:message) { "Ward members don't speak in general conference, so it can't have talks." }
+
+    it "can't be added or moved there" do
+      expect(conference.talks.build(speaker_name: "Lee, Ann").tap(&:valid?).errors.full_messages).to eq([message])
+      expect(jane.update(meeting: conference)).to be(false)
+      expect(jane.errors.full_messages).to eq([message])
+    end
+
+    it "can be changed, moved off or deleted when it is already there" do
+      [jane, john].each { it.update_columns(meeting_id: conference.id) }
+
+      expect(jane.reload.update(topic: "Faith")).to be(true)
+      expect(jane.update(meeting: meeting)).to be(true)
+      expect(john.reload.destroy).to be_truthy
+    end
+
+    it "can be added to every other type of meeting" do
+      (Meeting.meeting_types.keys - ["general_conference"]).each do |type|
+        meeting.update!(meeting_type: type)
+        expect(meeting.talks.build(speaker_name: "Lee, Ann")).to be_valid
+      end
+    end
+  end
+
   describe "linking to a member" do
     let(:unit) { units(:sunny_hills) }
 

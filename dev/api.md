@@ -397,6 +397,8 @@ from them, and to leave out what Edify doesn't store, such as ward business, ord
 scheduler, deleting a meeting, pauses and changing a meeting) is described for clients in the API reference. Where
 it lives:
 
+- A general conference takes no talks: `Talk` refuses one placed there, and `Meeting` refuses to become one while it has
+  talks. Every other meeting type accepts talks.
 - Talk writes: `Talks::Add`, `Talks::Update`, `Talks::Move` and `Talks::Remove`. A change that sets a speaker reports
   `member_match` (`"one"`, `"none"` or `"several"`), a count only, never the members. A name several members share
   links only to the one still in the ward, if just one is (`Member.namesake_match`, the rule the household directory
