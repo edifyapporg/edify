@@ -2,7 +2,7 @@
 
 <%# Re-renders part of a meeting's page after a change made on it, so its section statuses stay current: the whole
     page, or only its music or contributors section, and its row in the meetings list beside it on a wide screen. A
-    conference's page has no sections, so it is re-rendered whole. The meeting is read afresh, since the change may
+    conference's page lacks some or all of the sections, so it is re-rendered whole. The meeting is read afresh, since the change may
     have loaded its talks or songs before saving. %>
 <% meeting.reload %>
 <% part = :page unless meeting.planned_by_ward? %>

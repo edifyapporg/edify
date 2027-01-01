@@ -22,5 +22,12 @@
     </div>
   <% else %>
     <p class="m-0 text-secondary"><%= t("views.meetings.page.planned_elsewhere.#{meeting.meeting_type}") %></p>
+    <%# The ward records who spoke and what was sung at stake conference, so they count when it plans other Sundays. %>
+    <% if meeting.stake_conference? %>
+      <div class="d-flex flex-column gap-4 pt-2">
+        <%= render "meetings/page/talks", meeting: meeting %>
+        <%= render "meetings/page/music", meeting: meeting %>
+      </div>
+    <% end %>
   <% end %>
 </div>

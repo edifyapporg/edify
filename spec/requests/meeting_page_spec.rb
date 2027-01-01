@@ -156,10 +156,43 @@ RSpec.describe "Meeting page" do
     context "when the meeting is a stake conference" do
       let(:meeting_type) { :stake_conference }
 
-      it "says the stake plans it, with no sections" do
+      it "says the stake plans it, with talks and music to record but nothing marked as needed" do
         get meeting_path(meeting)
 
-        expect(page_element.text).to include("The stake plans the talks, music and program for stake conference")
+        expect(page_element.text).to include("The stake plans this meeting.")
+        expect(headings).to eq(["Talks 0 speakers", "Music 0 songs"])
+        expect(page_element.text).to include("Add talk")
+        expect(page_element.text).not_to match(/Scheduler|Not assigned|needed/)
+        expect(page_element.css("[role=img]")).to be_empty
+      end
+
+      it "shows its talks and songs, without offering to remind the speakers" do
+        member = members(:bartell_randal)
+        member.update!(email: "randal@example.com")
+        meeting.talks.create!(speaker_name: member.name)
+        meeting.songs.create!(song_type: :opening_hymn, title: "The Spirit of God #2")
+
+        get meeting_path(meeting)
+
+        expect(headings).to eq(["Talks 1 speaker", "Music 1 song"])
+        expect(page_element.text).to include(member.name, "The Spirit of God #2")
+        expect(page_element.css("a[href^='mailto:']")).to be_empty
+        expect(page_element.css("[role=img]")).to be_empty
+
+        meeting.update!(meeting_type: :sacrament_meeting)
+        get meeting_path(meeting)
+
+        expect(response.parsed_body.css("a[href^='mailto:']")).not_to be_empty
+      end
+    end
+
+    context "when the meeting is a general conference" do
+      let(:meeting_type) { :general_conference }
+
+      it "says the Church plans it, with no sections" do
+        get meeting_path(meeting)
+
+        expect(page_element.text).to include("The Church plans general conference")
         expect(headings).to be_empty
       end
     end

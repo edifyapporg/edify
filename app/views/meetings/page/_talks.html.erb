@@ -2,10 +2,11 @@
 
 <% progress = meeting.talks_progress %>
 <section class="d-flex flex-column" aria-label="Talks">
-  <%# More talks than a meeting needs count as needed: "3 of 3 speakers", not "3 of 2". %>
+  <%# More talks than a meeting needs count as needed: "3 of 3 speakers", not "3 of 2". A type that needs none, and a
+      stake conference, which has no progress, show only how many there are. %>
   <%= render "meetings/page/section_heading",
              meeting: meeting, title: "Talks", progress: progress,
-             summary: if progress.not_applicable?
+             summary: if progress.nil? || progress.not_applicable?
                         pluralize(meeting.talk_count, "speaker")
                       else
                         "#{progress.have} of #{pluralize([progress.have, progress.need].max, 'speaker')}"

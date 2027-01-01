@@ -12,6 +12,20 @@ RSpec.describe "Talks" do
       expect(response.body).to include('name="q[speaker_name_or_purpose_or_topic_i_cont]"')
     end
 
+    it "offers messages to an upcoming speaker, but not for a stake conference" do
+      members(:bartell_randal).update!(email: "randal@example.com")
+      upcoming = units(:sunny_hills).meetings.create!(date: 100.days.from_now.to_date, meeting_type: :sacrament_meeting)
+      upcoming.talks.create!(speaker_name: "Bartell, Randal")
+
+      get talks_path
+      expect(response.body).to include("mailto:")
+
+      upcoming.update!(meeting_type: :stake_conference)
+      get talks_path
+      expect(response.body).to include("Bartell, Randal")
+      expect(response.body).not_to include("mailto:")
+    end
+
     it "ignores case, in the speaker, purpose and topic" do
       meeting.talks.create!(speaker_name: "Smith, Jane", topic: "Gratitude")
       meeting.talks.create!(speaker_name: "Lee, Ann", purpose: "Youth Speaker")

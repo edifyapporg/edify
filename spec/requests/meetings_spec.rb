@@ -60,6 +60,18 @@ RSpec.describe "Meetings" do
         expect(row(meeting).at_css(".status-row, [role=img]")).to be_nil
       end
 
+      it "lists a stake conference's speakers under who plans it, without any status" do
+        meeting = unit.meetings.create!(date: Date.current + 7, meeting_type: :stake_conference)
+
+        expect(row(meeting).text.squish).to include("Planned by the stake")
+        expect(row(meeting).text).not_to include("No speakers yet")
+
+        meeting.talks.create!(speaker_name: "Smith, Jane")
+
+        expect(row(meeting).text.squish).to include("Planned by the stake Jane S.")
+        expect(row(meeting).at_css(".status-row, [role=img]")).to be_nil
+      end
+
       it "leaves out the scheduler and status of a meeting that is over, keeping its speakers" do
         meeting = unit.meetings.create!(date: Date.current - 7, meeting_type: :sacrament_meeting)
         meeting.talks.create!(speaker_name: "Smith, Jane")

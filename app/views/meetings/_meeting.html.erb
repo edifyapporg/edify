@@ -2,7 +2,7 @@
 
 <%# A meeting's row on the meetings list: one link to its page, summing up what still needs doing. The date and type;
     then, while the ward still has it to plan, the scheduler and the talks, music and contributors, each done or needing
-    attention; then the speakers. A conference says who plans it instead. A blue left edge marks the meetings still to
+    attention; then the speakers. A conference says who plans it instead of what needs doing. A blue left edge marks the meetings still to
     come that the viewer schedules. Given when the viewer last viewed the list, the row flashes pale blue once
     if its meeting changed since (meeting_flash_data). On a wide screen, the selected row is the meeting open beside the
     list, and the row opens its meeting there (meetings_controller). Streams and live refresh find the row by the
@@ -40,13 +40,13 @@
           <%= progress_cell(meeting.contributors_progress, "Contributors") %>
         </div>
       <% end %>
-      <% if meeting.talks.any? %>
-        <div class="small text-truncate">
-          <%= meeting.talks.map { short_speaker_name(it.speaker_name) }.join(", ") %>
-        </div>
-      <% elsif meeting.takes_talks? %>
-        <div class="small text-secondary">No speakers yet</div>
-      <% end %>
+    <% end %>
+    <% if meeting.talks.any? %>
+      <div class="small text-truncate">
+        <%= meeting.talks.map { short_speaker_name(it.speaker_name) }.join(", ") %>
+      </div>
+    <% elsif meeting.takes_talks? %>
+      <div class="small text-secondary">No speakers yet</div>
     <% end %>
   </div>
   <i class="bi bi-chevron-right text-body-tertiary" aria-hidden="true"></i>

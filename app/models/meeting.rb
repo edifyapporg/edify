@@ -14,7 +14,8 @@ class Meeting < ApplicationRecord
   MINIMUM_SPEAKERS = 2
   # The types whose speakers the ward plans, and which count as not fully scheduled until they have MINIMUM_SPEAKERS.
   TYPES_WITH_TALKS = %w[sacrament_meeting ward_conference].freeze
-  # The types the stake or the Church plans. The ward has nothing to plan for them, so they have no progress.
+  # The types the stake or the Church plans. The ward has nothing to plan for them, so they have no progress,
+  # but it can record its own speakers and the hymns at a stake conference.
   TYPES_PLANNED_ELSEWHERE = %w[stake_conference general_conference].freeze
   # The songs a meeting's music needs. The musical number, congregational hymn, prelude and postlude are optional.
   REQUIRED_SONG_TYPES = %w[opening_hymn sacrament_hymn closing_hymn].freeze
