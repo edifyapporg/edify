@@ -14,6 +14,20 @@ span.dropdown-label {
   top: -1.5em;
 }
 
+/* A row of labeled menus that may wrap. The labels sit above their menus and take up no space of their own, so the gap
+   between rows leaves room for them. On a phone the menus line up two to a row. */
+.labeled-menus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.75rem 0.25rem;
+
+  @include media-breakpoint-down(md) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+}
+
 select {
   /* for Firefox */
   -moz-appearance: none;
