@@ -34,8 +34,9 @@ module EdifyMcp
           group: {
             type: "string",
             description: "Only these members: #{StaleSpeakers::GROUP_HELP}. Primary is children 8-11. Youth are 12 " \
-                         "until June 1 of the year they turn 18. Default #{StalePrayers::DEFAULT_GROUP}, which leaves " \
-                         "out Primary children; include primary only if the leader asks for children."
+                         "until June 1 of the year they turn 18. Default " \
+                         "#{StalePrayers::DEFAULT_GROUP}, which leaves out Primary children; " \
+                         "include primary only if the leader asks for children."
           },
           gender: {
             type: "string", enum: StaleSpeakers::GENDERS,
