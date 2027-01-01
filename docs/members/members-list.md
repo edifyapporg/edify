@@ -37,7 +37,8 @@ Choose the person icon beside a name to open the [member's page](../member-page/
 - **Ages**: **Adults**, **Youth** or **Children**. Youth are those turning 12 through 17 this year; someone turning 18
   counts as a youth until June 1. Children are those turning 11 or younger.
 - **Genders**: **Male** or **Female**.
-- **Status**: **New** shows only members with the **New** badge, to see who has joined the ward and hasn't spoken yet.
+- **Status**: **New members** shows only those with the **New** badge, to see who has joined the ward and hasn't
+  spoken yet.
 - **Hide moved members**: leaves out members marked **Moved**. Edify remembers this choice for you. It appears once
   your ward has imported members.
 

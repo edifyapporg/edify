@@ -127,7 +127,7 @@ module DropdownHelper
             when nil
               "Any status"
             when "true"
-              "New"
+              "New members"
             else
               "Unknown filter"
             end
@@ -136,7 +136,7 @@ module DropdownHelper
       { name: "Any status",
         link: request_params.deep_merge(q: { newcomers: nil }),
         active: existing_status_filter.nil? },
-      { name: "New",
+      { name: "New members",
         link: request_params.deep_merge(q: { newcomers: true }),
         active: existing_status_filter == "true" },
     ]

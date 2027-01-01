@@ -186,7 +186,7 @@ describe "Visit the members index" do
 
       within("#sort_and_filter_dropdowns") do
         click_on "Any status"
-        click_on "New"
+        click_on "New members"
       end
 
       expect(page).to have_no_selector("#member_#{longtime_member.id}")
@@ -198,7 +198,7 @@ describe "Visit the members index" do
       expect(page).to have_no_selector("#member_#{other_newcomer.id}") # the search has landed
       expect(page).to have_selector("#member_#{newcomer.id}")
       expect(page).to have_no_selector("#member_#{longtime_member.id}")
-      within("#sort_and_filter_dropdowns") { expect(page).to have_button("New") }
+      within("#sort_and_filter_dropdowns") { expect(page).to have_button("New members") }
     end
   end
 
