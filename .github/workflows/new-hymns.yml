@@ -37,11 +37,13 @@ jobs:
             "https://www.churchofjesuschrist.org/study/music/hymns-for-home-and-church?lang=eng"
 
       # Closed issues count too, so closing one without adding its hymns doesn't open another the next day.
+      # Listed with the API, since `gh issue list` filters by author through search, which didn't find these issues.
       - name: Open an issue for any new hymns
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh issue list --app github-actions --state all --limit 200 --json body > "$RUNNER_TEMP/issues.json"
+          gh api "repos/$GITHUB_REPOSITORY/issues?creator=github-actions%5Bbot%5D&state=all&per_page=100" \
+            --jq '[.[] | { body: (.body // "") }]' > "$RUNNER_TEMP/issues.json"
           bin/new-hymns "$RUNNER_TEMP/page.html" "$RUNNER_TEMP/issues.json" > "$RUNNER_TEMP/issue.md"
           if [ -s "$RUNNER_TEMP/issue.md" ]; then
             gh issue create --title "Add new songs from Hymns for Home and Church" --body-file "$RUNNER_TEMP/issue.md"

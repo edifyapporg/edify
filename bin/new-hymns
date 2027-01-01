@@ -4,8 +4,8 @@
 #
 #   bin/new-hymns PAGE_HTML [ISSUES_JSON]
 #
-# PAGE_HTML is a saved copy of the page at Edify::NewHymns::PAGE_URL. ISSUES_JSON is the output of
-# `gh issue list --json body` for the issues already opened, whose hymns are left out.
+# PAGE_HTML is a saved copy of the page at Edify::NewHymns::PAGE_URL. ISSUES_JSON is a list of the
+# issues already opened, such as [{ "body": "..." }], whose hymns are left out.
 
 require "bundler/setup"
 require "json"
