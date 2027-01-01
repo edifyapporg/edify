@@ -11,6 +11,11 @@ describe ::Edify::Hymns do
       expect(raw_lines).to all(match(/\A[^\t]+\t\d+\z/))
     end
 
+    # A song's history is found by its title, so a hymn spelled both ways would look like two songs.
+    it "has only straight apostrophes and quotation marks" do
+      expect(raw_lines.grep(/[‘’“”]/)).to be_empty
+    end
+
     it "has no duplicate hymn numbers" do
       duplicates = numbers.tally.select { |_number, count| count > 1 }.keys
       expect(duplicates).to be_empty
