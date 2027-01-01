@@ -17,7 +17,7 @@ Choose **Members** at the top of any page to see your ward's members. Each membe
 
 Choose the person icon beside a name to open the [member's page](../member-page/).
 
-{% include screenshot.html src="members/members-list.webp" alt="The members list: a notice that 1 possible duplicate was found, with a Review button, then the sort, ages and genders menus, the Hide moved members box and a search field. Below, members with their age, last talk date, phone and email; one has a New badge and one a Moved badge." %}
+{% include screenshot.html src="members/members-list.webp" alt="The members list: a notice that 1 possible duplicate was found, with a Review button, then the sort, ages, genders and status menus, the Hide moved members box and a search field. Below, members with their age, last talk date, phone and email; one has a New badge and one a Moved badge." %}
 
 ## Badges
 
@@ -37,6 +37,8 @@ Choose the person icon beside a name to open the [member's page](../member-page/
 - **Ages**: **Adults**, **Youth** or **Children**. Youth are those turning 12 through 17 this year; someone turning 18
   counts as a youth until June 1. Children are those turning 11 or younger.
 - **Genders**: **Male** or **Female**.
+- **Status**: **New members** shows only those with the **New** badge, to see who has joined the ward and hasn't
+  spoken yet.
 - **Hide moved members**: leaves out members marked **Moved**. Edify remembers this choice for you. It appears once
   your ward has imported members.
 

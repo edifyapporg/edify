@@ -67,6 +67,15 @@ class Member < ApplicationRecord
   # Members last known to be in the ward on or after a date, matching #last_known_in_unit_on but filtered in SQL.
   # @param date [Date] usually the date of the unit's latest individuals import, which leaves out those who have moved
   scope :current_since, ->(date) { where("#{LAST_KNOWN_IN_UNIT_ON_SQL} >= ?", date) }
+  # Members who carry the New badge, matching #newcomer? but filtered in SQL. The members page's filter applies it
+  # through Ransack, which passes along any value in the address other than true or false, so arguments are ignored.
+  scope :newcomers, lambda { |*|
+    joins(:unit)
+      .where("members.created_at::date >= ?", Date.current - 1.year.in_days.floor)
+      .where("members.created_at::date IS DISTINCT FROM units.first_synced_on")
+      .where("units.last_synced_on IS NULL OR #{LAST_KNOWN_IN_UNIT_ON_SQL} >= units.last_synced_on")
+      .where.not(id: Talk.where.not(member_id: nil).select(:member_id))
+  }
   scope :with_last_talk_date, lambda {
     from(left_joins(talks: :meeting)
            .select("distinct on (members.id) members.*, meetings.date as last_talk_date")
@@ -184,6 +193,10 @@ class Member < ApplicationRecord
     %w[baptized birth_year current_paused_until gender last_talk_date name synced_on]
   end
 
+  def self.ransackable_scopes(_auth_object = nil)
+    %i[newcomers]
+  end
+
   def self.ransackable_associations(_auth_object = nil)
     %w[]
   end
@@ -222,6 +235,12 @@ class Member < ApplicationRecord
   # @return [Boolean]
   def new_member?
     time_in_unit.present? && time_in_unit < 1.year
+  end
+
+  # Whether the member carries the New badge: new to the ward, still in it, and yet to speak.
+  # @return [Boolean]
+  def newcomer?
+    new_member? && !not_in_most_recent_sync? && last_talk_date.nil?
   end
 
   # The last import that included the member or, for one added by hand and never imported, the day the record was made.

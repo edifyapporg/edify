@@ -66,6 +66,14 @@ RSpec.describe DropdownHelper, type: :helper do
     it_behaves_like "a dropdown whose options all apply", 3
   end
 
+  describe "#filter_members_status_dropdown" do
+    subject(:dropdown) { helper.filter_members_status_dropdown(members_params) }
+
+    let(:base_relation) { Member.all }
+
+    it_behaves_like "a dropdown whose options all apply", 2
+  end
+
   describe "#filter_talks_matched_dropdown" do
     subject(:dropdown) { helper.filter_talks_matched_dropdown(params) }
 

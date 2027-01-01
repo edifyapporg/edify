@@ -170,6 +170,64 @@ describe "Visit the members index" do
     end
   end
 
+  context "when filtering to new members", :js do
+    let!(:newcomer) { unit.members.create!(name: "Newcomer, Randal", gender: :male, birth_year: 1990) }
+    let!(:other_newcomer) { unit.members.create!(name: "Arrival, Abe", gender: :male, birth_year: 1985) }
+    let(:longtime_member) { members(:bartell_randal) }
+
+    before do
+      longtime_member.update!(created_at: unit.first_synced_on)
+      login_as bishopric_user, scope: :user
+    end
+
+    it "shows only new members, and keeps the filter while searching" do
+      visit members_path
+      expect(page).to have_selector("#member_#{longtime_member.id}")
+
+      within("#sort_and_filter_dropdowns") do
+        click_on "Any status"
+        click_on "New members"
+      end
+
+      expect(page).to have_no_selector("#member_#{longtime_member.id}")
+      expect(page).to have_selector("#member_#{newcomer.id}")
+      expect(page).to have_selector("#member_#{other_newcomer.id}")
+
+      fill_in "Find someone", with: "Randal" # the newcomer and the longtime member
+
+      expect(page).to have_no_selector("#member_#{other_newcomer.id}") # the search has landed
+      expect(page).to have_selector("#member_#{newcomer.id}")
+      expect(page).to have_no_selector("#member_#{longtime_member.id}")
+      within("#sort_and_filter_dropdowns") { expect(page).to have_button("New members") }
+    end
+  end
+
+  context "when on a phone", :js do
+    before do
+      login_as bishopric_user, scope: :user
+      page.current_window.resize_to(390, 844)
+    end
+
+    after { page.current_window.resize_to(1536, 1152) }
+
+    it "keeps each menu's label clear of the menus in the row above" do
+      visit members_path
+
+      within("#sort_and_filter_dropdowns") do
+        sort_menu = find("button", text: "By name")
+        status_menu = find("button", text: "Any status")
+        status_label = find("label", text: /status/i)
+
+        expect(edge(status_menu, "top")).to be > edge(sort_menu, "bottom") # the menus take two rows
+        expect(edge(status_label, "top")).to be >= edge(sort_menu, "bottom")
+      end
+    end
+
+    def edge(element, side)
+      element.evaluate_script("this.getBoundingClientRect().#{side}")
+    end
+  end
+
   context "with a possible-duplicates summary", :js do
     before do
       unit.update!(last_synced_on: Date.current)
