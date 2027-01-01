@@ -119,7 +119,10 @@ describe CheckMeetingsAndNotify do
     let(:test_date) { "2022-04-01" }
 
     before do
-      unit.meetings.find_by(date: "2022-04-17").update(meeting_type: :stake_conference)
+      conference = unit.meetings.find_by(date: "2022-04-17")
+      conference.update(meeting_type: :stake_conference)
+      conference.talks.destroy_all
+      conference.talks.create!(speaker_name: "Speaker, First")
       unit.meetings.find_by(date: "2022-04-24").update(meeting_type: :testimony_meeting)
     end
 

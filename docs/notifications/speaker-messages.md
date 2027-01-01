@@ -33,7 +33,8 @@ see them.
 
 A talk only offers messages when it's [linked to a member](../../members/speaking-history/), since that's where the
 phone number and email come from. If a choice is missing, the member probably has no phone number or email on record.
-Your next [import](../../getting-started/importing-members/) brings in any that have been added to LCR.
+Your next [import](../../getting-started/importing-members/) brings in any that have been added to LCR. Talks at stake
+conference don't offer messages, since the stake invites those speakers.
 
 - **From a connected app:** ask an [assistant you've connected](../../connected-apps/connecting-an-app/) to write one,
   as in "Write the invitation for Sister Doe." It gives you the wording to copy and send, without anyone's phone number

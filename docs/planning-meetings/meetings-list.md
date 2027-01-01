@@ -28,7 +28,8 @@ Rows for the meetings you're the scheduler for have a blue left edge, so you can
 
 {% include screenshot.html src="planning-meetings/meetings-list-phone.webp" alt="The meetings list on a phone. One meeting has no scheduler and no speakers yet, general conference says it's planned by the Church, and the meeting the signed-in leader schedules has a blue left edge." phone=true %}
 
-Stake conference and general conference say who plans them instead, since the ward has nothing to plan for them.
+Stake conference and general conference say who plans them instead, since the ward has nothing to plan for them. Stake
+conference also lists any [ward members who speak](../adding-meetings/#stake-conference).
 
 ## Seeing changes as they happen
 

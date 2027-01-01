@@ -157,7 +157,7 @@ en:
           general_conference: "Planned by the Church"
       page:
         planned_elsewhere:
-          stake_conference: "The stake plans the talks, music and program for stake conference, so there is nothing to schedule here."
+          stake_conference: "The stake plans this meeting. Ward members who speak, and the hymns sung, can be added here so they count when you plan other Sundays."
           general_conference: "The Church plans general conference, so there is nothing to schedule here."
   date:
     formats:

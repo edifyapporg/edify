@@ -28,8 +28,9 @@
         <div class="d-none d-md-block col-md-7 col-lg-6 col-xl-7 fs-value"><%= topic %></div>
       <% end %>
     </div>
-    <%# A speaker without an email address has a blank the button's size, so the topics line up from talk to talk. %>
-    <% if current_user.access_to_lcr? && talk.meeting.not_yet_occurred? %>
+    <%# The ward reminds only the speakers it asked, so not those at a stake conference.
+        A speaker without an email address has a blank the button's size, so the topics line up from talk to talk. %>
+    <% if current_user.access_to_lcr? && talk.meeting.still_to_plan? %>
       <%= speaker_reminder_link(talk, class: "flex-shrink-0") ||
           tag.span(bootstrap_icon("send"), class: "btn btn-sm flex-shrink-0 invisible", aria: { hidden: true }) %>
     <% end %>

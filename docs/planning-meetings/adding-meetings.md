@@ -31,11 +31,20 @@ Your ward can have only one meeting on each date.
 | Testimony meeting | Optional | Music and contributors |
 | Primary program | Optional | Music and contributors |
 | Musical testimony | Optional | Music and contributors |
-| Stake conference | None | Nothing: the stake plans it |
+| Stake conference | Optional | Nothing: the stake plans it |
 | General conference | None | Nothing: the Church plans it |
 
-Talks can be added to any type except the conferences. Only sacrament meetings and ward conferences are counted as
+Talks can be added to any type except general conference. Only sacrament meetings and ward conferences are counted as
 needing speakers.
+
+### Stake conference
+
+The stake plans stake conference, so Edify never marks it as needing attention or sends notices about it. You can still
+record what matters when you plan other Sundays, before or after the conference:
+
+- **Talks:** add the ward members who speak, in any session, including Saturday's. Each talk counts toward the member's
+  speaking history, so you'll see it before inviting that member to speak again. Leave out speakers from outside your ward.
+- **Music:** add the hymns, so you'll see when one was sung recently.
 
 ## Changing or deleting a meeting
 
