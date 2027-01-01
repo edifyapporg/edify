@@ -36,6 +36,18 @@ RSpec.describe "MCP list_stale_prayers" do
     expect(response.body).not_to include("303-555-0100", "@example.com")
   end
 
+  it "leaves out Primary children unless asked for them" do
+    unit.members.create!(name: "Zzchild, Cora", gender: :female, birth_year: 2016, synced_on: unit.last_synced_on)
+
+    mcp_call("list_stale_prayers", limit: 200)
+    expect(mcp_result["structuredContent"]["group"]).to eq("youth,adult")
+    expect(response.body).to include("Zzlee, Ann")
+    expect(response.body).not_to include("Zzchild, Cora")
+
+    mcp_call("list_stale_prayers", group: "primary")
+    expect(mcp_result["structuredContent"]["members"].pluck("name")).to eq(["Zzchild, Cora"])
+  end
+
   it "refuses an unknown group" do
     mcp_call("list_stale_prayers", group: "elders")
     expect(mcp_error_text).to start_with("group must be primary, youth or adult")

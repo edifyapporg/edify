@@ -249,7 +249,8 @@ token, whose name its owner wrote privately.
 
 `list_stale_prayers` (`Members::StalePrayers`, `StalePrayerSerializer`) reads the prayers typed on meetings, which aren't
 linked to members. `Members::NameMatcher` counts one for a member only when every word of the name fits that member and
-no other. Recent names it can't place come back as `unmatched`.
+no other. Recent names it can't place come back as `unmatched`. Primary children are left out unless `group` asks for
+them.
 
 **Admin tools.** `EdifyMcp::Server::ADMIN_TOOLS` are for site admins (`User#admin?`), who still need a unit to use
 `/mcp` at all. The server's `tools_list_handler` (`EdifyMcp::Server.tools_for`) adds them to `tools/list` only for an

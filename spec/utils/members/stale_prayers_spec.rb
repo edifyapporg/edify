@@ -41,6 +41,16 @@ RSpec.describe Members::StalePrayers do
     expect(listed).to be_empty
   end
 
+  it "leaves out Primary children unless asked for them" do
+    member("Child, Cora", birth_year: 2016)
+    member("Youth, Yara", birth_year: 2012)
+    member("Adult, Ada")
+
+    expect(listed.map(&:first)).to eq(["Adult, Ada", "Youth, Yara"])
+    expect(listed(group: "primary").map(&:first)).to eq(["Child, Cora"])
+    expect(listed(group: "primary,youth,adult").map(&:first)).to eq(["Adult, Ada", "Child, Cora", "Youth, Yara"])
+  end
+
   it "narrows by group and gender, still matching names against everyone" do
     member("Lee, Sam Ann", birth_year: 2010)
     member("Lee, Sam Bob", gender: :male)

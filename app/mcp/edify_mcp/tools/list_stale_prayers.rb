@@ -11,7 +11,7 @@ module EdifyMcp
       description <<~DESC.squish
         Lists ward members ordered by how long since they last gave an opening or closing prayer in sacrament meeting:
         those with no prayer on record first, then the longest since their last. Members already down for an upcoming
-        prayer are left out. Each result gives the member's name, gender, age group, band (as list_stale_speakers
+        prayer are left out, and so are Primary children unless group includes primary. Each result gives the member's name, gender, age group, band (as list_stale_speakers
         gives them) and last_prayer_date (null if none is on record). Nothing is known of prayers before
         on_record_since, so don't say a member has never prayed. paused_until is the last day of a pause on the
         member's speaking invitations, or null; if it is set, mention it before suggesting the member. Prayers are
@@ -34,7 +34,8 @@ module EdifyMcp
           group: {
             type: "string",
             description: "Only these members: #{StaleSpeakers::GROUP_HELP}. Primary is children 8-11. Youth are 12 " \
-                         "until June 1 of the year they turn 18. Omit for everyone."
+                         "until June 1 of the year they turn 18. Default #{StalePrayers::DEFAULT_GROUP}, which leaves " \
+                         "out Primary children; include primary only if the leader asks for children."
           },
           gender: {
             type: "string", enum: StaleSpeakers::GENDERS,
@@ -48,11 +49,11 @@ module EdifyMcp
 
       class << self
         def call(server_context:, months: StalePrayers::DEFAULT_MONTHS, limit: StalePrayers::DEFAULT_LIMIT,
-                 group: nil, gender: nil)
+                 group: StalePrayers::DEFAULT_GROUP, gender: nil)
           log_call(server_context, { months: months, limit: limit, group: group, gender: gender })
           user = current_user(server_context)
           return not_authorized unless authorized?(user, ::Member, :index?)
-          unless group.nil? || StaleSpeakers.valid_group?(group)
+          unless StaleSpeakers.valid_group?(group)
             return respond_with_error("group must be #{StaleSpeakers::GROUP_HELP}.")
           end
 

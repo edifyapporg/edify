@@ -10,6 +10,8 @@ module Members
     MONTHS_RANGE = StaleSpeakers::MONTHS_RANGE
     DEFAULT_LIMIT = StaleSpeakers::DEFAULT_LIMIT
     LIMIT_RANGE = StaleSpeakers::LIMIT_RANGE
+    # Primary children are seldom asked to pray in sacrament meeting, so they are listed only when asked for.
+    DEFAULT_GROUP = "youth,adult".freeze
     UNMATCHED_LIMIT = 25
 
     # @!attribute last_prayer_date [Date, nil] nil when no prayer is on record
@@ -22,9 +24,10 @@ module Members
     # @param members [ActiveRecord::Relation<Member>] the unit's members the leader may see
     # @param months [Integer]
     # @param limit [Integer]
-    # @param group [String, nil] as StaleSpeakers takes it
+    # @param group [String] as StaleSpeakers takes it
     # @param gender [String, nil] as StaleSpeakers takes it
-    def initialize(unit:, members:, months: DEFAULT_MONTHS, limit: DEFAULT_LIMIT, group: nil, gender: nil)
+    def initialize(unit:, members:, months: DEFAULT_MONTHS, limit: DEFAULT_LIMIT, group: DEFAULT_GROUP,
+                   gender: nil)
       @unit = unit
       @members = members
       @months = months
