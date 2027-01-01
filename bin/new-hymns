@@ -1,0 +1,29 @@
+#!/usr/bin/env ruby
+# Prints the body of a GitHub issue listing the Church's new hymns, or nothing when there are none. Run by
+# .github/workflows/new-hymns.yml. Doesn't load Rails, so it needs no database.
+#
+#   bin/new-hymns PAGE_HTML [ISSUES_JSON]
+#
+# PAGE_HTML is a saved copy of the page at Edify::NewHymns::PAGE_URL. ISSUES_JSON is a list of the
+# issues already opened, such as [{ "body": "..." }], whose hymns are left out.
+
+require "bundler/setup"
+require "json"
+require_relative "../lib/edify/new_hymns"
+
+page_path, issues_path = ARGV
+abort "Usage: bin/new-hymns PAGE_HTML [ISSUES_JSON]" unless page_path
+
+read = ->(path) { File.read(path, encoding: "UTF-8") }
+issues = issues_path ? JSON.parse(read.call(issues_path)) : []
+
+begin
+  body = Edify::NewHymns.new(
+    page: read.call(page_path),
+    known: read.call(File.expand_path("../lib/edify/db/hymns.txt", __dir__)),
+    reported: issues.map { it.fetch("body") }
+  ).issue_body
+  puts body if body
+rescue Edify::NewHymns::UnexpectedPageError => e
+  abort e.message
+end
