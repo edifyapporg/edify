@@ -54,6 +54,7 @@ module Talks
         return refused("The ward has no meeting on #{new_date.iso8601}. Create the meeting first, with its meeting " \
                        "type.", code: :not_found)
       end
+      return refused(::Talk.new.errors.generate_message(:base, :general_conference)) if destination.general_conference?
       return unless destination.talks.any? { same_name?(it.speaker_name, talk.speaker_name) }
 
       refused("#{talk.speaker_name} already has a talk on #{new_date.iso8601}, so it isn't moved there.")

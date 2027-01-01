@@ -41,7 +41,8 @@ needing speakers.
 
 On the meeting's page, open the menu (the three dots beside its title):
 
-- **Edit meeting** changes the date, type or scheduler.
+- **Edit meeting** changes the date, type or scheduler. A meeting with talks can't become a general conference until you
+  [move the talks](../talks/#moving-a-talk-to-another-sunday) or delete them.
 - **Delete meeting** removes it, after asking. Only members of the bishopric and clerks can delete, and only a meeting
   with no talks. To delete one with talks, [move the talks](../talks/#moving-a-talk-to-another-sunday) or delete them
   first.

@@ -39,6 +39,18 @@ RSpec.describe "API v1 talk moves" do
       expect(speakers).to eq(["Alpha, Speaker", "Bravo, Speaker", "Charlie, Speaker"])
     end
 
+    it "refuses a move to general conference, in a preview too" do
+      units(:sunny_hills).meetings.create!(date: Date.new(2027, 4, 4), meeting_type: :general_conference)
+
+      [true, false].each do |dry_run|
+        make_request(new_date: "2027-04-04", dry_run: dry_run)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(json.dig("error", "message")).to start_with("Ward members don't speak in general conference")
+      end
+      expect(speakers).to include("Charlie, Speaker")
+    end
+
     it "moves the talk when dry_run is false, shifting the others, and logs it" do
       allow(::Rails.logger).to receive(:info).and_call_original
 

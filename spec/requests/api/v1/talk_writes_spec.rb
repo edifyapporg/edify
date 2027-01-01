@@ -35,6 +35,16 @@ RSpec.describe "API v1 talk writes" do
   end
 
   describe "POST /api/v1/meetings/:date/talks" do
+    it "refuses a talk on a general conference, in a preview too" do
+      unit.meetings.create!(date: Date.new(2027, 4, 4), meeting_type: :general_conference)
+
+      [true, false].each do |dry_run|
+        expect { add(date: "2027-04-04", speaker: "Bartell, Randal", dry_run: dry_run) }.not_to change(::Talk, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(json.dig("error", "message")).to start_with("Ward members don't speak in general conference")
+      end
+    end
+
     it "previews the talk at the end of the program, changing nothing" do
       expect { add(speaker: "Bartell, Randal", topic: "Hope") }.not_to change(::Talk, :count)
 

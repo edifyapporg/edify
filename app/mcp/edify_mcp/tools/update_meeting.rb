@@ -10,7 +10,8 @@ module EdifyMcp
         Changes the ward's meeting on a date: its type, its scheduler (the bishopric member responsible for finding
         its speakers), or who takes part: who presides and conducts, the chorister, the organist and the prayers. Only
         the fields given change; an empty string clears a contributor. The scheduler is "me", "unassigned", or a
-        bishopric member's name. The meeting's date can't change. It needs a bishopric, clerk or music role, and changing the scheduler needs a bishopric
+        bishopric member's name. The meeting's date can't change, and a meeting with talks can't become a
+        general_conference until they are moved or removed. It needs a bishopric, clerk or music role, and changing the scheduler needs a bishopric
         or clerk role. With
         dry_run true (the default) nothing is
         saved: show the leader the preview, and call again with dry_run false only after the leader confirms.

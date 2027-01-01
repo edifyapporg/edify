@@ -24,6 +24,29 @@ describe ::Meeting do
     end
   end
 
+  describe "becoming a general conference" do
+    let(:meeting) { units(:sunny_hills).meetings.create!(date: "2030-01-06", meeting_type: :sacrament_meeting) }
+
+    it "is allowed without talks" do
+      expect(meeting.update(meeting_type: :general_conference)).to be(true)
+    end
+
+    it "is refused while the meeting has talks" do
+      meeting.talks.create!(speaker_name: "Lee, Ann")
+
+      expect(meeting.update(meeting_type: :general_conference)).to be(false)
+      expect(meeting.errors.full_messages.sole).to start_with("This meeting has talks, and ward members don't speak")
+    end
+
+    it "leaves one that already has talks free to change in other ways" do
+      meeting.talks.create!(speaker_name: "Lee, Ann")
+      meeting.update_columns(meeting_type: :general_conference)
+
+      expect(meeting.reload.update(date: "2030-01-13")).to be(true)
+      expect(meeting.update(meeting_type: :sacrament_meeting)).to be(true)
+    end
+  end
+
   describe "#songs" do
     let(:meeting) { units(:sunny_hills).meetings.create!(date: "2030-01-06", meeting_type: :sacrament_meeting) }
 

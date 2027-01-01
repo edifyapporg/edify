@@ -152,6 +152,7 @@ module Meetings
     def build_talks(meeting, talks, changes)
       return if talks.nil?
       return "talks must be a list of talks, in program order." unless talks.is_a?(::Array)
+      return ::Talk.new.errors.generate_message(:base, :general_conference) if talks.any? && meeting.general_conference?
 
       talks.map { stringify(it) }.each_with_index do |talk, index|
         error = talk_error(talk, meeting)

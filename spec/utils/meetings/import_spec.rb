@@ -116,6 +116,14 @@ RSpec.describe ::Meetings::Import do
     end
   end
 
+  it "refuses talks on a general conference, but takes one without talks" do
+    conference = { date: "2026-04-05", meeting_type: "general_conference" }
+
+    expect(import([conference])).not_to be_refused
+    expect(import([conference.merge(talks: [{ speaker: "Doe, Jane" }])]).details[:meetings].sole[:error])
+      .to eq("Ward members don't speak in general conference, so it can't have talks.")
+  end
+
   it "skips a date the ward already has a meeting on, and builds the rest" do
     result = import([fast_sunday, { date: "2022-04-10", meeting_type: "testimony_meeting" }])
 

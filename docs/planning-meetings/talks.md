@@ -45,8 +45,9 @@ When a speaker needs a different week:
 1. Open the talk's menu and choose **Move to another Sunday…**
 2. Choose the meeting to move it to. Each one shows how many speakers it has or still needs.
 
-{% include screenshot.html src="planning-meetings/move-talk.webp" alt="Move to another Sunday, listing the coming meetings. One has 3 of 3 speakers, two need speakers, and general conference has no talks." %}
+{% include screenshot.html src="planning-meetings/move-talk.webp" alt="Move to another Sunday, listing the coming meetings. One has 3 of 3 speakers, and two need speakers." %}
 
 The talk moves to the end of that meeting's talks. A message confirms the move, with **Undo** to put the talk back where
 it was. Only meetings from today on are offered, so add the new Sunday's meeting first if it isn't there yet. A talk
-can't move to a meeting where the same speaker already has one.
+can't move to a meeting where the same speaker already has one. General conference isn't offered, since ward members
+don't speak in it.

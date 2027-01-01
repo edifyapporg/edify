@@ -54,6 +54,8 @@ class Meeting < ApplicationRecord
 
   validates :meeting_type, :date, presence: true
   validates :date, uniqueness: { scope: :unit, message: I18n.t("models.meeting.date_not_unique") }, if: :date?
+  # A meeting already of this type with talks can still be changed in other ways.
+  validate :no_talks_on_general_conference, on: :update, if: :meeting_type_changed?
 
   strip_attributes
 
@@ -204,5 +206,13 @@ class Meeting < ApplicationRecord
 
   def unit_members
     @unit_members ||= unit.members
+  end
+
+  private
+
+  # A general conference takes no talks (see Talk), and its page doesn't show any, so a meeting with talks can't become
+  # one until they are moved or deleted.
+  def no_talks_on_general_conference
+    errors.add(:base, :general_conference_with_talks) if general_conference? && talks.any?
   end
 end
