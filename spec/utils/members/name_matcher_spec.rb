@@ -25,6 +25,20 @@ RSpec.describe Members::NameMatcher do
     end
   end
 
+  ["Jane Bishop", "Bishop, Jane", "Sister Jane Bishop", "Sister Bishop, Jane", "Bishop Jane Bishop"].each do |typed|
+    it "takes the title in #{typed.inspect} that is a last name to be one" do
+      expect(matched(typed, "Bishop, Jane", "Smith, Jane")).to eq("Bishop, Jane")
+    end
+  end
+
+  it "doesn't take a title for a last name" do
+    expect(matched("Bishop Jane Smith", "Bishop, Jane", "Smith, Jane")).to eq("Smith, Jane")
+  end
+
+  it "doesn't match a title and a last name alone" do
+    expect(matched("Sister Bishop", "Bishop, Jane")).to be_nil
+  end
+
   it "ignores accents and matches either part of a hyphenated name" do
     expect(matched("Jose Nunez", "Núñez, José")).to eq("Núñez, José")
     expect(matched("Kim Dyches", "Bentley-Dyches, Kim")).to eq("Bentley-Dyches, Kim")
