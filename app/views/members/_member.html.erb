@@ -12,7 +12,7 @@
               <%= member.bio %>
               <% if member.not_in_most_recent_sync? %>
                 <%= content_tag(:span, "Moved", class: "badge bg-danger mx-1", data: { "bs-toggle" => "tooltip" }, title: "This member did not appear in the most recent import and may have moved out") %>
-              <% elsif member.new_member? && member.last_talk_date.nil? %>
+              <% elsif member.newcomer? %>
                 <%= content_tag(:span, "New", class: "badge bg-success mx-1", data: { "bs-toggle" => "tooltip" }, title: "This member is new and has not yet spoken in Sacrament meeting") %>
               <% end %>
             </h6>

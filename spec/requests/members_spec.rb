@@ -98,11 +98,52 @@ RSpec.describe "Members" do
       expect(response.body).to include('name="q[name_i_cont]"')
     end
 
+    it "carries the active sort and filters along with a search" do
+      get members_path(q: { newcomers: "true", gender_eq: "", name_i_cont: "nora", s: Member::LAST_TALK_SORTS })
+
+      hidden_fields = response.parsed_body.css("form.member_search input[type=hidden]")
+      expect(hidden_fields.map { |field| [field["name"], field["value"]] }).to contain_exactly(
+        ["q[newcomers]", "true"], *Member::LAST_TALK_SORTS.map { |sort| ["q[s][]", sort] }
+      )
+    end
+
     it "ignores case" do
       get members_path(q: { name_i_cont: "BARTELL, randal" })
 
       expect(response.body).to include("Bartell, Randal")
       expect(response.body).not_to include("Predovic, Mohamed")
+    end
+  end
+
+  describe "GET /members filtered to new members" do
+    before do
+      user.unit.members.update_all(created_at: user.unit.first_synced_on)
+      user.unit.members.create!(name: "Newcomer, Nora", gender: :female, birth_year: 1990)
+    end
+
+    it "lists only new members, in any sort" do
+      [nil, "birth_year desc", Member::LAST_TALK_SORTS].each do |sort|
+        get members_path(q: { newcomers: true, s: sort })
+
+        expect(response.body).to include("Newcomer, Nora")
+        expect(response.body).not_to include("Bartell, Randal")
+      end
+    end
+
+    it "narrows the other filters and the search" do
+      get members_path(q: { newcomers: true, gender_eq: "0" })
+      expect(response.body).not_to include("Newcomer, Nora")
+
+      get members_path(q: { newcomers: true, name_i_cont: "nora" })
+      expect(response.body).to include("Newcomer, Nora")
+    end
+
+    it "doesn't fail on a value the filter never sends" do
+      get members_path(q: { newcomers: "nonsense" })
+      expect(response).to have_http_status(:ok)
+
+      get members_path(q: { newcomers: %w[1 2] })
+      expect(response).to have_http_status(:ok)
     end
   end
 

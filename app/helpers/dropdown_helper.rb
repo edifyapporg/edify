@@ -120,6 +120,30 @@ module DropdownHelper
     build_dropdown_menu(title, dropdown_items, options)
   end
 
+  def filter_members_status_dropdown(request_params, options = {})
+    existing_status_filter = request_params.dig(:q, :newcomers).presence
+
+    title = case existing_status_filter
+            when nil
+              "Any status"
+            when "true"
+              "New"
+            else
+              "Unknown filter"
+            end
+
+    dropdown_items = [
+      { name: "Any status",
+        link: request_params.deep_merge(q: { newcomers: nil }),
+        active: existing_status_filter.nil? },
+      { name: "New",
+        link: request_params.deep_merge(q: { newcomers: true }),
+        active: existing_status_filter == "true" },
+    ]
+
+    build_dropdown_menu(title, dropdown_items, options)
+  end
+
   def filter_talks_matched_dropdown(request_params, options = {})
     existing_matched_filter = request_params.dig(:q, :member_id_null).presence
 

@@ -171,6 +171,52 @@ describe ::Member do
     end
   end
 
+  describe ".newcomers" do
+    subject(:newcomers) { unit.members.newcomers }
+
+    let(:unit) { units(:sunny_hills) }
+    let(:today) { Date.new(2024, 5, 15) }
+
+    before do
+      travel_to today
+      unit.members.update_all(created_at: unit.first_synced_on)
+      unit.update!(last_synced_on: today - 7)
+    end
+
+    def add(name, joined:, synced_on: unit.last_synced_on)
+      unit.members.create!(name: name, gender: :female, birth_year: 1990, created_at: joined, synced_on: synced_on)
+    end
+
+    it "keeps only those who carry the New badge" do
+      imported = add("Imported, Ida", joined: today - 30)
+      by_hand = add("Byhand, Bea", joined: today - 1, synced_on: nil)
+      almost_a_year = add("Almost, Ann", joined: today - 365)
+      add("Year, Yara", joined: today - 366)
+      add("Moved, Mona", joined: today - 30, synced_on: today - 14)
+      spoke = add("Spoke, Sue", joined: today - 30)
+      meetings(:meeting_6).talks.create!(speaker_name: spoke.name, member: spoke)
+
+      expect(newcomers).to contain_exactly(imported, by_hand, almost_a_year)
+      expect(newcomers).to match_array(unit.members.select(&:newcomer?))
+    end
+
+    it "leaves out those who were there for the first import" do
+      unit.update!(first_synced_on: today - 30)
+      add("First, Fay", joined: today - 30)
+
+      expect(newcomers).to be_empty
+      expect(unit.members.select(&:newcomer?)).to be_empty
+    end
+
+    it "counts members of a ward that has never imported" do
+      unit.update!(first_synced_on: nil, last_synced_on: nil)
+      by_hand = add("Byhand, Bea", joined: today - 1, synced_on: nil)
+
+      expect(newcomers).to contain_exactly(by_hand)
+      expect(unit.members.select(&:newcomer?)).to contain_exactly(by_hand)
+    end
+  end
+
   describe "#not_in_most_recent_sync?" do
     let(:result) { member.not_in_most_recent_sync? }
     let(:unit) { member.unit }
