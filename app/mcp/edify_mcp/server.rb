@@ -27,6 +27,7 @@ module EdifyMcp
       Tools::ListPausedMembers,
       Tools::DraftSpeakerMessage,
       Tools::ListChanges,
+      Tools::ListStalePrayers,
     ].freeze
 
     # Tools for site admins (User#admin?) only. Other users neither see them in tools/list nor can call them: a call
