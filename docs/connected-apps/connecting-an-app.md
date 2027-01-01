@@ -104,6 +104,8 @@ Bishopric and clerk users can also have an app:
   from old programs or spreadsheets
 - write an invitation, preparation guidance or a reminder to a speaker in
   [Edify's wording](../../notifications/speaker-messages/), for you to send yourself
+- see who hasn't given an opening or closing prayer lately, as in "Which young women haven't prayed this year?"
+  (Primary children are left out unless you ask for them)
 - see what has changed in your meetings, talks and songs, when, and who changed it, as in "What changed since Sunday?"
 - list the members whose speaking invitations are paused, and until when
 - [find talks that aren't linked to a member](../../members/speaking-history/) and fix their names in a batch

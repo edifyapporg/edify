@@ -46,6 +46,23 @@ module Members
       names.any? && names.all? { GROUPS.key?(it) || ::Member.band?(it) }
     end
 
+    # Members of the gender asked for, in any of the groups asked for. A gender that no group asked for can include
+    # (female deacons, say) leaves nobody, rather than being an error.
+    # @param members [ActiveRecord::Relation<Member>]
+    # @param group [String, nil] one or more groups (see .valid_group?), separated by commas, or nil for everyone
+    # @param gender [String, nil] one of GENDERS, or nil for both
+    # @return [ActiveRecord::Relation<Member>]
+    def self.narrow(members, group:, gender:)
+      members = group.split(GROUP_SEPARATOR).map { in_group(members, it) }.reduce(:or) if group
+      gender ? members.where(gender: gender) : members
+    end
+
+    # @param name [String] an age group or a band
+    def self.in_group(members, name)
+      GROUPS.key?(name) ? members.in_speaker_category(GROUPS.fetch(name)) : members.in_band(name)
+    end
+    private_class_method :in_group
+
     def initialize(members:, months:, limit:, group: nil, gender: nil)
       raise ArgumentError, "months must be within #{MONTHS_RANGE}" unless MONTHS_RANGE.cover?(months)
       raise ArgumentError, "limit must be within #{LIMIT_RANGE}" unless LIMIT_RANGE.cover?(limit)
@@ -61,6 +78,7 @@ module Members
 
     # @return [Array<Member>]
     def call
+      roster = self.class.narrow(members, group: group, gender: gender)
       roster.with_last_talk_date
             .where("members.last_talk_date IS NULL OR members.last_talk_date < ?", spoken_before)
             .where("members.paused_until IS NULL OR members.paused_until <= ?", ::Date.current)
@@ -78,17 +96,5 @@ module Members
     private
 
     attr_reader :members, :months, :limit, :group, :gender
-
-    # Members of the gender asked for, in any of the groups asked for. A gender that no group asked for can include
-    # (female deacons, say) leaves nobody, rather than being an error.
-    def roster
-      roster = group.nil? ? members : group.split(GROUP_SEPARATOR).map { |name| members_in(name) }.reduce(:or)
-      gender.nil? ? roster : roster.where(gender: gender)
-    end
-
-    # @param name [String] an age group or a band
-    def members_in(name)
-      GROUPS.key?(name) ? members.in_speaker_category(GROUPS.fetch(name)) : members.in_band(name)
-    end
   end
 end

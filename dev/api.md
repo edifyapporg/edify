@@ -145,8 +145,8 @@ so both front ends always agree.
 - **Allowlist only.** Never `as_json`, `to_json` or `attributes` on a model: a new column would leak.
 - **Never** member notes, phone numbers, email addresses, ages, birth years, birthdates, member ids or user records
   (#315). Names, gender, age group (`primary`, `youth`, `adult`), band (`Member#band`: a youth quorum or class,
-  `young_adults_18_24`, `young_adults_25_29`, or a decade from `30s` up), a pause on speaking invitations, and speaking
-  and music history are allowed. A band narrows an adult's age to a decade, which leaders already know of their own
+  `young_adults_18_24`, `young_adults_25_29`, or a decade from `30s` up), a pause on speaking invitations, and the
+  history of speaking, praying and music are allowed. A band narrows an adult's age to a decade, which leaders already know of their own
   ward, and no further (#519). The user fields are a meeting's `scheduler`, the leader responsible for finding its
   speakers, a member's `paused_by`, the leader who paused the member's invitations, and a change's `changed_by`, the
   leader who made it: each a name or `null`, never an id or record. Site admins' tools that answer across wards may
@@ -222,6 +222,7 @@ MCP tools at `/mcp`, each answering what its endpoint answers, for any leader as
 | `list_paused_members` | no endpoint yet | bishopric, clerk |
 | `draft_speaker_message` | no endpoint yet | bishopric, clerk |
 | `list_changes` | no endpoint yet | bishopric, clerk |
+| `list_stale_prayers` | no endpoint yet | bishopric, clerk |
 | `list_announcements` | no endpoint yet | site admin only (listed only for admins) |
 | `add_announcement` (write) | no endpoint yet | site admin only (listed only for admins) |
 | `update_announcement` (write) | no endpoint yet | site admin only (listed only for admins) |
@@ -245,6 +246,11 @@ whose contact details Edify has.
 `list_changes` (`Meetings::Changes`, `HistoryPolicy#index?`, `ChangeSerializer`) reads the ward's history. It shows only
 the details leaders see, never ids, and joins the saves that one action makes. It names a connected app, but not an API
 token, whose name its owner wrote privately.
+
+`list_stale_prayers` (`Members::StalePrayers`, `StalePrayerSerializer`) reads the prayers typed on meetings, which aren't
+linked to members. `Members::NameMatcher` counts one for a member only when every word of the name fits that member and
+no other. Recent names it can't place come back as `unmatched`. Primary children are left out unless `group` asks for
+them.
 
 **Admin tools.** `EdifyMcp::Server::ADMIN_TOOLS` are for site admins (`User#admin?`), who still need a unit to use
 `/mcp` at all. The server's `tools_list_handler` (`EdifyMcp::Server.tools_for`) adds them to `tools/list` only for an
