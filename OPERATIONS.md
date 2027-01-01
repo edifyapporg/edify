@@ -124,6 +124,17 @@ The check doesn't catch:
 
 ---
 
+## New hymns check
+
+A GitHub Actions workflow, "New hymns check", reads the Church's Hymns for Home and Church page once a day and opens an
+issue when it lists songs that `lib/edify/db/hymns.txt` doesn't have. It can also be run by hand from the Actions tab.
+
+It reports each hymn once, even if the issue is closed without adding it. A failed run means the page couldn't be read or
+is missing hymns Edify already has. If that keeps happening, the page has probably changed: update
+`lib/edify/new_hymns.rb`, or disable the workflow in the Actions tab.
+
+---
+
 ## Support email address
 
 Set `SUPPORT_EMAIL_ADDRESS` in the app's environment to a mailbox someone reads. When a user's email address is

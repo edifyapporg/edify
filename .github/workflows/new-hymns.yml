@@ -1,0 +1,50 @@
+name: New hymns check
+
+# Opens an issue when the Church's Hymns for Home and Church page lists songs that lib/edify/db/hymns.txt doesn't have.
+# Fails when the page can't be read or is missing hymns Edify has, so a redesigned page doesn't pass as "nothing new".
+on:
+  schedule:
+    # Daily, off the hour, when GitHub's schedule is less busy. The time is UTC.
+    - cron: "17 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# Two runs at once could each open an issue for the same hymns.
+concurrency:
+  group: new-hymns
+
+jobs:
+  check:
+    name: Check for new hymns
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Ruby and install gems
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Fetch the Church's page
+        run: |
+          curl --silent --show-error --fail --location --compressed --max-time 60 --retry 2 \
+            --output "$RUNNER_TEMP/page.html" \
+            "https://www.churchofjesuschrist.org/study/music/hymns-for-home-and-church?lang=eng"
+
+      # Closed issues count too, so closing one without adding its hymns doesn't open another the next day.
+      - name: Open an issue for any new hymns
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue list --app github-actions --state all --limit 200 --json body > "$RUNNER_TEMP/issues.json"
+          bin/new-hymns "$RUNNER_TEMP/page.html" "$RUNNER_TEMP/issues.json" > "$RUNNER_TEMP/issue.md"
+          if [ -s "$RUNNER_TEMP/issue.md" ]; then
+            gh issue create --title "Add new songs from Hymns for Home and Church" --body-file "$RUNNER_TEMP/issue.md"
+          else
+            echo "No new hymns."
+          fi
