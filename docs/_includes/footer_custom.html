@@ -1,0 +1,5 @@
+{%- comment -%}
+  The line at the bottom of every page. Replaces the theme's footer_custom.html, whose text comes from _config.yml, where
+  the year can't be filled in. The last year is the one when the site was built, so it updates with each deploy.
+{%- endcomment -%}
+<p class="text-small mb-0">&copy; 2022&ndash;{{ site.time | date: "%Y" }} Mark Oveson | <a href="https://github.com/edifyapporg/edify">GitHub</a></p>
