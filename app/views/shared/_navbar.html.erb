@@ -35,8 +35,8 @@
         <% if user_signed_in? %>
           <li class="nav-item"><%= link_to "What's New", announcements_path, class: "nav-link #{unread_announcements(current_user)} #{active_link_class(announcements_path)}", data: { turbo_prefetch: false } %></li>
           <li class="nav-item">
-            <%= link_to notifications_path, class: "nav-link #{unread_notifications(current_user)} #{active_link_class(notifications_path)}", data: { turbo_prefetch: false } do %>
-              <span><%= bootstrap_icon("bell") %></span>
+            <%= link_to notifications_path, class: "nav-link #{active_link_class(notifications_path)}", data: { turbo_prefetch: false } do %>
+              <%= tag.span bootstrap_icon("bell"), class: ["d-inline-block", unread_notifications(current_user)] %>
             <% end %>
           </li>
 
