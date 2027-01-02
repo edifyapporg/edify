@@ -21,18 +21,18 @@
   margin-bottom: 2px;
 }
 
-.unread-notifications:after {
-  -moz-border-radius: 50%;
-  -webkit-border-radius: 50%;
-  border-radius: 50%;
-  -moz-background-clip: padding-box;
-  -webkit-background-clip: padding-box;
-  background-clip: padding-box;
-  background: $blue;
-  content: '';
-  display: inline-block;
-  height: 8px;
-  width: 8px;
-  margin-left: -10px;
-  margin-bottom: 7px;
+// Placed against the bell's corner rather than in the line of text, where the dot could wrap below the bell.
+.unread-notifications {
+  position: relative;
+
+  &:after {
+    background: $blue;
+    border-radius: 50%;
+    content: '';
+    height: 8px;
+    position: absolute;
+    right: -2px;
+    top: 0;
+    width: 8px;
+  }
 }
