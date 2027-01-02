@@ -36,6 +36,12 @@ RSpec.describe "Meetings" do
         row(meeting).css(".status-row > span").map { "#{it.at_css('[role=img]')['aria-label']} #{it.text.squish}" }
       end
 
+      it "gives the year of a meeting in another year, and the weekday of one that isn't on a Sunday" do
+        meeting = units(:sunny_hills).meetings.create!(date: Date.new(2040, 12, 25), meeting_type: :sacrament_meeting)
+
+        expect(row(meeting).text.squish).to start_with("Tue 25 Dec 2040 Sacrament meeting")
+      end
+
       it "links to the meeting's page and counts what each part still needs" do
         meeting = create_meeting_with_songs(Date.current + 7, :opening_hymn, :sacrament_hymn)
         meeting.talks.create!(speaker_name: "Smith, Jane")

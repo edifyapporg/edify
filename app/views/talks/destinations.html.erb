@@ -15,7 +15,7 @@
                     class: "d-flex align-items-center gap-2 w-100 py-2 border-0 border-top bg-transparent text-body
                             text-start" do %>
         <span class="flex-grow-1 d-flex flex-column">
-          <span class="fw-semibold"><%= l(destination.date, format: :weekday_day_and_month) %></span>
+          <span class="fw-semibold"><%= short_meeting_date(destination.date) %></span>
           <span class="small text-secondary"><%= destination.meeting_type.humanize %></span>
         </span>
         <% progress = destination.talks_progress %>

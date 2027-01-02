@@ -40,6 +40,23 @@ module MeetingsHelper
                             "turbo:load@document->dropped-refresh#askAgain" })
   end
 
+  # A meeting's date as the meetings list shows it, with only what sets it apart: the weekday when it isn't a Sunday,
+  # as nearly every meeting is on one, and the year when it isn't the current year.
+  #
+  #   short_meeting_date(Date.new(2027, 1, 3))   # => "3 Jan", in 2027
+  #   short_meeting_date(Date.new(2026, 12, 25)) # => "Fri 25 Dec 2026", in 2027
+  #
+  # @param date [Date]
+  # @return [String]
+  def short_meeting_date(date)
+    format = if date.year == ::Date.current.year
+               date.sunday? ? :day_and_month : :weekday_day_and_month
+             else
+               date.sunday? ? :day_month_and_year : :weekday_day_month_and_year
+             end
+    l(date, format: format)
+  end
+
   # A speaker's name as the meetings list shows it: a membership record's "Last, First" as "First L.", and a name typed
   # any other way, such as "Sister Jones", as typed. Two speakers with the same short name aren't told apart; their full
   # names are on the meeting's page.

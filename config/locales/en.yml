@@ -169,5 +169,7 @@ en:
       month_and_day: "%B %-d"
       day_and_date: "%A, %B %-d"
       day_and_month: "%-d %b"
+      day_month_and_year: "%-d %b %Y"
       weekday_day_and_month: "%a %-d %b"
+      weekday_day_month_and_year: "%a %-d %b %Y"
       weekday_and_full_date: "%A, %-d %B %Y"

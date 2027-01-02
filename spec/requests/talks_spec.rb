@@ -268,9 +268,9 @@ RSpec.describe "Talks" do
 
       expect(sheet.text).to include("Smith, Jane · Youth Speaker · \"Faith\"")
       expect(options).to eq([
-                              "#{I18n.l(from.date + 7, format: :weekday_day_and_month)} Sacrament meeting 2 of 2 speakers",
-                              "#{I18n.l(from.date + 14, format: :weekday_day_and_month)} Sacrament meeting Needs 2 speakers",
-                              "#{I18n.l(from.date + 21, format: :weekday_day_and_month)} Stake conference No talks",
+                              "#{ApplicationController.helpers.short_meeting_date(from.date + 7)} Sacrament meeting 2 of 2 speakers",
+                              "#{ApplicationController.helpers.short_meeting_date(from.date + 14)} Sacrament meeting Needs 2 speakers",
+                              "#{ApplicationController.helpers.short_meeting_date(from.date + 21)} Stake conference No talks",
                             ])
     end
 
