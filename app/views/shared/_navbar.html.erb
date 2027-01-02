@@ -9,7 +9,9 @@
     leaving the room to the page. %>
 <nav class="navbar navbar-expand-md navbar-light bg-light sticky-lg-top">
   <div class="container mx-auto">
-    <%= link_to Rails.configuration.application_name, root_path, class: "navbar-brand" %>
+    <%= link_to root_path, class: "navbar-brand" do %>
+      <%= image_tag "edify-logo-light.svg", alt: Rails.configuration.application_name, width: 94, height: 28, class: "d-block" %>
+    <% end %>
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarsExample04" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
