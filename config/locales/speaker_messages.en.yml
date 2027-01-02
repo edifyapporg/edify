@@ -56,7 +56,7 @@ en:
           opening_fallback: "The Bishopric would like to invite %{first_name} to speak in sacrament meeting. If you let us know which Sundays work for your family, we will find one."
           assignment: "The talk should be about %{speaking_time} long, and the topic is %{topic}."
           assignment_fallback: "The talk should be about %{speaking_time} long."
-          preparation: "Thank you for helping %{first_name} with this. A short, simple talk in their own words is exactly right. Help them think of one thing they know about the topic and one experience of their own, and finish with their testimony of Jesus Christ."
+          preparation: "Thank you for helping %{first_name} with this. A short, simple talk in their own words is exactly right. Help them think of one gospel truth they know and one experience of their own, and finish with their testimony of Jesus Christ."
           logistics: "%{first_name} is welcome to bring written notes to read from, and a parent may stand at the pulpit with them."
           confirmation: "Please reply to let us know this works, and reach out with any questions."
           closing: "Sincerely,\nThe Bishopric"
@@ -77,13 +77,13 @@ en:
           assignment: "Your talk will be approximately %{speaking_time} in length, and your assigned topic is %{topic}."
           assignment_fallback: "Your talk will be approximately %{speaking_time} in length."
           purpose: "Assignment: %{purpose}."
-          preparation: "As you prepare, think about what this gospel principle has meant in your own life. A scripture, something from a recent general conference talk, and an experience of your own are plenty for a talk this length."
+          preparation: "As you prepare, think about what the gospel principle in your talk has meant in your own life. A scripture, something from a recent general conference talk, and an experience of your own are plenty for a talk this length."
           focus: |-
             Please focus on:
 
             * Keeping your message centered on Jesus Christ.
             * Teaching one clear gospel principle, supported by the scriptures and the teachings of living prophets.
-            * Sharing an experience of your own that relates to the topic.
+            * Sharing an experience of your own that relates to your message.
             * Ending with your testimony.
           cautions: |-
             Please also keep in mind:
@@ -116,13 +116,13 @@ en:
           opening_fallback: "The Bishopric would like to invite %{first_name} to speak in sacrament meeting. We are writing to you so you can pass this along. If you let us know which Sundays work, we will find one."
           assignment: "The talk will be approximately %{speaking_time} in length, and the assigned topic is %{topic}."
           assignment_fallback: "The talk will be approximately %{speaking_time} in length."
-          preparation: "As %{first_name} prepares, encourage %{speaker_pronoun} to think about what this gospel principle has meant in %{speaker_possessive} own life. A scripture, something from a recent general conference talk, and an experience of %{speaker_possessive} own are plenty for a talk this length."
+          preparation: "As %{first_name} prepares, encourage %{speaker_pronoun} to think about what the gospel principle in the talk has meant in %{speaker_possessive} own life. A scripture, something from a recent general conference talk, and an experience of %{speaker_possessive} own are plenty for a talk this length."
           focus: |-
             Please help %{first_name} focus on:
 
             * Keeping the message centered on Jesus Christ.
             * Teaching one clear gospel principle, supported by the scriptures and the teachings of living prophets.
-            * Sharing an experience of %{speaker_possessive} own that relates to the topic.
+            * Sharing an experience of %{speaker_possessive} own that relates to the message.
             * Ending with %{speaker_possessive} testimony.
           cautions: |-
             Please also keep in mind:
@@ -142,13 +142,13 @@ en:
           assignment: "Your talk will be approximately %{speaking_time} in length, or about 8 minutes if there are three speakers, and your assigned topic is %{topic}."
           assignment_fallback: "Your talk will be approximately %{speaking_time} in length, or about 8 minutes if there are three speakers."
           purpose: "Assignment: %{purpose}."
-          preparation: "As you prepare, please prayerfully consider how this gospel principle has influenced your life. We encourage you to share specific, faith-promoting experiences that, along with the scriptures, recent general conference messages and teachings of living prophets and apostles, illustrate and support the assigned topic. Personal experiences can help make your message meaningful and strengthen the faith of those you teach."
+          preparation: "As you prepare, please prayerfully consider how the gospel principle in your talk has influenced your life. We encourage you to share specific, faith-promoting experiences that, along with the scriptures, recent general conference messages and teachings of living prophets and apostles, illustrate and support your talk. Personal experiences can help make your message meaningful and strengthen the faith of those you teach."
           focus: |-
             Please focus on:
 
             * Keeping your message centered on Jesus Christ.
             * Teaching clear gospel principles supported by the scriptures and teachings of living prophets and apostles.
-            * Sharing personal experiences that directly relate to and illustrate the topic.
+            * Sharing personal experiences that directly relate to and illustrate your message.
             * Teaching with love, being guided by the Spirit, and concluding with your testimony.
           cautions: |-
             Please also keep in mind:

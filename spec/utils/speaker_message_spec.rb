@@ -129,6 +129,14 @@ describe SpeakerMessage do
       expect(message.email_body).not_to include("sacrament meeting on")
     end
 
+    # Only a segment that gives the topic may speak of it: the others are sent without one too.
+    it "doesn't refer to a topic that isn't given, whatever the speaker's age" do
+      texts = ->(wording) { wording.is_a?(Hash) ? wording.values.flat_map(&texts) : [wording] }
+      shown_without_a_topic = texts.call(I18n.t("speaker_messages.invitation")).grep_v(/%{topic}/)
+
+      expect(shown_without_a_topic.grep(/this gospel principle|(the|your|assigned) topic/i)).to be_empty
+    end
+
     it "falls back to giving the length without a topic" do
       expect(message.email_body).to include("approximately 8 to 10 minutes in length, or about 8 minutes if there are three speakers.")
       expect(message.email_body).not_to include("your assigned topic is")
