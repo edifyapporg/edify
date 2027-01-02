@@ -22,9 +22,6 @@ nav_external_links:
   - title: Open Edify
     url: https://www.edifyapp.org
 
-# Footer
-footer_content: "&copy; 2026 Edify | <a href=\"https://github.com/edifyapporg/edify\">GitHub</a>"
-
 # Defaults
 defaults:
   - scope:
