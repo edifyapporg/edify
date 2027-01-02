@@ -7,7 +7,7 @@ describe "Moving a talk to another Sunday", :js do
   let!(:meeting) { unit.meetings.create!(date: date, meeting_type: :sacrament_meeting) }
   let!(:later) { unit.meetings.create!(date: date + 7, meeting_type: :sacrament_meeting) }
   let!(:talk) { meeting.talks.create!(speaker_name: "Smith, Jane") }
-  let(:later_option) { I18n.l(later.date, format: :weekday_day_and_month) }
+  let(:later_option) { ApplicationController.helpers.short_meeting_date(later.date) }
 
   before do
     login_as users(:sunny_bishopric), scope: :user
