@@ -14,3 +14,11 @@
 .screenshot-phone img {
   max-width: min(100%, 300px);
 }
+
+// The logo before "Help" at the top of every page (docs/_includes/title.html). It ignores the mouse, so the pointer is
+// always over the link around it. Otherwise Safari can treat the word in the image as text to select, and show a text
+// cursor over it.
+.site-title-logo {
+  margin-right: 0.5rem;
+  pointer-events: none;
+}
