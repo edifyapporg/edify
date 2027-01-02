@@ -2,6 +2,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
+<%# Browsers use the .ico for tabs and bookmarks, as its 16px size is drawn to read well that small, and the .png where a
+    larger icon is needed. icon.svg, the same drawing at any size, isn't linked: some browsers would choose it over the
+    .ico for tabs. %>
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/icon.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
 <%= csrf_meta_tags %>
 <%= csp_meta_tag %>
 <%= yield :head %>
